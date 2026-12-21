@@ -109,7 +109,11 @@
   #ispmis-af .notice{padding:9px;border-radius:8px;background:#e8eef7;margin:8px 0;font-size:12px}
   #ispmis-af .notice.warn{background:#fff1d6;color:#754900}
   #ispmis-af .notice.good{background:#e2f5e9;color:#14532d}
-  #ispmis-af .rule-summary{margin-top:10px;padding-top:8px;border-top:1px solid #94a3b855}`;
+  #ispmis-af .rule-summary{margin-top:10px;padding-top:8px;border-top:1px solid #94a3b855}
+  #ispmis-af #ispmis-af-rules-drop>summary{list-style:none}
+  #ispmis-af #ispmis-af-rules-drop>summary::-webkit-details-marker{display:none}
+  #ispmis-af #ispmis-af-rules-drop>summary:after{content:"▾";margin-left:auto;font-size:16px}
+  #ispmis-af #ispmis-af-rules-drop:not([open])>summary:after{content:"▸"}`;
   document.documentElement.appendChild(style);
 
   const panel = document.createElement("section");
@@ -159,8 +163,14 @@
           <button id="ispmis-af-fill-members" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button>
           <div class="muted" style="margin-top:6px">নাম, পিতা-মাতা ও জন্মতারিখ সদস্যভেদে আলাদা থাকবে। Common Settings একবারই নির্বাচন করতে হবে।</div>
         </div>
-        <div class="card"><b>AutoFill Rules</b><div id="ispmis-af-rules"></div></div>
-        <button id="ispmis-af-reset-rules" style="width:100%">ডিফল্ট রুল রিসেট</button>
+        <details class="card" id="ispmis-af-rules-drop">
+          <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700">
+            <span>AutoFill Rules</span><span id="ispmis-af-rules-count" class="muted">34/34</span>
+          </summary>
+          <div class="muted" style="margin:7px 0">প্রতিটি Rule ON/OFF করুন এবং ড্রপডাউন থেকে মান নির্বাচন করুন।</div>
+          <div id="ispmis-af-rules"></div>
+          <button id="ispmis-af-reset-rules" style="width:100%;margin-top:8px">ডিফল্ট রুল রিসেট</button>
+        </details>
       </div>
     </div>`;
   document.body.appendChild(panel);
@@ -190,9 +200,39 @@
     health:"স্বাস্থ্য অবস্থা", govtJob:"সরকারি চাকরি/MPO", disability:"প্রতিবন্ধিতা",
     socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ", educationBudget:"শিক্ষা বাজেট"
   };
+  const ruleOptions = {
+    marital:["বিবাহিত","অবিবাহিত","বিধবা","তালাকপ্রাপ্ত"],
+    religion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
+    accountOwner:["নিজ","স্বামী/স্ত্রী","অন্য"],
+    transgenderCount:["0","1","2","3","4","5","6"],
+    socialAllowance:["না","হ্যাঁ"], foreignMale:["0","1","2","3","4","5","6"],
+    foreignFemale:["0","1","2","3","4","5","6"], foreignTransgender:["0","1","2","3","4","5","6"],
+    trainingBenefit:["না","হ্যাঁ"], ethnic:["না","হ্যাঁ"],
+    residenceArea:["পৌরসভা","সিটি কর্পোরেশন","গ্রাম/ইউনিয়ন"],
+    houseOwnership:["ভাড়া","নিজস্ব","সরকারি"],
+    separateKitchen:["না","হ্যাঁ"], separateDining:["না","হ্যাঁ"],
+    roof:["ইট/সিমেন্ট","টিন","খড়/অন্যান্য"], water:["টিউবওয়েল","সরবরাহকৃত পানি","অন্যান্য"],
+    cookingFuel:["সাপ্লাই গ্যাস","এলপিজি","কাঠ","বিদ্যুৎ","অন্যান্য"],
+    lpg:["0","5","10","15","20"], electricity:["জাতীয় গ্রিড","সোলার","জেনারেটর","বিদ্যুৎ নেই"],
+    land:["ভূমিহীন/নেই","1-5 শতক","5-10 শতক","10 শতকের বেশি"],
+    foreignResident:["না","হ্যাঁ"], nonAgriWork:["অকৃষি খাতে শ্রম","কৃষি শ্রম","অন্যান্য"],
+    diesel:["0","5","10","15","20"], rooms:["1","2","3","4","5","6+"],
+    memberReligion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
+    health:["কর্মক্ষম","অসুস্থ","প্রতিবন্ধী"], govtJob:["না","হ্যাঁ"],
+    disability:["না","হ্যাঁ"], socialSecurity:["না","হ্যাঁ"],
+    socialTraining:["না","হ্যাঁ"], educationBudget:["0","500","1000","1500","2000"]
+  };
+  const escRule=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  $("#ispmis-af-rules-count").textContent=Object.keys(ruleNames).length+"/"+Object.keys(ruleNames).length;
   $("#ispmis-af-rules").innerHTML = Object.entries(ruleNames).map(([k,n]) => {
     const hasValue = Object.prototype.hasOwnProperty.call(state.values,k);
     const valueLabel = valueNames[k] || n;
+    const current=String(state.values[k]??"");
+    const opts=ruleOptions[k]||[];
+    const valueControl=hasValue ? (opts.length
+      ? `<label>${valueLabel} — মান নির্বাচন</label><select data-rule-value="${k}"><option value="">নির্বাচন করুন</option>${(current&&!opts.includes(current)?[current,...opts]:opts).map(v=>`<option value="${escRule(v)}" ${current===v?"selected":""}>${escRule(v)}</option>`).join("")}</select>`
+      : `<label>${valueLabel} — মান</label><input data-rule-value="${k}" value="${escRule(current)}" placeholder="মান লিখুন">`)
+      : '<div class="muted">এই রুলে আলাদা মান নেই</div>';
     return `<div class="card" style="margin:7px 0;padding:8px">
       <div class="rule" style="border:0;padding:0">
         <span>${n}</span>
@@ -200,8 +240,7 @@
           <input type="checkbox" data-rule="${k}" ${state.rules[k]?"checked":""}>
           <b data-rule-state="${k}">${state.rules[k]?"ON":"OFF"}</b>
         </label>
-      </div>
-      ${hasValue ? `<label>${valueLabel} — ডিফল্ট মান</label><input data-rule-value="${k}" value="${String(state.values[k]).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">` : '<div class="muted">এই রুলে আলাদা মান নেই</div>'}
+      </div>${valueControl}
     </div>`;
   }).join("");
   panel.querySelectorAll("[data-default]").forEach(el => el.value = state[el.dataset.default] || "");
