@@ -722,7 +722,7 @@
           const finish=items=>{if(done)return;done=true;observer.disconnect();clearTimeout(timer);resolve(items);};
           const observer=new MutationObserver(()=>{const found=readOptions();if(found.length)finish(found);});
           observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-owns","aria-controls"]});
-          const timer=setTimeout(()=>finish(readOptions()),450);
+          const timer=setTimeout(()=>finish(readOptions()),160);
           const immediate=readOptions();if(immediate.length)finish(immediate);
         });
       }
@@ -730,7 +730,7 @@
       if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
       const optionText=digitNorm(option.innerText||option.textContent);
       option.click();
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       const displayed=digitNorm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
       return displayed===optionText||displayed.includes(optionText);
     }
@@ -747,10 +747,7 @@
     for(const label of labels){
       const input=document.getElementById(label.htmlFor);if(!input||input.type!=="checkbox")continue;
       const wanted=selectedValues.some(v=>norm(v)===norm(label.textContent));
-      if(input.checked!==wanted){
-        input.click();
-        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      }
+      if(input.checked!==wanted)input.click();
       if(input.checked===wanted){if(wanted)ok++;}else if(wanted)miss++;
     }
     for(const value of selectedValues)if(!labels.some(l=>norm(l.textContent)===norm(value)))miss++;
