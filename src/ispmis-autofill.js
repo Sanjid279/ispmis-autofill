@@ -642,10 +642,17 @@
     panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x===b));
   });
   panel.querySelectorAll("[data-rule]").forEach(el=>el.onchange=()=>{state.rules[el.dataset.rule]=el.checked;save();});
+  // Persist every AutoFill Rule value as soon as its dropdown/input changes.
+  panel.querySelectorAll("[data-rule-value]").forEach(el=>{
+    const persist=()=>{state.values[el.dataset.rule]=el.value;save();};
+    el.addEventListener("input",persist);
+    el.addEventListener("change",persist);
+  });
   $("#ispmis-af-theme").onchange=e=>{state.theme=e.target.value;panel.dataset.theme=state.theme;save();};
   $("#ispmis-af-save-settings").onclick=()=>{
     panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
-    save();$("#ispmis-af-status").textContent="সেটিংস সংরক্ষণ হয়েছে।";
+    panel.querySelectorAll("[data-rule-value]").forEach(el=>state.values[el.dataset.rule]=el.value);
+    save();$("#ispmis-af-status").textContent="সেটিংস ও AutoFill Rules-এর মান সংরক্ষণ হয়েছে।";
   };
   $("#ispmis-af-smaller").onclick=()=>{state.scale=Math.max(.75,state.scale-.05);panel.style.transform=`scale(${state.scale})`;save();};
   $("#ispmis-af-bigger").onclick=()=>{state.scale=Math.min(1.3,state.scale+.05);panel.style.transform=`scale(${state.scale})`;save();};
@@ -714,7 +721,8 @@
       runCurrentStep();
     } else if(id==="ispmis-af-save-settings"){
       panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
-      save(); status.textContent="সেটিংস সংরক্ষণ হয়েছে।";
+      panel.querySelectorAll("[data-rule-value]").forEach(el=>state.values[el.dataset.rule]=el.value);
+      save(); status.textContent="সেটিংস ও AutoFill Rules-এর মান সংরক্ষণ হয়েছে।";
     } else if(id==="ispmis-af-smaller" || id==="ispmis-af-bigger" || id==="ispmis-af-reset-scale"){
       state.scale=id==="ispmis-af-reset-scale"?1:Math.max(.75,Math.min(1.3,state.scale+(id==="ispmis-af-bigger"?.05:-.05)));
       panel.style.transform=`scale(${state.scale})`; save();
