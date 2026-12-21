@@ -110,7 +110,7 @@
   #ispmis-af label{display:block;font-size:12px;margin:7px 0 3px} #ispmis-af input,#ispmis-af select{width:100%;padding:8px;border:1px solid #b9c5d4;border-radius:7px;background:white;color:#172033}
   #ispmis-af .rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #94a3b833}
   #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
-  #ispmis-af .hidden{display:none!important}
+  #ispmis-af .hidden{display:none!important}\n  #ispmis-af .step8-member-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}\n  #ispmis-af .step8-member-chip{padding:6px 3px;font-size:11px;white-space:normal;min-width:0}
   #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
   #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
   /* Step 7 compact, touch-friendly layout only */
@@ -307,16 +307,22 @@
   };
   function renderFamilyMembers() {
     const host=$("#ispmis-af-member-forms"); if(!host)return;
-    if(!state.familyMembers.length){state.familyMembers.push({});save();}
-    host.innerHTML=state.familyMembers.map((m,i)=>`
-      <div class="card" data-member-card="${i}" style="${state.selectedMember===-1||state.selectedMember===i?'':'display:none'}">
-        <div class="row" style="align-items:center"><b>সদস্য ${i+1}</b><button type="button" data-remove-member="${i}">বাদ দিন</button></div>
+    const count=Math.max(1,Math.min(10,Number(state.quick?.householdCount)||state.familyMembers.length||1));
+    while(state.familyMembers.length<count)state.familyMembers.push({});
+    state.familyMembers=state.familyMembers.slice(0,count);
+    if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
+    const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
+    const active=state.selectedMember;
+    host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
+      (active===0?'<div class="card muted">সদস্য ১ (নিজ)-এর তথ্য আগের OCR থেকে পোর্টালে ডিফল্টভাবে আছে। এখানে নতুন OCR দেওয়ার প্রয়োজন নেই।</div>':
+      `<div class="card" data-member-card="${active}">
+        <b>সদস্য ${active+1}</b>
         <label>এই সদস্যের NID থেকে OCR লেখা Paste করুন</label>
-        <textarea data-member-ocr="${i}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
-        <button type="button" data-member-parse="${i}" style="width:100%">এই সদস্যের OCR তথ্য শনাক্ত</button>
-        ${memberFields.map(([key,label])=>renderMemberField(m,i,key,label)).join("")}
-      </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
-    $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
+        <textarea data-member-ocr="${active}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
+        <button type="button" class="primary" data-member-parse="${active}" style="width:100%">OCR তথ্য শনাক্ত করুন</button>
+        ${memberFields.filter(([key])=>key!=="nid"&&key!=="birthReg").map(([key,label])=>renderMemberField(state.familyMembers[active],active,key,label)).join("")}
+      </div>`);
+    $("#ispmis-af-member-count").value=String(count);
   }
   async function fillFamilyCards() {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
@@ -536,8 +542,7 @@
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
     if(id===7) controls='<div class="step7-count-grid">'+chips7("householdCount","খানার সদস্য সংখ্যা *",ruleOptions.householdCount.slice(0,4))+chips7("childrenCount","খানার শিশু সংখ্যা *",ruleOptions.childrenCount.slice(0,4))+'</div>'+chips7("headEducation","খানা প্রধানের শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.headEducation)+chips7("spouseEducation","স্বামীর শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.spouseEducation)+chips7("floor","খানার প্রধান বসতঘরের মেঝে/ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+chips7("roof","খানার প্রধান ঘরের ছাদ",ruleOptions.roof)+chips7("wall","খানার প্রধান ঘরের দেয়াল",ruleOptions.wall)+chips7("assets","খানার মালিকানাধীন পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1" style="padding:4px 9px;font-size:11px;margin:0 0 6px">'+(state.quick?.moreAssets?"− কম দেখুন":"＋ আরও সম্পদ")+'</button>'+(state.quick?.moreAssets?chips7("assets","অন্যান্য সম্পদ (একাধিক নির্বাচন)",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips7("rooms","খানায় মোট রুম/কক্ষ সংখ্যা",ruleOptions.rooms.slice(0,3));
-    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>সব সদস্যের কমন Fill</b><div class="muted">এখানে দেওয়া মান শুধু আলাদা সদস্যের ঘর ফাঁকা থাকলে ব্যবহার হবে।</div>${commonMemberKeys.map(k=>'<label>'+({relation:"সম্পর্ক",gender:"লিঙ্গ",marital:"বৈবাহিক অবস্থা",student:"বর্তমানে শিক্ষার্থী",literacy:"পড়তে লিখতে পারেন",education:"শিক্ষাগত যোগ্যতা",occupation:"জীবিকা / পেশা",annualIncome:"বাৎসরিক আয়"}[k])+'</label><select data-common="'+k+'"><option value="">নির্বাচন করুন</option>'+memberOptions[k].map(v=>'<option value="'+v+'" '+(state.familyCommon[k]===v?'selected':'')+'>'+memberOptionText(k,v)+'</option>').join('')+'</select>').join('')}`+
-      `<label>সদস্য বাছুন</label><select data-member-select><option value="all">সব সদস্য দেখান</option>${state.familyMembers.map((m,i)=>'<option value="'+i+'" '+(state.selectedMember===i?'selected':'')+'>সদস্য '+(i+1)+'</option>').join('')}</select><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
+    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত সদস্যসংখ্যা অনুযায়ী সদস্যের বাটন দেখানো হবে।</div><div class="card" id="ispmis-af-family-manager"><b>সদস্য নির্বাচন</b><div class="muted">সদস্য ১ (নিজ)-এর আগের OCR তথ্য অপরিবর্তিত থাকবে। সদস্য ২ থেকে আলাদা OCR দিন।</div><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="10" value="${Math.max(1,Math.min(10,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
@@ -967,6 +972,8 @@
       panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x===b));
     } else if(id==="ispmis-af-parse"){
       parseOCR($("#ispmis-af-ocr").value);
+    } else if(b.hasAttribute("data-member-switch")){
+      state.selectedMember=Number(b.dataset.memberSwitch)||0;save();renderFamilyMembers();e.stopImmediatePropagation();
     } else if(b.hasAttribute("data-member-parse")){
       const index=Number(b.dataset.memberParse),area=panel.querySelector('[data-member-ocr="'+index+'"]');
       parseMemberOCR(index,area?.value||"");
