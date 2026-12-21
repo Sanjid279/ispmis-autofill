@@ -171,20 +171,23 @@
   renderProfile();
 
   function parseOCR(raw) {
+    const toEnglishDigits = s => String(s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
     const p = {...state.profile};
-    const nid = raw.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
-    const dates = raw.match(/\b(?:\d{2}[\/.-]\d{2}[\/.-]\d{4})\b/);
+    const normalized = toEnglishDigits(raw);
+    const nid = normalized.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
+    const dates = normalized.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/);
     if (nid) p.nid = nid[0];
     if (dates) p.dob = dates[0].replace(/[.-]/g,"/");
     const lines = raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     // OCR parsing is intentionally conservative; never guess parents' names.
     const labelled = [
       [/নাম\s*[:：]\s*(.+)/i,"nameBn"],[/Name\s*[:：]\s*(.+)/i,"nameEn"],
-      [/পিতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"fatherBn"],[/মাতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"motherBn"]
+      [/পিতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"fatherBn"],[/Father(?:'s)?\s*Name\s*[:：]\s*(.+)/i,"fatherEn"],
+      [/মাতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"motherBn"],[/Mother(?:'s)?\s*Name\s*[:：]\s*(.+)/i,"motherEn"]
     ];
     for (const line of lines) for (const [re,key] of labelled) { const m=line.match(re); if(m) p[key]=m[1].trim(); }
     state.profile = p; save(); renderProfile();
-    $("#ispmis-af-status").textContent = "যা স্পষ্টভাবে শনাক্ত হয়েছে তা সংরক্ষণ করা হয়েছে। বাকিগুলো নিজে যাচাই/সম্পাদনা করুন।";
+    $("#ispmis-af-status").textContent = "তথ্য সংরক্ষিত। NID/DOB ও নামগুলো মূল কাগজের সঙ্গে মিলিয়ে নিন।";
   }
 
   function norm(s){return (s||"").toLowerCase().replace(/[ঃ:：*]/g,"").replace(/\s+/g," ").trim();}
