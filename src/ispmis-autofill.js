@@ -361,71 +361,40 @@
   let manualStepOverride = null;
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // Tab 0 is duplicated in the live DOM: the first match may be a
-    // different rendered card. Find the actual verification expansion panel
-    // by its own heading/fields, then trust its active state or visibility.
-    const tabZeroNodes=[...document.querySelectorAll('[data-family-card-tab="0"]')];
-    const verificationCard=tabZeroNodes.find(el=>{
-      const t=norm(el.innerText||"");
-      return /যাচাইকরণের ধরন/.test(t) &&
-        /জাতীয় পরিচিতি নম্বর|এনআইডি/.test(t) &&
-        /জন্ম তারিখ/.test(t);
-    });
-    const verificationHeader=verificationCard?.querySelector('.v-expansion-panel-header');
-    const verificationActive=!!verificationCard && (
-      visible(verificationCard) ||
-      verificationCard.classList.contains('v-expansion-panel--active') ||
-      verificationCard.classList.contains('v-item--active') ||
-      verificationHeader?.getAttribute('aria-expanded')==='true' ||
-      verificationHeader?.classList.contains('v-expansion-panel-header--active')
-    );
-    if(verificationActive) {
-      manualStepOverride=null;
-      return {id:1,title:"ধাপ ১ — যাচাইকরণ"};
-    }
     const tabToStep = {"1":2,"9":3,"2":4,"3":5,"4":6,"5":7,"6":8,"10":9,"7":10,"11":11};
     const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
 
-    // Hidden panels can also carry v-item--active and aria-expanded=true.
-    // Trust the panel actually rendered on screen, not those classes alone.
-    const renderedPanels=panels.filter(visible);
-    const candidates=renderedPanels.length
-      ? renderedPanels
-      : panels.filter(el=>{
-          const header=el.querySelector('.v-expansion-panel-header');
-          return header && visible(header);
-        });
+    // The portal applies v-expansion-panel--active / v-item--active to
+    // collapsed panels too. Those classes are NOT a reliable step signal.
+    // Use the panel that actually has a rendered box in the current view.
+    const renderedPanels=panels.filter(el=>el.getClientRects().length>0);
+    const current=renderedPanels.find(el=>{
+      const header=el.querySelector('.v-expansion-panel-header');
+      return header && header.getClientRects().length>0;
+    }) || renderedPanels[0];
 
-    for(const el of candidates){
-      const tab=el.getAttribute("data-family-card-tab");
-      const id=tabToStep[tab];
-      if(id){
+    if(!current) return null;
+    const tab=current.getAttribute("data-family-card-tab");
+    if(tab==="0") {
+      const heading=norm(current.querySelector('.v-expansion-panel-header')?.innerText||current.innerText||"");
+      if(/যাচাইকরণ/.test(heading) || /যাচাইকরণের ধরন/.test(norm(current.innerText||""))) {
         manualStepOverride=null;
-        return map.find(step=>step.id===id)||{id,title:"ধাপ "+id};
+        return {id:1,title:"ধাপ ১ — যাচাইকরণ"};
       }
-      const heading=norm(el.querySelector('.v-expansion-panel-header')?.innerText||el.innerText);
-      if(/প্রোগ্রাম অনুযায়ী তথ্য|প্রোগ্রাম অনুযায়ী তথ্য/.test(heading)){
-        manualStepOverride=null;
-        return map.find(step=>step.id===4)||{id:4,title:"ধাপ ৪ - প্রোগ্রাম অনুযায়ী তথ্য"};
-      }
+      return null;
+    }
+    const id=tabToStep[tab];
+    if(id) {
+      manualStepOverride=null;
+      return map.find(step=>step.id===id)||{id,title:"ধাপ "+id};
     }
 
-    // Fallback only to visible active headers.
-    const activeText=candidates
-      .filter(el=>{
-        const header=el.querySelector('.v-expansion-panel-header');
-        return header && (header.getAttribute("aria-expanded")==="true" ||
-          header.classList.contains("v-expansion-panel-header--active"));
-      })
-      .map(el=>norm(el.querySelector('.v-expansion-panel-header')?.innerText||""))
-      .join(" ");
-    let best=null,score=0;
-    for(const step of map){
-      const n=(step.keywords||[]).reduce((a,k)=>a+(activeText.includes(norm(k))?1:0),0);
-      if(n>score){score=n;best=step;}
-    }
-    if(score>0){manualStepOverride=null;return best;}
-    if(manualStepOverride!==null)return map.find(step=>step.id===manualStepOverride)||{id:manualStepOverride,title:"ধাপ "+manualStepOverride};
+    // Fallback to the visible panel heading only; never infer from
+    // active classes on hidden/collapsed panels.
+    const heading=norm(current.querySelector('.v-expansion-panel-header')?.innerText||current.innerText||"");
+    const step=map.find(item=>(item.keywords||[]).some(k=>heading.includes(norm(k))));
+    if(step) { manualStepOverride=null; return step; }
+    if(manualStepOverride!==null) return map.find(item=>item.id===manualStepOverride)||{id:manualStepOverride,title:"ধাপ "+manualStepOverride};
     return null;
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
