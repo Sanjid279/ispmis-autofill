@@ -78,7 +78,7 @@
   #ispmis-af .muted{opacity:.72;font-size:12px} #ispmis-af .card{border:1px solid #cbd5e1;border-radius:10px;padding:9px;margin:8px 0}
   #ispmis-af label{display:block;font-size:12px;margin:7px 0 3px} #ispmis-af input,#ispmis-af select{width:100%;padding:8px;border:1px solid #b9c5d4;border-radius:7px;background:white;color:#172033}
   #ispmis-af .rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #94a3b833}
-  #ispmis-af .rule input{width:auto} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
+  #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
   #ispmis-af .hidden{display:none!important}`;
   document.documentElement.appendChild(style);
 
@@ -136,8 +136,31 @@
     socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ/সুবিধা",
     educationBudget:"শিক্ষা খাত", keepOtherZero:"সঞ্চয়, ঋণ ও অন্যান্য ০ রাখা"
   };
-  $("#ispmis-af-rules").innerHTML = Object.entries(ruleNames).map(([k,n]) =>
-    `<div class="rule"><span>${n}</span><input type="checkbox" data-rule="${k}" ${state.rules[k]?"checked":""}></div>`).join("");
+  const valueNames = {
+    marital:"বৈবাহিক অবস্থা", religion:"ধর্ম", accountOwner:"অ্যাকাউন্টের মালিকানা", bankBranch:"ব্যাংক শাখা",
+    transgenderCount:"হিজড়া সদস্য সংখ্যা", socialAllowance:"সমাজসেবা ভাতা", foreignMale:"বিদেশে পুরুষ",
+    foreignFemale:"বিদেশে নারী", foreignTransgender:"বিদেশে হিজড়া", trainingBenefit:"প্রশিক্ষণ/আর্থিক সুবিধা",
+    ethnic:"ক্ষুদ্র নৃগোষ্ঠী", residenceArea:"বাসস্থানের এলাকা", houseOwnership:"বসতঘরের মালিকানা",
+    separateKitchen:"পৃথক রান্নাঘর", separateDining:"পৃথক খাবার ঘর", roof:"ঘরের ছাদ", water:"পানির উৎস",
+    cookingFuel:"রান্নার জ্বালানি", lpg:"এলপিজি গ্যাস", electricity:"বিদ্যুতের উৎস", land:"জমির পরিমাণ",
+    foreignResident:"বিদেশে অবস্থান", nonAgriWork:"অকৃষি কাজ", diesel:"ডিজেল", rooms:"কক্ষ সংখ্যা",
+    health:"স্বাস্থ্য অবস্থা", govtJob:"সরকারি চাকরি/MPO", disability:"প্রতিবন্ধিতা",
+    socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ", educationBudget:"শিক্ষা বাজেট"
+  };
+  $("#ispmis-af-rules").innerHTML = Object.entries(ruleNames).map(([k,n]) => {
+    const hasValue = Object.prototype.hasOwnProperty.call(state.values,k);
+    const valueLabel = valueNames[k] || n;
+    return `<div class="card" style="margin:7px 0;padding:8px">
+      <div class="rule" style="border:0;padding:0">
+        <span>${n}</span>
+        <label style="display:flex;align-items:center;gap:5px;margin:0">
+          <input type="checkbox" data-rule="${k}" ${state.rules[k]?"checked":""}>
+          <b data-rule-state="${k}">${state.rules[k]?"ON":"OFF"}</b>
+        </label>
+      </div>
+      ${hasValue ? `<label>${valueLabel} — ডিফল্ট মান</label><input data-rule-value="${k}" value="${String(state.values[k]).replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">` : '<div class="muted">এই রুলে আলাদা মান নেই</div>'}
+    </div>`;
+  }).join("");
   panel.querySelectorAll("[data-default]").forEach(el => el.value = state[el.dataset.default] || "");
   $("#ispmis-af-theme").value = state.theme;
   const renderProfile = () => {
@@ -353,8 +376,13 @@
       panel.style.transform=`scale(${state.scale})`; save();
     } else if(id==="ispmis-af-reset-rules"){
       state.rules={...defaults.rules};
-      panel.querySelectorAll("[data-rule]").forEach(el=>el.checked=!!state.rules[el.dataset.rule]);
-      save(); status.textContent="ডিফল্ট রুল পুনরায় সেট হয়েছে।";
+      panel.querySelectorAll("[data-rule]").forEach(el=>{
+        el.checked=!!state.rules[el.dataset.rule];
+        const t=panel.querySelector(`[data-rule-state="${el.dataset.rule}"]`);
+        if(t)t.textContent=el.checked?"ON":"OFF";
+      });
+      panel.querySelectorAll("[data-rule-value]").forEach(el=>el.value=defaults.values[el.dataset.rule] ?? "");
+      state.values={...defaults.values}; save(); status.textContent="ডিফল্ট রুল ও মান পুনরায় সেট হয়েছে।";
     } else if(id==="ispmis-af-min"){
       $("#ispmis-af-body").classList.toggle("hidden");
     } else if(id==="ispmis-af-close"){
@@ -364,7 +392,13 @@
   panel.addEventListener("change", e => {
     const el=e.target;
     if(el.matches("[data-rule]")){
-      state.rules[el.dataset.rule]=el.checked; save();
+      state.rules[el.dataset.rule]=el.checked;
+      const stateText=panel.querySelector(`[data-rule-state="${el.dataset.rule}"]`);
+      if(stateText) stateText.textContent=el.checked?"ON":"OFF";
+      save();
+      e.stopImmediatePropagation();
+    } else if(el.matches("[data-rule-value]")){
+      state.values[el.dataset.rule]=el.value; save();
       e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-theme"){
       state.theme=el.value; panel.dataset.theme=state.theme; save();
