@@ -278,18 +278,19 @@
   function fillApplicantStep1() {
     const p = state.profile || {};
     const aliases = {
-      nameBn: ["আবেদনকারীর নাম (বাংলা)", "নাম (বাংলা)", "পূর্ণ নাম বাংলা", "বাংলা নাম", "applicant name bangla", "full name bangla"],
-      nameEn: ["আবেদনকারীর নাম (ইংরেজি)", "নাম (ইংরেজি)", "পূর্ণ নাম ইংরেজি", "ইংরেজি নাম", "applicant name english", "full name english"],
-      nid: ["জাতীয় পরিচিতি নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "এনআইডি নম্বর", "nid number", "national id"],
+      nameBn: ["সম্পূর্ণ নাম (বাংলা)", "আবেদনকারীর নাম (বাংলা)", "নাম (বাংলা)", "পূর্ণ নাম বাংলা", "বাংলা নাম", "applicant name bangla", "full name bangla"],
+      nameEn: ["সম্পূর্ণ নাম (ইংরেজি)", "আবেদনকারীর নাম (ইংরেজি)", "নাম (ইংরেজি)", "পূর্ণ নাম ইংরেজি", "ইংরেজি নাম", "applicant name english", "full name english"],
+      nid: ["জাতীয় পরিচিতি নম্বর (এনআইডি)", "জাতীয় পরিচিতি নম্বর (এনআইডি)", "জাতীয় পরিচিতি নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "এনআইডি নম্বর", "nid number", "national id"],
       dob: ["জন্ম তারিখ", "জন্মতারিখ", "date of birth", "birth date"]
     };
     const fields = [...document.querySelectorAll("input:not([type=hidden]),textarea")]
       .filter(el => visible(el) && !["password","file","checkbox","radio","submit","button"].includes((el.type||"").toLowerCase()));
     const describe = el => norm([
+      labelFor(el),
       el.labels?.length ? [...el.labels].map(x=>x.innerText).join(" ") : "",
       el.getAttribute("aria-label"), el.getAttribute("placeholder"),
       el.getAttribute("name"), el.id,
-      el.parentElement?.innerText?.slice(0,100) || ""
+      el.parentElement?.innerText?.slice(0,160) || ""
     ].filter(Boolean).join(" "));
     let filled=0; const missed=[];
     for (const [key, names] of Object.entries(aliases)) {
