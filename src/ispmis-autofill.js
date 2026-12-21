@@ -859,6 +859,7 @@
       if(el.dataset.quick==="postalCode")state.postalCode=el.value;
       if(el.dataset.quick==="village")state.village=el.value;
       if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
+      if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
       const n=Math.max(1,Math.min(30,Number(el.value)||1));
