@@ -615,7 +615,7 @@
     nonAgriWork:["অকৃষি শ্রমিক"], diesel:["কৃষি কাজে ডিজেল"],
     rooms:["মোট রুম","মোট কক্ষ"], health:["স্বাস্থ্য অবস্থা"],
     householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"], childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],
-    floor:["মেঝের ধরন","ফ্লোরের ধরন"], wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"], toilet:["পায়খানার ধরন","টয়লেটের ধরন"],
+    floor:["মেঝের ধরন","ফ্লোরের ধরন","মেঝে"], wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল","দেয়ালের ধরন"], toilet:["পায়খানার ধরন","টয়লেটের ধরন","পায়খানা"],
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
@@ -658,9 +658,15 @@
     if(step.id===9){
       let ok=0,miss=[];const e=state.expense||{};
       const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"],income:["আয়বর্ধক","আয়বর্ধক খাতে"],education:["শিক্ষা","শিক্ষা খাতে"]};
+      if(state.rules.educationBudget&&String(state.values.educationBudget??"").trim())e.education=Number(state.values.educationBudget)||0;
       for(const [key,labels] of Object.entries(expenseLabels)){
         const value=String(Number(e[key])||0);
         if(await applyLabelList(labels,value))ok++;else if(Number(value)>0)miss.push(labels[0]);
+      }
+      if(state.rules.keepOtherZero){
+        for(const label of ["সঞ্চয়","ঋণ","অন্যান্য"]){
+          if(await applyLabelList([label],"0"))ok++;else miss.push(label+" (০)");
+        }
       }
       status.textContent=step.title+": "+ok+"টি বরাদ্দ পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ")+"। মোট বরাদ্দ "+Object.keys(expenseLabels).reduce((n,k)=>n+(Number(e[k])||0),0)+"৳; পোর্টালে মিলিয়ে নিন।";return;
     }
