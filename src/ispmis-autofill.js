@@ -296,10 +296,10 @@
       if (best && bestScore>=50) {
         let v=String(value);
         if (key==="dob" && best.type==="date") {
-          const m=v.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+          const m=v.match(/^(\d{1,2})[\\/-](\d{1,2})[\\/-](\d{4})$/);
           if(m) v=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
         }
-        if (key==="nid" && !/^\\d{10}$|^\\d{13}$|^\\d{17}$/.test(v)) { missed.push("NID (সংখ্যা যাচাই হয়নি)"); continue; }
+        if (key==="nid" && !/^\d{10}$|^\d{13}$|^\d{17}$/.test(v)) { missed.push("NID (সংখ্যা যাচাই হয়নি)"); continue; }
         setNative(best,v); best.dataset.ispmisFilled="1"; filled++;
       } else missed.push(names[0]);
     }
