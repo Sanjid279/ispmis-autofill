@@ -155,7 +155,7 @@
           <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button>
         </div>
         <div class="card" id="ispmis-af-family-manager">
-          <b>Step 8 — Family Member Manager</b>
+          <b>Step 7 — Family Member Manager</b>
           <div class="muted">সবার জন্য একই তথ্য নিচের AutoFill Rules থেকে একবার সেট করুন। প্রত্যেক সদস্যের ব্যক্তিগত তথ্য আলাদা করে রাখুন।</div>
           <label>পরিবারের সদস্য সংখ্যা (Step 7-এর সঙ্গে মিলিয়ে দিন)</label>
           <input id="ispmis-af-member-count" type="number" min="1" max="30" value="2">
@@ -369,7 +369,7 @@
       const heading=norm(el.innerText);
       if(/প্রোগ্রাম অনুযায়ী তথ্য|প্রোগ্রাম অনুযায়ী তথ্য/.test(heading)) {
         manualStepOverride=null;
-        return map.find(s=>s.id===5) || {id:5,title:"ধাপ ৫ - প্রোগ্রাম"};
+        return map.find(s=>s.id===4) || {id:4,title:"ধাপ ৪ - প্রোগ্রাম অনুযায়ী তথ্য"};
       }
     }
 
@@ -728,7 +728,7 @@
       state.quick[el.dataset.quick]=el.value;
       if(el.dataset.quick==="postalCode")state.postalCode=el.value;
       if(el.dataset.quick==="village")state.village=el.value;
-      if(el.dataset.quick==="bankBranch")state.bankBranch=el.value;
+      if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.matches("[data-expense]")){
       state.expense=state.expense||{};state.expense[el.dataset.expense]=Math.max(0,Number(el.value)||0);
