@@ -234,9 +234,16 @@
   renderProfile();
 
   const memberFields = [
-    ["nameBn","নাম (বাংলা)"],["nameEn","নাম (ইংরেজি)"],
-    ["fatherBn","পিতার নাম"],["motherBn","মাতার নাম"],["dob","জন্মতারিখ"]
+    ["nameBn","নাম (বাংলা)"],["nameEn","নাম (ইংরেজি)"],["fatherBn","পিতার নাম"],["motherBn","মাতার নাম"],["dob","জন্মতারিখ"],
+    ["nid","জাতীয় পরিচিতি নম্বর"],["birthReg","জন্মনিবন্ধন নম্বর"],["relation","সম্পর্ক"],["gender","লিঙ্গ"],["marital","বৈবাহিক অবস্থা"],
+    ["student","বর্তমানে শিক্ষার্থী"],["literacy","পড়তে লিখতে পারেন"],["education","শিক্ষাগত যোগ্যতা"],["occupation","জীবিকা / পেশা"],["annualIncome","বাৎসরিক আয়"]
   ];
+  const memberOptions={relation:["স্বামী","পুত্র","কন্যা","পিতা","মাতা"],gender:["পুরুষ","নারী"],marital:["বিবাহিত","অবিবাহিত","বিধবা"],student:["হ্যাঁ","না"],literacy:["পড়া+লেখা","শুধু পড়া","কোনোটিই না"],education:["নিরক্ষর","প্লে/নার্সারি","১ম","১ম-৪র্থ","৫ম/পিইসি","৬ষ্ঠ-৭ম","৮ম/জেএসসি","৯ম","এসএসসি","এইচএসসি"],occupation:["গৃহিণী","ছাত্র/ছাত্রী","কৃষিকাজ","দিনমজুর","ব্যবসা","বেসরকারি চাকরি","সরকারি চাকরি","অসুস্থ","গার্মেন্টস শ্রমিক","গৃহকর্মী"],annualIncome:["0","20000","50000","75000","90000","100000","105000","120000","135000","150000","180000","210000","240000","270000","300000"]};
+  const memberLabels={relation:["সম্পর্ক","সদস্যের সাথে সম্পর্ক"],gender:["লিঙ্গ","লিঙ্গ নির্বাচন"],marital:["বৈবাহিক অবস্থা"],student:["বর্তমানে শিক্ষার্থী","শিক্ষার্থী কি না"],literacy:["পড়তে লিখতে পারেন","পড়তে ও লিখতে পারেন"],education:["শিক্ষাগত যোগ্যতা"],occupation:["জীবিকা","পেশা","জীবিকা / পেশা"],annualIncome:["বাৎসরিক আয়","বার্ষিক আয়"],nid:["জাতীয় পরিচিতি নম্বর","এনআইডি"],birthReg:["জন্মনিবন্ধন নম্বর"]};
+  const renderMemberField=(m,i,key,label)=>{
+    const value=String(m[key]??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),opts=memberOptions[key];
+    return opts?'<label>'+label+'</label><select data-member-index="'+i+'" data-member-field="'+key+'"><option value="">নির্বাচন করুন</option>'+opts.map(v=>'<option value="'+v+'" '+(String(m[key]??"")===v?"selected":"")+'>'+v+'</option>').join("")+'</select>':'<label>'+label+'</label><input data-member-index="'+i+'" data-member-field="'+key+'" value="'+value+'" '+(key==="dob"?'placeholder="DD/MM/YYYY"':"")+'>';
+  };
   function renderFamilyMembers() {
     const host=$("#ispmis-af-member-forms"); if(!host)return;
     if(!state.familyMembers.length){state.familyMembers.push({});save();}
@@ -246,7 +253,7 @@
         <label>এই সদস্যের NID থেকে OCR লেখা Paste করুন</label>
         <textarea data-member-ocr="${i}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
         <button type="button" data-member-parse="${i}" style="width:100%">এই সদস্যের OCR তথ্য শনাক্ত</button>
-        ${memberFields.map(([key,label])=>`<label>${label}</label><input data-member-index="${i}" data-member-field="${key}" value="${String(m[key]||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${key==="dob"?'placeholder="DD/MM/YYYY"':""}>`).join("")}
+        ${memberFields.map(([key,label])=>renderMemberField(m,i,key,label)).join("")}
       </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
     $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
   }
@@ -256,7 +263,7 @@
     if(cards.length>state.familyMembers.length){while(state.familyMembers.length<cards.length)state.familyMembers.push({});renderFamilyMembers();save();}
     if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — সদস্য সংখ্যা মিলিয়ে নিন']};
     let ok=0,miss=[];
-    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ']};
+    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ'],nid:['জাতীয় পরিচিতি নম্বর','এনআইডি'],birthReg:['জন্মনিবন্ধন নম্বর']};
     for(let i=0;i<cards.length;i++){
       const card=cards[i],m=state.familyMembers[i]||{};
       for(const [key,labels] of Object.entries(fields)){
@@ -268,23 +275,27 @@
         setNative(input,value);ok++;
       }
       const targets={
-        govtJob:{label:'সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না',value:state.values.govtJob,yesNo:true},
-        disability:{label:'সদস্য প্রতিবন্ধী কিনা',value:state.values.disability,yesNo:true},
-        socialSecurity:{label:'সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?',value:state.values.socialSecurity,yesNo:true},
-        socialTraining:{label:'সমাজসেবা অধিদপ্তর থেকে কোনো প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন কি?',value:state.values.socialTraining,yesNo:true},
-        health:{label:'স্বাস্থ্য অবস্থা',value:state.values.health},
-        memberReligion:{label:'ধর্ম',value:state.values.memberReligion}
+        relation:{labels:memberLabels.relation,value:m.relation},gender:{labels:memberLabels.gender,value:m.gender},marital:{labels:memberLabels.marital,value:m.marital},
+        student:{labels:memberLabels.student,value:m.student,yesNo:true},literacy:{labels:memberLabels.literacy,value:m.literacy},education:{labels:memberLabels.education,value:m.education},
+        occupation:{labels:memberLabels.occupation,value:m.occupation},annualIncome:{labels:memberLabels.annualIncome,value:m.annualIncome},
+        govtJob:{labels:['সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না'],value:state.values.govtJob,yesNo:true,common:true},
+        disability:{labels:['সদস্য প্রতিবন্ধী কিনা'],value:state.values.disability,yesNo:true,common:true},
+        socialSecurity:{labels:['সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?'],value:state.values.socialSecurity,yesNo:true,common:true},
+        socialTraining:{labels:['সমাজসেবা অধিদপ্তর থেকে কোনো প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন কি?'],value:state.values.socialTraining,yesNo:true,common:true},
+        health:{labels:['স্বাস্থ্য অবস্থা'],value:state.values.health,common:true},memberReligion:{labels:['ধর্ম'],value:state.values.memberReligion,common:true}
       };
       for(const [key,item] of Object.entries(targets)){
-        if(!state.rules[key]||!String(item.value??'').trim())continue;
-        const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>norm(x.textContent).includes(norm(item.label)));
+        if(item.common&&!state.rules[key])continue;
+        if(!String(item.value??'').trim())continue;
+        const aliases=item.labels||[item.label];
+        const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>aliases.some(a=>norm(x.textContent).includes(norm(a))));
         const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
-        if(!lab||!scope){miss.push('সদস্য '+(i+1)+': '+item.label);continue;}
+        if(!lab||!scope){miss.push('সদস্য '+(i+1)+': '+aliases[0]);continue;}
         const radios=[...scope.querySelectorAll('input[type=radio]')];
         if(radios.length){
           const wanted=item.yesNo?(/^(হ্যাঁ|হ্যা|yes|true|1)$/i.test(String(item.value))?'হ্যাঁ':'না'):String(item.value);
           const radio=radios.find(x=>{const l=x.id?card.querySelector('label[for="'+CSS.escape(x.id)+'"]'):x.closest('label');return norm(l?.textContent||x.value).includes(norm(wanted));});
-          if(radio&&!radio.disabled){if(!radio.checked)radio.click();ok++;}else miss.push('সদস্য '+(i+1)+': '+item.label);
+          if(radio&&!radio.disabled){if(!radio.checked)radio.click();ok++;}else miss.push('সদস্য '+(i+1)+': '+aliases[0]);
           continue;
         }
         const select=scope.querySelector('select');
@@ -295,10 +306,10 @@
           const menus=[...document.querySelectorAll('.v-menu__content')].filter(visible);
           const options=menus.flatMap(menu=>[...menu.querySelectorAll('[role=option],.v-list-item,.v-list-item__title')]);
           const option=options.find(x=>norm(x.innerText||x.textContent)===norm(item.value))||options.find(x=>norm(x.innerText||x.textContent).includes(norm(item.value)));
-          if(option){option.click();ok++;}else{trigger.click();miss.push('সদস্য '+(i+1)+': '+item.label);}
+          if(option){option.click();ok++;}else{trigger.click();miss.push('সদস্য '+(i+1)+': '+aliases[0]);}
           continue;
         }
-        miss.push('সদস্য '+(i+1)+': '+item.label);
+        miss.push('সদস্য '+(i+1)+': '+aliases[0]);
       }
     }
     return {ok,miss};
@@ -463,12 +474,12 @@
     if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"]);
     if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">'+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
     if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
-    if(id===8) controls=`<div class="notice">প্রত্যেক সদস্যের ব্যক্তিগত তথ্য এই ধাপেই আলাদা করে দিন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা</label><input id="ispmis-af-member-count" type="number" min="1" max="30" value="${Math.max(1,state.familyMembers.length)}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
+    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা</label><input id="ispmis-af-member-count" type="number" min="1" max="30" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
-    if(id===8 && lastUiStep!==id) renderFamilyMembers();
+    if(id===8 && lastUiStep!==id){const count=Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);save();renderFamilyMembers();}
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
@@ -645,7 +656,9 @@
       status.textContent=step.title+" — এই ধাপের আপলোড/ঘোষণা ম্যানুয়ালি সম্পন্ন করুন।";return;
     }
     if(step.id===8){
-      saveFamilyMemberInputs();const result=await fillFamilyCards();
+      saveFamilyMemberInputs();const expected=Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1));
+      if(state.familyMembers.length!==expected){status.textContent="ধাপ ৭-এ নির্বাচিত সদস্য সংখ্যা "+expected+"; ধাপ ৮-এর ফর্ম সংখ্যা মিলিয়ে নিন।";return;}
+      const result=await fillFamilyCards();
       status.textContent="পারিবারিক তথ্য: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". যাচাই করুন।";return;
     }
     if(step.id===4){
@@ -683,7 +696,7 @@
       else ok++;
     }
     if(step.id===7){
-      const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"]};
+      const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"],rooms:["রুম কয়টা","মোট রুম","মোট কক্ষ"],lpg:["এলপিজি গ্যাস","এলপিজি"]};
       for(const [key,labels] of Object.entries(quickLabels)){
         const value=String(state.quick?.[key]??"").trim();if(!value)continue;
         if(await applyLabelList(labels,value))ok++;else miss.push(labels[0]);
@@ -828,6 +841,7 @@
       if(key==="addressSame"){state.values.addressSame=value;state.rules.addressSame=true;}
       if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
       if(key==="rooms"||key==="lpg"||key==="houseOwnership"){state.values[key]=value;state.rules[key]=true;}
+      if(key==="householdCount"){const count=Math.max(1,Math.min(6,Number(value)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);}
       save();updateStepUi(detectStep());
     } else if(b.hasAttribute("data-copy-prompt")){
       const prompt="Extract exactly from the Bangladeshi NID: Bengali name, English name, father name Bengali and English, mother name Bengali and English, DOB DD/MM/YYYY. Do not guess unreadable text. NID number is not needed again.";
@@ -862,7 +876,7 @@
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
-      const n=Math.max(1,Math.min(30,Number(el.value)||1));
+      const n=Math.max(1,Math.min(6,Number(el.value)||1));state.quick.householdCount=String(n);
       saveFamilyMemberInputs();
       while(state.familyMembers.length<n)state.familyMembers.push({});
       state.familyMembers=state.familyMembers.slice(0,n);
