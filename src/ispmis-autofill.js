@@ -416,8 +416,8 @@
     // OCR/Paste belongs only to Step 1 and individual member cards in Step 8.
     if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
-    if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
-    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
+    if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"]);
+    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">'+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
     if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
     if(id===8) controls=`<div class="notice">প্রত্যেক সদস্যের ব্যক্তিগত তথ্য এই ধাপেই আলাদা করে দিন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা</label><input id="ispmis-af-member-count" type="number" min="1" max="30" value="${Math.max(1,state.familyMembers.length)}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
@@ -572,6 +572,8 @@
     land:["মোট জমির পরিমাণ"], foreignResident:["বিদেশে অবস্থানরত"],
     nonAgriWork:["অকৃষি শ্রমিক"], diesel:["কৃষি কাজে ডিজেল"],
     rooms:["মোট রুম","মোট কক্ষ"], health:["স্বাস্থ্য অবস্থা"],
+    householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"], childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],
+    floor:["মেঝের ধরন","ফ্লোরের ধরন"], wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"], toilet:["পায়খানার ধরন","টয়লেটের ধরন"],
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
@@ -618,6 +620,23 @@
       6:["bankBranch","accountOwner"],
       7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
+    if(step.id===6 && state.quick?.mfs){
+      if(!fillByLabel("মোবাইল ব্যাংকিং",state.quick.mfs)&&!fillByLabel("মোবাইল ফাইন্যান্সিয়াল সার্ভিস",state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
+      else ok++;
+    }
+    if(step.id===7){
+      const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"]};
+      for(const [key,labels] of Object.entries(quickLabels)){
+        const value=String(state.quick?.[key]??"").trim();if(!value)continue;
+        if(labels.some(label=>fillByLabel(label,value)))ok++;else miss.push(labels[0]);
+      }
+      const assets=Array.isArray(state.quick?.assets)?state.quick.assets:[];
+      for(const asset of assets){
+        const lab=[...document.querySelectorAll("label")].find(x=>!panel.contains(x)&&visible(x)&&norm(x.textContent)===norm(asset));
+        const input=lab?(lab.htmlFor?document.getElementById(lab.htmlFor):lab.querySelector('input[type="checkbox"]')):null;
+        if(input&&!input.disabled){if(!input.checked)input.click();ok++;}else miss.push("সম্পদ: "+asset);
+      }
+    }
     const keys=stepRules[step.id]||[];
     let ok=0,miss=[];
     for(const key of keys){
