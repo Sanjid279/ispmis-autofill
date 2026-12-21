@@ -232,17 +232,29 @@
   }
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // Read only active step markers/headings, never the whole page body.
+    // Prefer explicit active-step markers and headings.
     const active = [...document.querySelectorAll(
       '[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3,main h1,main h2,main h3'
     )].filter(visible).map(el=>norm(el.innerText)).join(" ");
-    if (!active) return null;
     let best=null, score=0;
     for (const step of map) {
-      const n=step.keywords.reduce((a,k)=>a+(active.includes(norm(k))?1:0),0);
+      const n=(step.keywords||[]).reduce((a,k)=>a+(active.includes(norm(k))?1:0),0);
       if(n>score){score=n;best=step;}
     }
-    return score>0 ? best : null;
+    if(score>0) return best;
+
+    // Safe Step 1 fallback: require BOTH an NID label and a date-of-birth label
+    // among visible form controls. This avoids guessing from unrelated page text.
+    const controls=[...document.querySelectorAll("input:not([type=hidden]),textarea,select")].filter(visible);
+    const formText=norm(controls.map(el=>[
+      el.labels?.length?[...el.labels].map(x=>x.innerText).join(" "):"",
+      el.getAttribute("aria-label"),el.getAttribute("placeholder"),
+      el.name,el.id,el.parentElement?.innerText?.slice(0,160)||""
+    ].join(" ")).join(" "));
+    const hasNid=/জাতীয় পরিচিতি|জাতীয় পরিচয়|জাতীয় পরিচয়|এনআইডি|nid|national id/.test(formText);
+    const hasDob=/জন্ম ?তারিখ|জন্মতারিখ|date of birth|birth date/.test(formText);
+    if(hasNid && hasDob) return map.find(s=>s.id===1) || {id:1,title:"ধাপ ১ - যাচাইকরণ"};
+    return null;
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("#ispmis-af-step").textContent=stepLabel();}
