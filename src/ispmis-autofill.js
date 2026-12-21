@@ -248,7 +248,7 @@
   $("#ispmis-af-theme").value = state.theme;
   const renderProfile = () => {
     const p = state.profile;
-    const items = [["নাম",p.nameBn],["Name",p.nameEn],["পিতা",p.fatherBn],["Father",p.fatherEn],["মাতা",p.motherBn],["Mother",p.motherEn],["DOB",p.dob]];
+    const items = [["নাম",p.nameBn],["Name",p.nameEn],["পিতা",p.fatherBn],["Father",p.fatherEn],["মাতা",p.motherBn],["Mother",p.motherEn],["জন্ম তারিখ",p.dob],["NID",p.nid]];
     $("#ispmis-af-profile-view").textContent = items.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join(" · ") || "এখনো তথ্য যোগ করা হয়নি।";
   };
   renderProfile();
@@ -292,17 +292,17 @@
   function extractOCR(raw) {
     const toEnglishDigits=x=>String(x).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
     const p={},normalized=toEnglishDigits(raw);
-    const nid=normalized.match(/(?:\\b\\d{10}\\b|\\b\\d{13}\\b|\\b\\d{17}\\b)/);
-    const dates=normalized.match(/\\b(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{4})\\b/);
+    const nid=normalized.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
+    const dates=normalized.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/);
     if(nid)p.nid=nid[0]; if(dates)p.dob=dates[0].replace(/[.-]/g,"/");
-    const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const labelled=[
-      [/^\\s*নাম\\s*[:：]\\s*(.+)\\s*$/i,"nameBn"],
-      [/^\\s*Name\\s*[:：]\\s*(.+)\\s*$/i,"nameEn"],
-      [/^\\s*পিতা(?:র)?(?:\\s+নাম)?\\s*[:：]\\s*(.+)\\s*$/i,"fatherBn"],
-      [/^\\s*Father(?:'s)?(?:\\s+Name)?\\s*[:：]\\s*(.+)\\s*$/i,"fatherEn"],
-      [/^\\s*মাতা(?:র)?(?:\\s+নাম)?\\s*[:：]\\s*(.+)\\s*$/i,"motherBn"],
-      [/^\\s*Mother(?:'s)?(?:\\s+Name)?\\s*[:：]\\s*(.+)\\s*$/i,"motherEn"]
+      [/^\s*নাম\s*[:：]\s*(.+)\s*$/i,"nameBn"],
+      [/^\s*Name\s*[:：]\s*(.+)\s*$/i,"nameEn"],
+      [/^\s*পিতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"fatherBn"],
+      [/^\s*Father(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"fatherEn"],
+      [/^\s*মাতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"motherBn"],
+      [/^\s*Mother(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"motherEn"]
     ];
     for(const line of lines)for(const [re,key] of labelled){const m=line.match(re);if(m)p[key]=m[1].trim();}
     return p;
