@@ -561,6 +561,13 @@
       $("#ispmis-af-body").classList.toggle("hidden");
     } else if(id==="ispmis-af-close"){
       window.__ISPMIS_AF_CLEANUP__?.();
+    } else if(id==="ispmis-af-add-member"){
+      saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();
+    } else if(id==="ispmis-af-save-members"){
+      saveFamilyMemberInputs();status.textContent="সদস্যদের তথ্য সংরক্ষণ হয়েছে।";
+    } else if(id==="ispmis-af-fill-members"){
+      saveFamilyMemberInputs();const result=fillFamilyCards();
+      status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
     }
   }, true);
   panel.addEventListener("change", e => {
