@@ -63,6 +63,7 @@
   state.familyCommon = { enabled: true, ...(state.familyCommon || {}) };
   state.selectedMember = Math.max(0, Number(state.selectedMember)||0);
   state.quick = state.quick || {};
+  if(!Array.isArray(state.quick.assets)) state.quick.assets=["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"];
   state.expense = state.expense || { food:650, medical:400, housing:550, clothing:400, income:500, education:0, target:2500 };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
   // One-time safety migration: older releases shipped assumed household answers as ON defaults.
@@ -476,7 +477,7 @@
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
-    if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+chips("floor","বসতঘরের ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+'<label>প্রধান ঘরের দেয়াল — পোর্টালের option-এর নাম লিখুন</label><input data-quick="wall" value="'+esc(state.quick?.wall??"")+'"><label>পায়খানা/টয়লেট — পোর্টালের option-এর নাম লিখুন</label><input data-quick="toilet" value="'+esc(state.quick?.toilet??"")+'">'+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","টেলিভিশন","মোবাইল ফোন","ক্যামেরা","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","বৈদ্যুতিক পাখা","সোফা সেট","খাট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2","3","4","5"])+chips("floor","বসতঘরের ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+'<label>প্রধান ঘরের দেয়াল — পোর্টালের option-এর নাম লিখুন</label><input data-quick="wall" value="'+esc(state.quick?.wall??"")+'"><label>পায়খানা/টয়লেট — পোর্টালের option-এর নাম লিখুন</label><input data-quick="toilet" value="'+esc(state.quick?.toilet??"")+'">'+chips("assets","সম্পদ (প্রচলিত)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1">'+(state.quick?.moreAssets?"− Less":"＋ More")+'</button>'+(state.quick?.moreAssets?chips("assets","অন্যান্য সম্পদ",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","টেলিভিশন","মোবাইল ফোন","ক্যামেরা","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","বৈদ্যুতিক পাখা","সোফা সেট","খাট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
     if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>সব সদস্যের কমন Fill</b><div class="muted">এখানে দেওয়া মান শুধু আলাদা সদস্যের ঘর ফাঁকা থাকলে ব্যবহার হবে।</div>${commonMemberKeys.map(k=>'<label>'+({relation:"সম্পর্ক",gender:"লিঙ্গ",marital:"বৈবাহিক অবস্থা",student:"বর্তমানে শিক্ষার্থী",literacy:"পড়তে লিখতে পারেন",education:"শিক্ষাগত যোগ্যতা",occupation:"জীবিকা / পেশা",annualIncome:"বাৎসরিক আয়"}[k])+'</label><select data-common="'+k+'"><option value="">নির্বাচন করুন</option>'+memberOptions[k].map(v=>'<option value="'+v+'" '+(state.familyCommon[k]===v?'selected':'')+'>'+memberOptionText(k,v)+'</option>').join('')+'</select>').join('')}`+
       `<label>সদস্য বাছুন</label><select data-member-select><option value="all">সব সদস্য দেখান</option>${state.familyMembers.map((m,i)=>'<option value="'+i+'" '+(state.selectedMember===i?'selected':'')+'>সদস্য '+(i+1)+'</option>').join('')}</select><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
@@ -636,6 +637,46 @@
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
+  // Step 7 selector: keep the completed Steps 1–6 helpers unchanged.
+  async function chooseStep7VuetifyByLabel(labels,value){
+    const wanted=norm(value);if(!wanted)return false;
+    for(const label of labels||[]){
+      const lab=[...document.querySelectorAll("label")].find(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(norm(label)));
+      if(!lab)continue;
+      const col=lab.closest('[class*="col-"]')||lab.parentElement?.parentElement;
+      const field=col?.querySelector(".v-input.v-select");
+      const trigger=field?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
+      if(!trigger||field.classList.contains("v-input--is-disabled"))continue;
+      if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+      await new Promise(r=>setTimeout(r,60));
+      const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
+      const menu=menuId?document.getElementById(menuId):null;
+      const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
+      const option=options.find(o=>norm(o.innerText||o.textContent)===wanted);
+      if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
+      option.click();await new Promise(r=>setTimeout(r,100));
+      const selected=norm(field.querySelector(".v-select__selection")?.textContent||"");
+      const hidden=field.querySelector('input[type="hidden"]')?.value||"";
+      return selected===wanted||norm(hidden)===wanted;
+    }
+    return false;
+  }
+  async function applyStep7LabelList(labels,value){return chooseStep7VuetifyByLabel(labels,value);}
+  function applyStep7CheckboxGroup(groupLabel,selectedValues){
+    const header=[...document.querySelectorAll("label")].find(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(norm(groupLabel)));
+    const col=header?.closest('[class*="col-"]')||header?.parentElement?.parentElement;
+    const grid=col?.querySelector(".fc-pmt-multi-grid");
+    if(!grid)return {ok:0,miss:selectedValues.length};
+    let ok=0,miss=0;const labels=[...grid.querySelectorAll("label[for]")];
+    for(const label of labels){
+      const input=document.getElementById(label.htmlFor);if(!input||input.type!=="checkbox")continue;
+      const wanted=selectedValues.some(v=>norm(v)===norm(label.textContent));
+      if(input.checked!==wanted)input.click();
+      if(input.checked===wanted){if(wanted)ok++;}else if(wanted)miss++;
+    }
+    for(const value of selectedValues)if(!labels.some(l=>norm(l.textContent)===norm(value)))miss++;
+    return {ok,miss};
+  }
   async function applyLabelList(labels,value){
     for(const label of labels||[]){
       if(await chooseVuetifyByLabel(label,value))return true;
@@ -756,21 +797,12 @@
       const quickLabels={householdCount:["খানার সদস্য সংখ্যা"],childrenCount:["খানার শিশু সংখ্যা"],wall:["খানার প্রধান ঘরের দেয়াল কি দিয়ে তৈরী?"],toilet:["খানার সদস্যগণ কি ধরণের পায়খানা/টয়লেট ব্যবহার করে?"]};
       for(const [key,labels] of Object.entries(quickLabels)){
         const value=String(state.quick?.[key]??"").trim();if(!value)continue;
-        if(await applyLabelList(labels,value))ok++;else miss.push(labels[0]);
+        if(await applyStep7LabelList(labels,value))ok++;else miss.push(labels[0]);
       }
-      const floorOptions=Array.isArray(state.quick?.floor)?state.quick.floor:[];
-      for(const optionText of ["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"]){
-        const lab=[...document.querySelectorAll("label[for]")].find(x=>!panel.contains(x)&&visible(x)&&norm(x.textContent)===norm(optionText));
-        const input=lab?document.getElementById(lab.htmlFor):null;
-        if(input&&!input.disabled){const wanted=floorOptions.includes(optionText);if(input.checked!==wanted)input.click();if(wanted)ok++;}else if(floorOptions.includes(optionText))miss.push("ফ্লোর: "+optionText);
-      }
-      const assets=Array.isArray(state.quick?.assets)?state.quick.assets:[];
-      const allAssets=["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","টেলিভিশন","মোবাইল ফোন","ক্যামেরা","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","বৈদ্যুতিক পাখা","সোফা সেট","খাট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"];
-      for(const asset of allAssets){
-        const lab=[...document.querySelectorAll("label")].find(x=>!panel.contains(x)&&visible(x)&&norm(x.textContent)===norm(asset));
-        const input=lab?(lab.htmlFor?document.getElementById(lab.htmlFor):lab.querySelector('input[type="checkbox"]')):null;
-        if(input&&!input.disabled){const wanted=assets.includes(asset);if(input.checked!==wanted)input.click();if(wanted)ok++;}else if(assets.includes(asset))miss.push("সম্পদ: "+asset);
-      }
+      const floor=applyStep7CheckboxGroup("খানার প্রধান বসতঘরের মেঝে",Array.isArray(state.quick?.floor)?state.quick.floor:[]);
+      ok+=floor.ok;if(floor.miss)miss.push("ফ্লোরের "+floor.miss+"টি checkbox মেলেনি");
+      const assets=applyStep7CheckboxGroup("খানার মালিকানাধীন নিম্নের পরিসম্পদ",Array.isArray(state.quick?.assets)?state.quick.assets:[]);
+      ok+=assets.ok;if(assets.miss)miss.push("সম্পদের "+assets.miss+"টি checkbox মেলেনি");
     }
     if(step.id===6){
       if(await selectFirstDropdownOptionByLabel(["ব্যাংক শাখার নাম"]))ok++;
@@ -781,7 +813,7 @@
       if(!state.rules[key])continue;
       const labels=labelMap[key],value=state.values[key];
       if(!labels||value===undefined||String(value)==="")continue;
-      if((step.id===5?await applyDropdownLabelList(labels,value):await applyLabelList(labels,value)))ok++;
+      if((step.id===5?await applyDropdownLabelList(labels,value):step.id===7?await applyStep7LabelList(labels,value):await applyLabelList(labels,value)))ok++;
       else miss.push(labels[0]);
     }
     status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.slice(0,6).join(" | ")+"।";
@@ -898,6 +930,8 @@
       saveFamilyMemberInputs();fillFamilyCards().then(result=>{
         status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
       });
+    } else if(b.dataset.moreAssets){
+      state.quick.moreAssets=!state.quick.moreAssets;save();updateStepUi(detectStep());
     } else if(b.dataset.pick){
       const key=b.dataset.pick, value=b.dataset.value;
       if(key==="assets"||key==="floor"){const set=new Set(Array.isArray(state.quick[key])?state.quick[key]:[]);set.has(value)?set.delete(value):set.add(value);state.quick[key]=[...set];}
