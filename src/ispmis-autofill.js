@@ -134,6 +134,11 @@
   #ispmis-af .step7-count-grid{gap:5px;margin:1px 0 5px}
   #ispmis-af .step7-count-grid .step7-field{padding:4px}
   #ispmis-af .step7-count-grid .step7-chip{flex:1 0 18%;padding:5px 7px;min-height:30px;font-size:12px}
+  #ispmis-af .step7-count-grid>.step7-field:first-child{display:block!important;visibility:visible!important;opacity:1!important;min-width:0;min-height:58px;width:auto!important}
+  #ispmis-af .step7-count-grid>.step7-field:first-child>.muted{display:block!important;visibility:visible!important;opacity:1!important}
+  #ispmis-af .step7-count-grid>.step7-field:first-child>.step7-chips{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:wrap}
+  #ispmis-af .step7-count-grid>.step7-field:first-child .step7-chip{display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:30px;justify-content:center}
+
   #ispmis-af .step7-rule-details{margin-top:5px;padding-top:4px}
 
   #ispmis-af .step7-chips{gap:3px}
