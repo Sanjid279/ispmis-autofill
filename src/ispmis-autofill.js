@@ -406,8 +406,13 @@
   // our own panel text updates and can create a recursive mutation loop.
   tick();
   const timer=setInterval(tick,1000);
+  const observer=new MutationObserver(records=>{
+    if(records.some(record=>!panel.contains(record.target))) updateStepUi(detectStep());
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});
   window.__ISPMIS_AF_CLEANUP__ = () => {
     clearInterval(timer);
+    observer.disconnect();
     panel.remove(); style.remove();
     window.__ISPMIS_AF_STARTED__ = false;
     window.__ISPMIS_AF_PANEL__ = null;
