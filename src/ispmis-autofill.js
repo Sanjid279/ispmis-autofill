@@ -100,7 +100,14 @@
   #ispmis-af label{display:block;font-size:12px;margin:7px 0 3px} #ispmis-af input,#ispmis-af select{width:100%;padding:8px;border:1px solid #b9c5d4;border-radius:7px;background:white;color:#172033}
   #ispmis-af .rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #94a3b833}
   #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
-  #ispmis-af .hidden{display:none!important}`;
+  #ispmis-af .hidden{display:none!important}
+  #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
+  #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
+  #ispmis-af .chip.selected{background:#123b70;color:#fff;border-color:#123b70}
+  #ispmis-af .notice{padding:9px;border-radius:8px;background:#e8eef7;margin:8px 0;font-size:12px}
+  #ispmis-af .notice.warn{background:#fff1d6;color:#754900}
+  #ispmis-af .notice.good{background:#e2f5e9;color:#14532d}
+  #ispmis-af .rule-summary{margin-top:10px;padding-top:8px;border-top:1px solid #94a3b855}`;
   document.documentElement.appendChild(style);
 
   const panel = document.createElement("section");
@@ -373,7 +380,20 @@
     if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
     const active=info.keys.filter(k=>state.rules[k]);
     const rows=active.map(k=>'<div class="muted">✓ '+(ruleNames[k]||k)+': '+(String(state.values[k]??"")||"মান সেট করা হয়নি")+'</div>').join("");
-    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+(info.keys.length?'<div style="margin-top:7px"><b>এই ধাপের ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">এখনো কোনো Rule ON করা হয়নি। Settings খুলে প্রয়োজনীয় মান নির্বাচন করুন।</div>')+'</div>':"");
+    const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+    const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((state.quick?.[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
+    const select=(key,label,vals)=>'<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option '+(state.quick?.[key]===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';
+    let controls="";
+    if(id===1) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
+    if(id===2) controls=chips("maritalQuick","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত","বিধবা","তালাকপ্রাপ্ত"])+select("religionQuick","ধর্ম",["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"]);
+    if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
+    if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
+    if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
+    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
+    if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===8) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
+    if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
+    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
@@ -627,6 +647,23 @@
     } else if(id==="ispmis-af-fill-members"){
       saveFamilyMemberInputs();const result=fillFamilyCards();
       status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
+    } else if(b.dataset.pick){
+      const key=b.dataset.pick, value=b.dataset.value;
+      if(key==="assets"){const set=new Set(Array.isArray(state.quick.assets)?state.quick.assets:[]);set.has(value)?set.delete(value):set.add(value);state.quick.assets=[...set];}
+      else state.quick[key]=value;
+      save();updateStepUi(detectStep());
+    } else if(b.hasAttribute("data-copy-prompt")){
+      const prompt="Extract Bangladeshi NID details exactly: Bengali name, English name, father, mother, DOB DD/MM/YYYY, NID. Do not guess unreadable text.";
+      if(navigator.clipboard?.writeText) navigator.clipboard.writeText(prompt).then(()=>status.textContent="OCR Prompt কপি হয়েছে।").catch(()=>status.textContent="Clipboard অনুমতি নেই; ম্যানুয়ালি কপি করুন।");
+      else status.textContent="Clipboard API নেই; ম্যানুয়ালি কপি করুন।";
+    } else if(b.hasAttribute("data-paste-ocr")){
+      if(navigator.clipboard?.readText) navigator.clipboard.readText().then(t=>{$("#ispmis-af-ocr").value=t;}).catch(()=>status.textContent="Clipboard অনুমতি দিন অথবা ম্যানুয়ালি Paste করুন।");
+      else status.textContent="ম্যানুয়ালি Paste করুন।";
+    } else if(b.hasAttribute("data-open-settings")){
+      $("#ispmis-af-fill").classList.add("hidden");$("#ispmis-af-settings").classList.remove("hidden");
+      panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x.dataset.tab==="settings"));
+    } else if(b.hasAttribute("data-remove-member")){
+      saveFamilyMemberInputs();state.familyMembers.splice(Number(b.dataset.removeMember),1);renderFamilyMembers();save();
     }
   }, true);
   panel.addEventListener("change", e => {
@@ -640,6 +677,15 @@
     } else if(el.matches("[data-rule-value]")){
       state.values[el.dataset.rule]=el.value; save();
       e.stopImmediatePropagation();
+    } else if(el.matches("[data-quick]")){
+      state.quick[el.dataset.quick]=el.value;
+      if(el.dataset.quick==="postalCode")state.postalCode=el.value;
+      if(el.dataset.quick==="village")state.village=el.value;
+      if(el.dataset.quick==="bankBranch")state.bankBranch=el.value;
+      save();e.stopImmediatePropagation();
+    } else if(el.matches("[data-expense]")){
+      state.expense=state.expense||{};state.expense[el.dataset.expense]=Math.max(0,Number(el.value)||0);
+      save();updateStepUi(detectStep());e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-theme"){
       state.theme=el.value; panel.dataset.theme=state.theme; save();
       e.stopImmediatePropagation();
