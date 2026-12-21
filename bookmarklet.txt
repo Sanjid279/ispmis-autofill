@@ -1,0 +1,5 @@
+Tablet/Chrome bookmark URL (replace the URL with the HTTPS location where you host src/ispmis-autofill.js):
+
+javascript:(()=>{if(location.hostname!=="fc.bhata.gov.bd")return alert("Open fc.bhata.gov.bd first");let s=document.createElement("script");s.src="YOUR_HTTPS_SCRIPT_URL";document.documentElement.appendChild(s)})()
+
+Note: The portal may block remote script injection via Content Security Policy. Do not bypass CSP. Use the desktop DevTools test route in README to validate the code first.
