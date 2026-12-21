@@ -1,10 +1,10 @@
 (() => {
   "use strict";
-  if (window.__ISPMIS_AF_STARTED__) {
-    window.__ISPMIS_AF_PANEL__?.remove();
-    window.__ISPMIS_AF_STARTED__ = false;
-    return;
+  // Cleanly dispose of an earlier copy before starting a fresh one.
+  if (window.__ISPMIS_AF_CLEANUP__) {
+    try { window.__ISPMIS_AF_CLEANUP__(); } catch {}
   }
+  window.__ISPMIS_AF_STARTED__ = false;
   if (location.hostname !== "fc.bhata.gov.bd") {
     alert("প্রথমে fc.bhata.gov.bd খুলুন।");
     return;
@@ -61,6 +61,8 @@
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 
   const style = document.createElement("style");
+  style.id = "ispmis-af-style";
+  document.getElementById("ispmis-af-style")?.remove();
   style.textContent = `
   #ispmis-af{position:fixed;z-index:2147483647;pointer-events:auto;isolation:isolate;top:${state.y}px;right:16px;width:340px;max-width:calc(100vw - 20px);max-height:88vh;overflow:hidden;background:#f8fafc;color:#172033;border:1px solid #cbd5e1;border-radius:15px;box-shadow:0 12px 38px #0004;font:14px/1.4 system-ui,sans-serif;transform:scale(${state.scale});transform-origin:top right}
   #ispmis-af[data-theme="carbon"]{background:#101820;color:#e5edf5;border-color:#334155}
@@ -81,6 +83,7 @@
   document.documentElement.appendChild(style);
 
   const panel = document.createElement("section");
+  document.getElementById("ispmis-af")?.remove();
   panel.id = "ispmis-af";
   panel.dataset.theme = state.theme;
   panel.style.top = `${state.y}px`;
@@ -203,16 +206,31 @@
   }
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    const text=norm(document.body.innerText.slice(0,12000));
+    // Read only active step markers/headings, never the whole page body.
+    const active = [...document.querySelectorAll(
+      '[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3,main h1,main h2,main h3'
+    )].filter(visible).map(el=>norm(el.innerText)).join(" ");
+    if (!active) return null;
     let best=null, score=0;
-    for(const s of map){let n=s.keywords.reduce((a,k)=>a+(text.includes(norm(k))?1:0),0);if(n>score){score=n;best=s;}}
-    return best;
+    for (const step of map) {
+      const n=step.keywords.reduce((a,k)=>a+(active.includes(norm(k))?1:0),0);
+      if(n>score){score=n;best=step;}
+    }
+    return score>0 ? best : null;
   }
-  const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — যাচাই করুন";};
+  const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("#ispmis-af-step").textContent=stepLabel();}
   tick(); const timer=setInterval(tick,1000);
   const observer=new MutationObserver(()=>tick());
   observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  window.__ISPMIS_AF_CLEANUP__ = () => {
+    clearInterval(timer); observer.disconnect();
+    panel.remove(); style.remove();
+    window.__ISPMIS_AF_STARTED__ = false;
+    window.__ISPMIS_AF_PANEL__ = null;
+    window.__ISPMIS_AF_CLEANUP__ = null;
+  };
+  window.__ISPMIS_AF_PANEL__ = panel;
 
   const labelMap = {
     marital:["বৈবাহিক অবস্থা","বৈবাহিক অবস্থা"], religion:["ধর্ম","ধর্ম"],
@@ -297,5 +315,64 @@
   dragBar.addEventListener("touchend",stopDrag);
   dragBar.addEventListener("touchcancel",stopDrag);
   window.addEventListener("pointerup",stopDrag);
+  // Capture-phase event delegation: one reliable route for every panel control.
+  // It prevents stale/duplicate handlers after the bookmarklet is run more than once.
+  panel.addEventListener("click", e => {
+    const b=e.target.closest("button");
+    if(!b || !panel.contains(b)) return;
+    const id=b.id;
+    if (!id && !b.dataset.tab) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const status=$("#ispmis-af-status");
+    if(b.dataset.tab){
+      const fill=b.dataset.tab==="fill";
+      $("#ispmis-af-fill").classList.toggle("hidden",!fill);
+      $("#ispmis-af-settings").classList.toggle("hidden",fill);
+      panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x===b));
+    } else if(id==="ispmis-af-parse"){
+      parseOCR($("#ispmis-af-ocr").value);
+    } else if(id==="ispmis-af-clear"){
+      $("#ispmis-af-ocr").value="";
+      status.textContent="লেখা মুছে ফেলা হয়েছে।";
+    } else if(id==="ispmis-af-run"){
+      let ok=0,miss=[];
+      for(const [key,labels] of Object.entries(labelMap)){
+        if(!state.rules[key]) continue;
+        const value=state.values[key];
+        if(value===undefined) continue;
+        if(labels.some(label=>fillByLabel(label,value))) ok++;
+        else miss.push(labels[0]);
+      }
+      status.textContent=`পূরণ হয়েছে: ${ok}টি। মেলেনি: ${miss.length}টি। ফর্মের প্রতিটি তথ্য নিজে যাচাই করুন।`;
+    } else if(id==="ispmis-af-save-settings"){
+      panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
+      save(); status.textContent="সেটিংস সংরক্ষণ হয়েছে।";
+    } else if(id==="ispmis-af-smaller" || id==="ispmis-af-bigger" || id==="ispmis-af-reset-scale"){
+      state.scale=id==="ispmis-af-reset-scale"?1:Math.max(.75,Math.min(1.3,state.scale+(id==="ispmis-af-bigger"?.05:-.05)));
+      panel.style.transform=`scale(${state.scale})`; save();
+    } else if(id==="ispmis-af-reset-rules"){
+      state.rules={...defaults.rules};
+      panel.querySelectorAll("[data-rule]").forEach(el=>el.checked=!!state.rules[el.dataset.rule]);
+      save(); status.textContent="ডিফল্ট রুল পুনরায় সেট হয়েছে।";
+    } else if(id==="ispmis-af-min"){
+      $("#ispmis-af-body").classList.toggle("hidden");
+    } else if(id==="ispmis-af-close"){
+      window.__ISPMIS_AF_CLEANUP__?.();
+    }
+  }, true);
+  panel.addEventListener("change", e => {
+    const el=e.target;
+    if(el.matches("[data-rule]")){
+      state.rules[el.dataset.rule]=el.checked; save();
+      e.stopImmediatePropagation();
+    } else if(el.id==="ispmis-af-theme"){
+      state.theme=el.value; panel.dataset.theme=state.theme; save();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  // Keep panel controls above portal overlays and make touch scrolling predictable.
+  panel.addEventListener("pointerdown", e => {
+    if(e.target.closest("button,input,textarea,select")) e.stopPropagation();
+  }, true);
   save();
 })();
