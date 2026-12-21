@@ -118,11 +118,14 @@
     <div class="body" id="ispmis-af-body">
       <div class="tabs"><button data-tab="fill" class="primary">অটো-ফিল</button><button data-tab="settings">সেটিংস</button></div>
       <div id="ispmis-af-fill">
-        <div class="card"><b id="ispmis-af-step">ধাপ শনাক্ত হচ্ছে…</b><div class="muted">ধাপ শনাক্ত না হলে নিচের বোতামে বর্তমান ধাপ নিশ্চিত করুন।</div><button id="ispmis-af-confirm-step1" style="width:100%;margin-top:7px">আমি Step 1-এ আছি — নিশ্চিত করুন</button></div>
-        <label>NID / OCR থেকে পাওয়া লেখা (ঐচ্ছিক)</label>
-        <textarea id="ispmis-af-ocr" style="width:100%;height:76px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এখানে নিজের OCR text paste করুন"></textarea>
-        <div class="row"><button id="ispmis-af-parse">তথ্য শনাক্ত</button><button id="ispmis-af-clear">মুছুন</button></div>
-        <div class="card"><b>প্রোফাইল তথ্য</b><div id="ispmis-af-profile-view" class="muted">এখনো তথ্য যোগ করা হয়নি।</div></div>
+        <div class="card"><b id="ispmis-af-step">ধাপ শনাক্ত হচ্ছে…</b><div id="ispmis-af-step-hint" class="muted">বর্তমান ধাপ অনুযায়ী টুলের অপশন দেখানো হবে।</div><button id="ispmis-af-confirm-step1" style="width:100%;margin-top:7px">আমি Step 1-এ আছি — নিশ্চিত করুন</button></div>
+        <div id="ispmis-af-step-content" class="card" aria-live="polite"></div>
+        <div id="ispmis-af-step1-tools">
+          <label>NID / OCR থেকে পাওয়া লেখা (ঐচ্ছিক)</label>
+          <textarea id="ispmis-af-ocr" style="width:100%;height:76px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এখানে নিজের OCR text paste করুন"></textarea>
+          <div class="row"><button id="ispmis-af-parse">তথ্য শনাক্ত</button><button id="ispmis-af-clear">মুছুন</button></div>
+          <div class="card"><b>প্রোফাইল তথ্য</b><div id="ispmis-af-profile-view" class="muted">এখনো তথ্য যোগ করা হয়নি।</div></div>
+        </div>
         <button class="primary" id="ispmis-af-run" style="width:100%">বর্তমান ধাপের AutoFill চালান</button>
         <p class="muted">CAPTCHA, NID যাচাই, ছবি/স্বাক্ষর আপলোড এবং Submit ম্যানুয়ালি করবেন। পূরণের পর সব তথ্য যাচাই করুন।</p>
         <div id="ispmis-af-status" class="muted" aria-live="polite"></div>
@@ -348,7 +351,35 @@
     return null;
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
-  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("#ispmis-af-step").textContent=stepLabel();}
+  const stepUiInfo = {
+    1:{title:"যাচাইকরণ",hint:"NID/OCR থেকে আবেদনকারীর নাম, জন্মতারিখ ও NID তথ্য।",keys:[],detail:"OCR তথ্য নিচে দিন বা আগে সংরক্ষিত প্রোফাইল ব্যবহার করুন।"},
+    2:{title:"ব্যক্তিগত তথ্য",hint:"এই ধাপের ব্যক্তিগত তথ্যের সেটিংস।",keys:["marital","religion"],detail:"বৈবাহিক অবস্থা ও ধর্মের মান Settings → AutoFill Rules থেকে নির্বাচন করুন।"},
+    3:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড নিজে করুন।",keys:[],detail:"নিরাপত্তার জন্য ছবি/স্বাক্ষর আপলোড বা পরিচয় যাচাই স্বয়ংক্রিয় করা হচ্ছে না।"},
+    4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"এই ধাপের নির্ভরযোগ্য ফিল্ড ম্যাপিং এখনো সম্পূর্ণ নয়; তথ্য ম্যানুয়ালি পূরণ করুন।"},
+    5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত তথ্য।",keys:[],detail:"এই ধাপের নির্ভরযোগ্য ফিল্ড ম্যাপিং এখনো সম্পূর্ণ নয়; অনুমান করে কিছু পূরণ হবে না।"},
+    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা Settings → AutoFill Rules থেকে নির্ধারণ করুন।"},
+    7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit","ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করে মান নির্বাচন করুন।"},
+    8:{title:"ফ্যামিলি সদস্য",hint:"সদস্যভিত্তিক তথ্য এবং সবার জন্য সাধারণ সেটিংস।",keys:["health","govtJob","disability","socialSecurity","socialTraining"],detail:"Settings ট্যাবে Family Member Manager থেকে প্রত্যেক সদস্যের আলাদা তথ্য সেভ করুন; Common Rules একবার সেট করুন।"},
+    9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"এই ধাপের নির্ভরযোগ্য ফিল্ড ম্যাপিং এখনো সম্পূর্ণ নয়; বাজেট নিজে যাচাই করে পূরণ করুন।"}
+  };
+  let lastUiStep=null;
+  function updateStepUi(step){
+    const id=step?.id||0, info=stepUiInfo[id];
+    $("#ispmis-af-step").textContent=step?.title||"ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";
+    $("#ispmis-af-step-hint").textContent=info?.hint||"পোর্টালের বর্তমান ধাপ নিশ্চিত করা যায়নি।";
+    $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
+    $("#ispmis-af-confirm-step1").classList.toggle("hidden",id!==1);
+    const content=$("#ispmis-af-step-content");
+    if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
+    const active=info.keys.filter(k=>state.rules[k]);
+    const rows=active.map(k=>'<div class="muted">✓ '+(ruleNames[k]||k)+': '+(String(state.values[k]??"")||"মান সেট করা হয়নি")+'</div>').join("");
+    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+(info.keys.length?'<div style="margin-top:7px"><b>এই ধাপের ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">এখনো কোনো Rule ON করা হয়নি। Settings খুলে প্রয়োজনীয় মান নির্বাচন করুন।</div>')+'</div>':"");
+    if(lastUiStep!==id) {
+      $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
+      lastUiStep=id;
+    }
+  }
+  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");updateStepUi(detectStep());}
   // Timer-only updates: observing document.body here would observe
   // our own panel text updates and can create a recursive mutation loop.
   tick();
