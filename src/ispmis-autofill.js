@@ -307,22 +307,20 @@
   };
   function renderFamilyMembers() {
     const host=$("#ispmis-af-member-forms"); if(!host)return;
-    const count=Math.max(1,Math.min(10,Number(state.quick?.householdCount)||state.familyMembers.length||1));
+    const count=Math.max(1,Math.min(6,Number(state.quick?.householdCount)||1));
     while(state.familyMembers.length<count)state.familyMembers.push({});
     state.familyMembers=state.familyMembers.slice(0,count);
     if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
     const active=state.selectedMember;
-    host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
-      (active===0?'<div class="card muted">সদস্য ১ (নিজ)-এর তথ্য আগের OCR থেকে পোর্টালে ডিফল্টভাবে আছে। এখানে নতুন OCR দেওয়ার প্রয়োজন নেই।</div>':
-      `<div class="card" data-member-card="${active}">
-        <b>সদস্য ${active+1}</b>
-        <label>এই সদস্যের NID থেকে OCR লেখা Paste করুন</label>
-        <textarea data-member-ocr="${active}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
-        <button type="button" class="primary" data-member-parse="${active}" style="width:100%">OCR তথ্য শনাক্ত করুন</button>
-        ${memberFields.filter(([key])=>key!=="nid"&&key!=="birthReg").map(([key,label])=>renderMemberField(state.familyMembers[active],active,key,label)).join("")}
-      </div>`);
-    $("#ispmis-af-member-count").value=String(count);
+    host.innerHTML='<div class="step7-rule-list step8-member-nav">'+nav+'</div>'+
+      (active===0?'<div class="muted" style="margin-top:6px">সদস্য ১-এর আগের OCR তথ্য অপরিবর্তিত থাকবে।</div>':
+      '<label style="margin-top:7px">সদস্য '+(active+1)+'-এর OCR তথ্য</label>'+
+      '<textarea data-member-ocr="'+active+'" style="width:100%;height:58px;padding:7px;border:1px solid #b9c5d4;border-radius:7px" placeholder="OCR লেখা এখানে Paste করুন"></textarea>'+
+      '<button type="button" class="primary" data-member-parse="'+active+'" style="width:100%;margin-top:5px">Submit করুন</button>'+
+      '<label style="margin-top:7px">বাৎসরিক আয়</label>'+
+      '<input data-member-index="'+active+'" data-member-field="annualIncome" inputmode="numeric" placeholder="টাকার পরিমাণ" value="'+String(state.familyMembers[active]?.annualIncome||'')+'" style="width:100%">'+
+      '<div class="step8-income-nav">'+[["6K","6000"],["12K","12000"],["20K","20000"],["24K","24000"],["120K","120000"],["180K","180000"]].map(([t,v])=>'<button type="button" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>');
   }
   async function fillFamilyCards() {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
@@ -412,11 +410,20 @@
     state.profile=extractOCR(raw);save();renderProfile();
     $("#ispmis-af-status").textContent="মূল আবেদনকারীর OCR তথ্য সংরক্ষিত।";
   }
-  function parseMemberOCR(index,raw){
-    const p=extractOCR(raw),m=state.familyMembers[index]||(state.familyMembers[index]={});
-    for(const key of ["nameBn","nameEn","fatherBn","motherBn","dob","nid"])if(p[key])m[key]=p[key];
-    save();renderFamilyMembers();
-    $("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর OCR তথ্য শনাক্ত হয়েছে।";
+  async function parseMemberOCR(index,raw){
+    const p=extractOCR(raw),card=[...document.querySelectorAll('.fm-members-stack .fm-member-card')][index];
+    if(!card){$("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর আসল পোর্টাল ফর্ম পাওয়া যায়নি।";return;}
+    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ'],nid:['জাতীয় পরিচিতি নম্বর','জাতীয় পরিচিতি নম্বর (এনআইডি)','এনআইডি']};
+    let ok=0,miss=[];
+    for(const [key,labels] of Object.entries(fields)){
+      if(!p[key])continue;
+      const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
+      const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
+      const input=scope?.querySelector('input:not([type=hidden]),textarea');
+      if(input&&!input.disabled){setNative(input,p[key]);ok++;}else miss.push(labels[0]);
+    }
+    state.familyMembers[index]={...(state.familyMembers[index]||{}),...p};save();
+    $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য আসল পোর্টাল ফর্মে বসেছে।"+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
   }
 
   function norm(s){return (s||"").toLowerCase().replace(/[ঃ:：*]/g,"").replace(/\s+/g," ").trim();}
@@ -542,7 +549,7 @@
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
     if(id===7) controls='<div class="step7-count-grid">'+chips7("householdCount","খানার সদস্য সংখ্যা *",ruleOptions.householdCount.slice(0,4))+chips7("childrenCount","খানার শিশু সংখ্যা *",ruleOptions.childrenCount.slice(0,4))+'</div>'+chips7("headEducation","খানা প্রধানের শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.headEducation)+chips7("spouseEducation","স্বামীর শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.spouseEducation)+chips7("floor","খানার প্রধান বসতঘরের মেঝে/ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+chips7("roof","খানার প্রধান ঘরের ছাদ",ruleOptions.roof)+chips7("wall","খানার প্রধান ঘরের দেয়াল",ruleOptions.wall)+chips7("assets","খানার মালিকানাধীন পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1" style="padding:4px 9px;font-size:11px;margin:0 0 6px">'+(state.quick?.moreAssets?"− কম দেখুন":"＋ আরও সম্পদ")+'</button>'+(state.quick?.moreAssets?chips7("assets","অন্যান্য সম্পদ (একাধিক নির্বাচন)",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips7("rooms","খানায় মোট রুম/কক্ষ সংখ্যা",ruleOptions.rooms.slice(0,3));
-    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত সদস্যসংখ্যা অনুযায়ী সদস্যের বাটন দেখানো হবে।</div><div class="card" id="ispmis-af-family-manager"><b>সদস্য নির্বাচন</b><div class="muted">সদস্য ১ (নিজ)-এর আগের OCR তথ্য অপরিবর্তিত থাকবে। সদস্য ২ থেকে আলাদা OCR দিন।</div><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="10" value="${Math.max(1,Math.min(10,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div>`;
+    if(id===8) controls=`<div class="card" id="ispmis-af-family-manager"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের Common AutoFill</button></div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
@@ -962,7 +969,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-switch") && !b.dataset.moreAssets) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.dataset.incomeValue && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-switch") && !b.dataset.moreAssets) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
@@ -1005,9 +1012,13 @@
     } else if(id==="ispmis-af-add-member"){
       saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();
     } else if(id==="ispmis-af-fill-members"){
-      saveFamilyMemberInputs();fillFamilyCards().then(result=>{
+      fillFamilyCards().then(result=>{
         status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
       });
+    } else if(b.dataset.incomeValue){
+      const index=Number(b.dataset.incomeMember),value=b.dataset.incomeValue;
+      state.familyMembers[index]=state.familyMembers[index]||{};state.familyMembers[index].annualIncome=value;
+      const input=panel.querySelector('[data-member-index="'+index+'"][data-member-field="annualIncome"]');if(input)input.value=value;save();
     } else if(b.dataset.moreAssets){
       state.quick.moreAssets=!state.quick.moreAssets;save();updateStepUi(detectStep());
     } else if(b.dataset.pick){
@@ -1057,12 +1068,6 @@
       if(["ethnic","residenceArea","houseOwnership","householdCount","childrenCount","separateKitchen","separateDining","headEducation","spouseEducation","roof","wall","water","cookingFuel","lpg","toilet","electricity","land","foreignResident","nonAgriWork","diesel","rooms"].includes(el.dataset.quick)){state.values[el.dataset.quick]=el.value;state.rules[el.dataset.quick]=!!el.value;}
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}if(el.dataset.quick==="householdCount"){const n=Math.max(1,Math.min(10,Number(el.value.replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))))||1));while(state.familyMembers.length<n)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,n);state.quick.householdCount=String(n);if(detectStep()?.id===8)renderFamilyMembers();}
       save();e.stopImmediatePropagation();
-    } else if(el.id==="ispmis-af-member-count"){
-      const n=Math.max(1,Math.min(10,Number(el.value)||1));state.quick.householdCount=String(n);
-      saveFamilyMemberInputs();
-      while(state.familyMembers.length<n)state.familyMembers.push({});
-      state.familyMembers=state.familyMembers.slice(0,n);
-      renderFamilyMembers();save();e.stopImmediatePropagation();
     } else if(el.matches("[data-common]")){
       state.familyCommon[el.dataset.common]=el.value;save();e.stopImmediatePropagation();
     } else if(el.matches("[data-member-select]")){
