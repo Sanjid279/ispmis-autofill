@@ -737,7 +737,7 @@
     return false;
   }
   async function applyStep7LabelList(labels,value){return chooseStep7VuetifyByLabel(labels,value);}
-  function applyStep7CheckboxGroup(groupLabel,selectedValues){
+  async function applyStep7CheckboxGroup(groupLabel,selectedValues){
     if(!Array.isArray(selectedValues)||selectedValues.length===0)return {ok:0,miss:0,skipped:true};
     const header=[...document.querySelectorAll("label")].find(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(norm(groupLabel)));
     const col=header?.closest('[class*="col-"]')||header?.parentElement?.parentElement;
@@ -747,7 +747,10 @@
     for(const label of labels){
       const input=document.getElementById(label.htmlFor);if(!input||input.type!=="checkbox")continue;
       const wanted=selectedValues.some(v=>norm(v)===norm(label.textContent));
-      if(input.checked!==wanted)input.click();
+      if(input.checked!==wanted){
+        input.click();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      }
       if(input.checked===wanted){if(wanted)ok++;}else if(wanted)miss++;
     }
     for(const value of selectedValues)if(!labels.some(l=>norm(l.textContent)===norm(value)))miss++;
@@ -870,9 +873,9 @@
       else ok++;
     }
     if(step.id===7){
-            const floor=applyStep7CheckboxGroup("খানার প্রধান বসতঘরের মেঝে",Array.isArray(state.quick?.floor)?state.quick.floor:[]);
+            const floor=await applyStep7CheckboxGroup("খানার প্রধান বসতঘরের মেঝে",Array.isArray(state.quick?.floor)?state.quick.floor:[]);
       ok+=floor.ok;if(floor.miss)miss.push("ফ্লোরের "+floor.miss+"টি checkbox মেলেনি");
-      const assets=applyStep7CheckboxGroup("খানার মালিকানাধীন নিম্নের পরিসম্পদ",Array.isArray(state.quick?.assets)?state.quick.assets:[]);
+      const assets=await applyStep7CheckboxGroup("খানার মালিকানাধীন নিম্নের পরিসম্পদ",Array.isArray(state.quick?.assets)?state.quick.assets:[]);
       ok+=assets.ok;if(assets.miss)miss.push("সম্পদের "+assets.miss+"টি checkbox মেলেনি");
     }
     if(step.id===6){
@@ -1013,7 +1016,7 @@
       if(key==="addressSame"){state.values.addressSame=value;state.rules.addressSame=true;}
       if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
       if(["rooms","wall","roof","spouseEducation","headEducation","householdCount","childrenCount","lpg","houseOwnership","maleCount","femaleCount","bankBranch"].includes(key)){state.values[key]=value;state.rules[key]=true;}
-      if(key==="householdCount"){const count=Math.max(1,Math.min(6,Number(value)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);state.quick.householdCount=String(count);}
+      if(key==="householdCount"){const numeric=String(value).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));const count=Math.max(1,Math.min(6,Number(numeric)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);state.quick.householdCount=String(count);}
       save();updateStepUi(detectStep());
     } else if(b.hasAttribute("data-copy-prompt")){
       const prompt="Extract exactly from the Bangladeshi NID: Bengali name, English name, father name Bengali and English, mother name Bengali and English, DOB DD/MM/YYYY. Do not guess unreadable text. NID number is not needed again.";
