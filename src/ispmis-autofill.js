@@ -126,6 +126,16 @@
   #ispmis-af .step7-rule-details[open]>summary:after{content:"−"}
   #ispmis-af .step7-rule-details .step7-rule-list{padding:5px 2px 0}
   #ispmis-af .step7-field>.muted{font-size:10px;margin-bottom:4px}
+  /* Step 7: tighter vertical spacing, larger and easier-to-tap options */
+  #ispmis-af .step7-field{margin:3px 0 4px;padding:4px 6px 4px}
+  #ispmis-af .step7-field>.muted{font-size:10px;line-height:1.2;margin:0 0 3px}
+  #ispmis-af .step7-chips{gap:4px}
+  #ispmis-af .step7-chip{padding:6px 10px;font-size:12px;line-height:1.15;min-height:30px;border-radius:7px;white-space:nowrap}
+  #ispmis-af .step7-count-grid{gap:5px;margin:1px 0 5px}
+  #ispmis-af .step7-count-grid .step7-field{padding:4px}
+  #ispmis-af .step7-count-grid .step7-chip{flex:1 0 18%;padding:5px 7px;min-height:30px;font-size:12px}
+  #ispmis-af .step7-rule-details{margin-top:5px;padding-top:4px}
+
   #ispmis-af .step7-chips{gap:3px}
   #ispmis-af[data-theme="carbon"] .step7-field{background:#182533;border-color:#3b4c5f}
   #ispmis-af[data-theme="sage"] .step7-field{background:#f6fbf7;border-color:#c7d9cc}
