@@ -97,6 +97,11 @@
   #ispmis-af *{box-sizing:border-box} #ispmis-af button,#ispmis-af input,#ispmis-af select,#ispmis-af textarea{font:inherit;pointer-events:auto;touch-action:manipulation} #ispmis-af textarea,#ispmis-af input{user-select:text;-webkit-user-select:text;touch-action:pan-y}
   #ispmis-af header{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#101d3c;color:white;cursor:move;font-weight:700}
   #ispmis-af header button{background:#25385e;color:white;border:0;border-radius:7px;padding:4px 8px}
+  #ispmis-af header{background:linear-gradient(115deg,#071a3d 0%,#123b70 55%,#1766a5 100%);min-height:54px;padding:8px 11px;box-shadow:0 3px 12px #06152b55}
+  #ispmis-af .sanjid-brand-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #9fcaff;border-radius:10px;background:linear-gradient(145deg,#e7f3ff,#8fc4ff);color:#082b5c;font-size:21px;font-weight:950;box-shadow:inset 0 1px 2px #fff,0 2px 6px #00142f66}
+  #ispmis-af .sanjid-brand-copy{display:flex;flex-direction:column;gap:1px;line-height:1.05;min-width:0}
+  #ispmis-af #ispmis-af-title{font-size:16px;letter-spacing:1.7px;font-weight:950;color:#fff;text-shadow:0 1px 3px #00142f}
+  #ispmis-af .sanjid-brand-copy small{font-size:8px;letter-spacing:1.45px;font-weight:750;color:#b9dcff}
   #ispmis-af .body{pointer-events:auto;touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 48px)}
   #ispmis-af .tabs{display:flex;gap:6px;margin-bottom:8px} #ispmis-af .tabs button{flex:1}
   #ispmis-af button{border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;background:#fff;color:#172033;cursor:pointer}
@@ -166,7 +171,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span id="ispmis-af-title">ISPMIS AutoFill</span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span id="ispmis-af-title">SANJID</span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
       <button id="ispmis-af-close" title="Close">×</button>
