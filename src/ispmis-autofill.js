@@ -151,7 +151,7 @@
           <label>প্যানেলের আকার</label><div class="row"><button id="ispmis-af-smaller">− ছোট</button><button id="ispmis-af-reset-scale">100% Reset</button><button id="ispmis-af-bigger">+ বড়</button></div>
           <label>পোস্ট কোড</label><input data-default="postalCode">
           <label>গ্রাম/মহল্লা</label><input data-default="village">
-          <label>ব্যাংক শাখা</label><input data-default="bankBranch">
+          <label>ব্যাংক শাখা</label><select data-default="bankBranch"><option value="রূপগঞ্জ শাখা" selected>রূপগঞ্জ শাখা</option></select>
           <label>ডিফল্ট ধর্ম</label><input data-default="religion">
           <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button><div id="ispmis-af-save-confirm" class="muted" role="status" aria-live="polite" style="margin-top:6px"></div>
         </div>
