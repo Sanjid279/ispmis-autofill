@@ -298,7 +298,25 @@
       if (!value) continue;
       const target=names.map(norm);
       let best=null, bestScore=0;
-      for (const el of fields) {
+      // First associate the visible text label with its actual form control.
+      // This supports portals where labels are siblings rather than parents of inputs.
+      for (const labelEl of [...document.querySelectorAll("label")].filter(visible)) {
+        const labelText=norm(labelEl.innerText || labelEl.textContent || "");
+        if (!target.some(a=>labelText.includes(a) || a.includes(labelText))) continue;
+        let linked=labelEl.control || (labelEl.htmlFor ? document.getElementById(labelEl.htmlFor) : null);
+        if (!linked) {
+          const wrap=labelEl.closest(".form-group,.mb-3,.field,.form-item,[class*='form']") || labelEl.parentElement;
+          linked=wrap?.querySelector("input:not([type=hidden]),textarea");
+          if (!linked) {
+            const next=labelEl.nextElementSibling;
+            linked=next?.matches?.("input,textarea") ? next : next?.querySelector?.("input:not([type=hidden]),textarea");
+          }
+        }
+        if (linked && fields.includes(linked) && !linked.dataset.ispmisFilled) {
+          best=linked; bestScore=120; break;
+        }
+      }
+      if (!best) for (const el of fields) {
         if (el.dataset.ispmisFilled==="1") continue;
         const desc=describe(el);
         let score=0;
