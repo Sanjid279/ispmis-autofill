@@ -493,10 +493,24 @@
       ["dob",["জন্ম তারিখ","জন্মতারিখ"]]
     ];let filled=0,missed=[];
     for(const [key,labels] of targets){const value=String(p[key]||"").trim();if(!value)continue;
-      // The portal renders an NID-type radio beside the actual NID text box.
-      // Prefer the confirmed text input so the radio can never be mistaken for the number field.
-      let field=key==="nid"?(card.querySelector("#input-108")||document.querySelector("#input-108")):null;
-      if(!field)field=findVerificationField(card,labels);
+      // NID type is selected by a radio; the actual NID number input is the
+      // visible text-like field between the English-name field and DOB field.
+      // Resolve by rendered form order, never by Vue's changing input-NN IDs.
+      let field=null;
+      if(key==="nid"){
+        const nameEn=findVerificationField(card,["সম্পূর্ণ নাম (ইংরেজি)","সম্পূর্ণ নাম ইংরেজিতে"]);
+        const dobField=findVerificationField(card,["জন্ম তারিখ","জন্মতারিখ"]);
+        const candidates=[...(card.querySelectorAll('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]),textarea'))]
+          .filter(el=>visible(el)&&!el.disabled&&!el.readOnly&&["text","tel","number",""].includes((el.type||"").toLowerCase()));
+        if(nameEn){
+          const afterName=candidates.filter(el=>!!(nameEn.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
+          field=afterName.find(el=>!dobField||!!(el.compareDocumentPosition(dobField)&Node.DOCUMENT_POSITION_FOLLOWING))||null;
+        }
+        // Label-based lookup remains a fallback for portal markup variants.
+        if(!field)field=findVerificationField(card,labels);
+      }else{
+        field=findVerificationField(card,labels);
+      }
       if(!field){missed.push(labels[0]);continue;}if(field.disabled||field.readOnly){missed.push(labels[0]+" (লকড)");continue;}
       setNative(field,key==="dob"?value.replace(/[.-]/g,"/"):value);filled++;
     }return {filled,missed};
