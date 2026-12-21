@@ -353,18 +353,21 @@
   let manualStepOverride = null;
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // The portal accordion may mark the active panel while its content wrapper is display:none.
-    // Trust the active panel/header state first; do not require the panel itself to be visible.
+    // Initial NID verification (tab 0) is outside the 10 application steps.
     const tabToStep = {"1":1,"9":2,"2":3,"3":4,"4":5,"5":6,"6":7,"10":8,"7":9,"11":10};
     const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
-    const activePanels=panels.filter(el=>{
-      const header=el.querySelector('.v-expansion-panel-header');
-      return el.classList.contains('v-item--active') ||
-        el.classList.contains('v-expansion-panel--active') ||
-        header?.classList.contains('v-expansion-panel-header--active') ||
-        header?.getAttribute('aria-expanded')==="true";
-    });
-    for(const el of activePanels){
+
+    // Hidden panels can also carry v-item--active and aria-expanded=true.
+    // Trust the panel actually rendered on screen, not those classes alone.
+    const renderedPanels=panels.filter(visible);
+    const candidates=renderedPanels.length
+      ? renderedPanels
+      : panels.filter(el=>{
+          const header=el.querySelector('.v-expansion-panel-header');
+          return header && visible(header);
+        });
+
+    for(const el of candidates){
       const tab=el.getAttribute("data-family-card-tab");
       const id=tabToStep[tab];
       if(id){
@@ -378,16 +381,15 @@
       }
     }
 
-    // Fallback: active accordion header text, then visible active wizard/tab labels.
-    const activeText=[
-      ...panels.map(el=>{
+    // Fallback only to visible active headers.
+    const activeText=candidates
+      .filter(el=>{
         const header=el.querySelector('.v-expansion-panel-header');
         return header && (header.getAttribute("aria-expanded")==="true" ||
-          header.classList.contains("v-expansion-panel-header--active")) ? header.innerText : "";
-      }),
-      ...[...document.querySelectorAll('[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3')]
-        .filter(visible).map(el=>el.innerText)
-    ].map(norm).join(" ");
+          header.classList.contains("v-expansion-panel-header--active"));
+      })
+      .map(el=>norm(el.querySelector('.v-expansion-panel-header')?.innerText||""))
+      .join(" ");
     let best=null,score=0;
     for(const step of map){
       const n=(step.keywords||[]).reduce((a,k)=>a+(activeText.includes(norm(k))?1:0),0);
@@ -399,7 +401,7 @@
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   const stepUiInfo = {
-    1:{title:"ব্যক্তিগত তথ্য",hint:"প্রথম যাচাই ধাপের OCR তথ্য থেকে নাম ও পিতা-মাতার নাম বসবে। মোবাইল নম্বর হাতে লিখবেন।",keys:["marital","religion"],detail:"নাম, পিতা-মাতা ও জন্মতারিখ OCR থেকে নিন। মোবাইল নম্বর, NID, বয়স ও জাতীয়তা AutoFill স্পর্শ করবে না; পোর্টাল-লকড তথ্য আগের যাচাই ধাপ থেকে আসবে।"},
+    1:{title:"ব্যক্তিগত তথ্য",hint:"যাচাইকরণ সম্পন্ন হওয়ার পর আবেদন ফরমের প্রথম ধাপ: ব্যক্তিগত তথ্য। OCR থেকে নাম ও পিতা-মাতার তথ্য বসবে; মোবাইল নম্বর হাতে লিখবেন।",keys:["marital","religion"],detail:"নাম, পিতা-মাতা ও জন্মতারিখ OCR থেকে নিন। মোবাইল নম্বর, NID, বয়স ও জাতীয়তা AutoFill স্পর্শ করবে না; পোর্টাল-লকড তথ্য আগের যাচাই ধাপ থেকে আসবে।"},
     2:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
     3:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"ঠিকানার নির্দিষ্ট ফিল্ড-ম্যাপিং যাচাই না হওয়া পর্যন্ত ম্যানুয়াল রাখুন।"},
     4:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
@@ -461,7 +463,7 @@
 
 
   // Application Step 1 (ব্যক্তিগত তথ্য): copy applicant/parent data from OCR.
-  // The initial NID verification is a separate completed portal screen and is NEVER filled here.
+  // The initial NID verification is a prerequisite before this application step and is NEVER filled here.
   function findLabeledField(label) {
     const labs=[...document.querySelectorAll("label")].filter(l=>visible(l)&&norm(l.textContent)===norm(label));
     for(const lab of labs){
