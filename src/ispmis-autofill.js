@@ -353,17 +353,25 @@
   let manualStepOverride = null;
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // Portal step 1 is the initial verification card (not an expansion panel).
-    const verificationCard=document.querySelector('[data-family-card-tab="0"]');
-    // The portal's verification screen is tab 0. It can be present in the DOM
-    // while CSS visibility helpers report false; use its dedicated form marker
-    // and verification controls as the stronger step-1 signal.
-    const verificationText=norm(verificationCard?.innerText||"");
-    const verificationSignal=!!verificationCard && (
-      /যাচাইকরণের ধরন|জাতীয় পরিচিতি নম্বর|জন্ম তারিখ|মোবাইল নম্বর/.test(verificationText) ||
-      !!verificationCard.querySelector('input[type="radio"][name^="radio-"]')
+    // Tab 0 is duplicated in the live DOM: the first match may be a
+    // different rendered card. Find the actual verification expansion panel
+    // by its own heading/fields, then trust its active state or visibility.
+    const tabZeroNodes=[...document.querySelectorAll('[data-family-card-tab="0"]')];
+    const verificationCard=tabZeroNodes.find(el=>{
+      const t=norm(el.innerText||"");
+      return /যাচাইকরণের ধরন/.test(t) &&
+        /জাতীয় পরিচিতি নম্বর|এনআইডি/.test(t) &&
+        /জন্ম তারিখ/.test(t);
+    });
+    const verificationHeader=verificationCard?.querySelector('.v-expansion-panel-header');
+    const verificationActive=!!verificationCard && (
+      visible(verificationCard) ||
+      verificationCard.classList.contains('v-expansion-panel--active') ||
+      verificationCard.classList.contains('v-item--active') ||
+      verificationHeader?.getAttribute('aria-expanded')==='true' ||
+      verificationHeader?.classList.contains('v-expansion-panel-header--active')
     );
-    if(verificationCard && (visible(verificationCard)||verificationSignal)) {
+    if(verificationActive) {
       manualStepOverride=null;
       return {id:1,title:"ধাপ ১ — যাচাইকরণ"};
     }
