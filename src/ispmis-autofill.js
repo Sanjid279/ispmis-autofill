@@ -12,7 +12,7 @@
   window.__ISPMIS_AF_STARTED__ = true;
   window.ISPMIS_PORTAL_MAP = window.ISPMIS_PORTAL_MAP || {
     steps: [
-      { id: 1, title: "ধাপ ১ - ব্যক্তিগত তথ্য", keywords: ["ব্যক্তিগত তথ্য", "পিতার নাম", "মাতার নাম"] },
+      { id: 1, title: "ধাপ ২ - ব্যক্তিগত তথ্য", keywords: ["ব্যক্তিগত তথ্য", "পিতার নাম", "মাতার নাম"] },
       { id: 2, title: "ধাপ ২ - ছবি ও সনাক্তকরণ", keywords: ["ছবি ও সনাক্তকরণ"] },
       { id: 3, title: "ধাপ ৩ - যোগাযোগের তথ্য", keywords: ["যোগাযোগের তথ্য", "ঠিকানা"] },
       { id: 4, title: "ধাপ ৪ - প্রোগ্রাম অনুযায়ী তথ্য", keywords: ["ফ্যামিলি কার্ড অনুযায়ী বিস্তারিত", "প্রোগ্রাম অনুযায়ী তথ্য"] },
@@ -354,7 +354,7 @@
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
     // Initial NID verification (tab 0) is outside the 10 application steps.
-    const tabToStep = {"1":1,"9":2,"2":3,"3":4,"4":5,"5":6,"6":7,"10":8,"7":9,"11":10};
+    const tabToStep = {"1":2,"9":3,"2":4,"3":5,"4":6,"5":7,"6":8,"10":9,"7":10,"11":11};
     const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
 
     // Hidden panels can also carry v-item--active and aria-expanded=true.
@@ -401,23 +401,23 @@
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   const stepUiInfo = {
-    1:{title:"ব্যক্তিগত তথ্য",hint:"যাচাইকরণ সম্পন্ন হওয়ার পর আবেদন ফরমের প্রথম ধাপ: ব্যক্তিগত তথ্য। OCR থেকে নাম ও পিতা-মাতার তথ্য বসবে; মোবাইল নম্বর হাতে লিখবেন।",keys:["marital","religion"],detail:"নাম, পিতা-মাতা ও জন্মতারিখ OCR থেকে নিন। মোবাইল নম্বর, NID, বয়স ও জাতীয়তা AutoFill স্পর্শ করবে না; পোর্টাল-লকড তথ্য আগের যাচাই ধাপ থেকে আসবে।"},
-    2:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
-    3:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"ঠিকানার নির্দিষ্ট ফিল্ড-ম্যাপিং যাচাই না হওয়া পর্যন্ত ম্যানুয়াল রাখুন।"},
-    4:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
-    5:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"ব্যাংক শাখা ও মালিকানা Settings → AutoFill Rules থেকে নির্বাচন করুন।"},
-    6:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
-    7:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining"],detail:"Settings → Family Member Manager-এ সদস্যদের আলাদা তথ্য রাখুন; তারপর Fill All চালান।"},
-    8:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খরচের অঙ্ক যাচাই করে পোর্টালে ম্যানুয়ালি বসান; এই ধাপে এখনো যাচাইকৃত ফিল্ড-ম্যাপ নেই।"},
-    9:{title:"অতিরিক্ত তথ্য",hint:"অতিরিক্ত তথ্যের ধাপ।",keys:[],detail:"এই ধাপের ফিল্ড-ম্যাপিং এখনো যাচাই হয়নি; ম্যানুয়ালি পূরণ করুন।"},
-    10:{title:"সম্মতি ও ঘোষণা",hint:"ঘোষণা পড়ে নিজে সম্মতি দিন।",keys:[],detail:"সম্মতি/ঘোষণার checkbox বা Submit স্বয়ংক্রিয়ভাবে করা হবে না।"}
+    2:{title:"ব্যক্তিগত তথ্য",hint:"যাচাইকরণ সম্পন্ন হওয়ার পর পোর্টালের ধাপ ২: ব্যক্তিগত তথ্য। OCR থেকে নাম ও পিতা-মাতার তথ্য বসবে; মোবাইল নম্বর হাতে লিখবেন।",keys:["marital","religion"],detail:"নাম, পিতা-মাতা ও জন্মতারিখ OCR থেকে নিন। মোবাইল নম্বর, NID, বয়স ও জাতীয়তা AutoFill স্পর্শ করবে না; পোর্টাল-লকড তথ্য আগের যাচাই ধাপ থেকে আসবে।"},
+    3:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
+    4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"ঠিকানার নির্দিষ্ট ফিল্ড-ম্যাপিং যাচাই না হওয়া পর্যন্ত ম্যানুয়াল রাখুন।"},
+    5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
+    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"ব্যাংক শাখা ও মালিকানা Settings → AutoFill Rules থেকে নির্বাচন করুন।"},
+    7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
+    8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining"],detail:"Settings → Family Member Manager-এ সদস্যদের আলাদা তথ্য রাখুন; তারপর Fill All চালান।"},
+    9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খরচের অঙ্ক যাচাই করে পোর্টালে ম্যানুয়ালি বসান; এই ধাপে এখনো যাচাইকৃত ফিল্ড-ম্যাপ নেই।"},
+    10:{title:"অতিরিক্ত তথ্য",hint:"অতিরিক্ত তথ্যের ধাপ।",keys:[],detail:"এই ধাপের ফিল্ড-ম্যাপিং এখনো যাচাই হয়নি; ম্যানুয়ালি পূরণ করুন।"},
+    11:{title:"সম্মতি ও ঘোষণা",hint:"ঘোষণা পড়ে নিজে সম্মতি দিন।",keys:[],detail:"সম্মতি/ঘোষণার checkbox বা Submit স্বয়ংক্রিয়ভাবে করা হবে না।"}
   };
   let lastUiStep=null;
   function updateStepUi(step){
     const id=step?.id||0, info=stepUiInfo[id];
     $("#ispmis-af-step").textContent=step?.title||"ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";
     $("#ispmis-af-step-hint").textContent=info?.hint||"পোর্টালের বর্তমান ধাপ নিশ্চিত করা যায়নি।";
-    $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
+    $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==2);
     const content=$("#ispmis-af-step-content");
     if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
     const active=info.keys.filter(k=>state.rules[k]);
@@ -426,16 +426,16 @@
     const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
     const select=(key,label,vals)=>'<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option '+(state.quick?.[key]===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';
     let controls="";
-    if(id===1) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
-    if(id===2) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
-    if(id===3) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
-    if(id===4) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
-    if(id===5) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
-    if(id===6) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
-    if(id===7) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
-    if(id===8) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
-    if(id===9) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
-    if(id===10) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
+    if(id===11) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
+    if(id===11) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
+    if(id===11) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
+    if(id===11) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
+    if(id===11) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
+    if(id===11) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===11) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
+    if(id===11) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
+    if(id===11) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
+    if(id===110) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
@@ -462,8 +462,8 @@
   window.__ISPMIS_AF_PANEL__ = panel;
 
 
-  // Application Step 1 (ব্যক্তিগত তথ্য): copy applicant/parent data from OCR.
-  // The initial NID verification is a prerequisite before this application step and is NEVER filled here.
+  // Portal Step 2 (ব্যক্তিগত তথ্য): copy applicant/parent data from OCR.
+  // The ধাপ ১-এর NID verification is a prerequisite before portal step ২ and is NEVER filled here.
   function findLabeledField(label) {
     const labs=[...document.querySelectorAll("label")].filter(l=>visible(l)&&norm(l.textContent)===norm(label));
     for(const lab of labs){
@@ -478,14 +478,17 @@
     const labs=[...document.querySelectorAll("label")].filter(l=>visible(l)&&norm(l.textContent)===norm(label));
     for(const lab of labs){
       const scope=lab.closest('[class*="col-"]')||lab.parentElement?.parentElement;
-      const select=scope?.querySelector('.v-input.v-select [role="button"][aria-haspopup="listbox"],.v-input.v-select .v-input__slot');
+      const select=scope?.querySelector('.v-input.v-select [role="button"][aria-haspopup="listbox"]');
       if(!select) continue;
       select.click();
-      await new Promise(resolve=>setTimeout(resolve,180));
+      await new Promise(resolve=>setTimeout(resolve,260));
       const menus=[...document.querySelectorAll('.v-menu__content')].filter(visible);
       const options=menus.flatMap(menu=>[...menu.querySelectorAll('[role="option"],.v-list-item,.v-list-item__title')]);
-      const wanted=options.find(o=>norm(o.innerText||o.textContent)===norm(value));
-      if(wanted){wanted.click();await new Promise(resolve=>setTimeout(resolve,80));return true;}
+      const wanted=options.find(o=>norm(o.innerText||o.textContent)===norm(value)) ||
+        options.find(o=>norm(o.innerText||o.textContent).includes(norm(value)));
+      if(wanted){wanted.click();await new Promise(resolve=>setTimeout(resolve,140));return true;}
+      // Close the menu if the configured value is not an available portal option.
+      select.click();
       return false;
     }
     return false;
@@ -544,24 +547,24 @@
   };
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
-    if(!step){status.textContent="এটি আবেদন ফরমের ১০টি ধাপের কোনোটি নয়। শুরুর NID যাচাই ধাপ AutoFill স্পর্শ করবে না।";return;}
-    if(step.id===1){
+    if(!step){status.textContent="এটি পোর্টালের ১১টি ধাপের কোনোটি নয়। শুরুর NID যাচাই ধাপ AutoFill স্পর্শ করবে না।";return;}
+    if(step.id===2){
       const result=await fillPersonalInfo();
       status.textContent="ব্যক্তিগত তথ্য: "+result.filled+"টি ফিল্ড পূরণ হয়েছে। "+result.missed.length+"টি বাদ গেছে। "+result.missed.slice(0,6).join(" | ")+"। মোবাইল নম্বর হাতে লিখুন; NID/বয়স/জাতীয়তা আগের যাচাই থেকে থাকবে।";
       return;
     }
-    if(step.id===2||step.id===9||step.id===10){
+    if(step.id===3||step.id===10||step.id===11){
       status.textContent=step.title+" — এই ধাপের আপলোড/ঘোষণা ম্যানুয়ালি সম্পন্ন করুন।";return;
     }
-    if(step.id===7){
+    if(step.id===8){
       saveFamilyMemberInputs();const result=fillFamilyCards();
       status.textContent="পারিবারিক তথ্য: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". যাচাই করুন।";return;
     }
-    if(step.id===3||step.id===8){
+    if(step.id===4||step.id===9){
       status.textContent=step.title+" — এই ধাপের নির্ভরযোগ্য field mapping এখনো সম্পূর্ণ নয়; ভুল তথ্য এড়াতে কিছু পূরণ করা হয়নি।";return;
     }
     const stepRules={
-      4:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
+      7:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
       5:["bankBranch","accountOwner"],
       6:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
