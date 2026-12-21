@@ -355,7 +355,15 @@
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
     // Portal step 1 is the initial verification card (not an expansion panel).
     const verificationCard=document.querySelector('[data-family-card-tab="0"]');
-    if(verificationCard && visible(verificationCard)) {
+    // The portal's verification screen is tab 0. It can be present in the DOM
+    // while CSS visibility helpers report false; use its dedicated form marker
+    // and verification controls as the stronger step-1 signal.
+    const verificationText=norm(verificationCard?.innerText||"");
+    const verificationSignal=!!verificationCard && (
+      /যাচাইকরণের ধরন|জাতীয় পরিচিতি নম্বর|জন্ম তারিখ|মোবাইল নম্বর/.test(verificationText) ||
+      !!verificationCard.querySelector('input[type="radio"][name^="radio-"]')
+    );
+    if(verificationCard && (visible(verificationCard)||verificationSignal)) {
       manualStepOverride=null;
       return {id:1,title:"ধাপ ১ — যাচাইকরণ"};
     }
