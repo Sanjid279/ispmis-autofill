@@ -159,7 +159,7 @@
           <label>পরিবারের সদস্য সংখ্যা (Step 7-এর সঙ্গে মিলিয়ে দিন)</label>
           <input id="ispmis-af-member-count" type="number" min="1" max="30" value="2">
           <div id="ispmis-af-member-forms"></div>
-          <div class="row"><button id="ispmis-af-add-member">+ সদস্য যোগ</button><button id="ispmis-af-save-members" class="primary">সদস্যদের সেভ</button></div>
+          <button id="ispmis-af-add-member" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">সদস্যের তথ্য লিখলেই স্বয়ংক্রিয়ভাবে সংরক্ষণ হবে।</div>
           <button id="ispmis-af-fill-members" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button>
           <div class="muted" style="margin-top:6px">নাম, পিতা-মাতা ও জন্মতারিখ সদস্যভেদে আলাদা থাকবে। Common Settings একবারই নির্বাচন করতে হবে।</div>
         </div>
@@ -574,8 +574,8 @@
     state.familyMembers=state.familyMembers.slice(0,n);
     renderFamilyMembers();save();
   };
-  $("#ispmis-af-save-members").onclick=()=>{saveFamilyMemberInputs();$("#ispmis-af-status").textContent="সদস্যদের আলাদা তথ্য সংরক্ষণ হয়েছে।";};
-  $("#ispmis-af-member-forms").addEventListener("change",saveFamilyMemberInputs);
+  $("#ispmis-af-member-forms").addEventListener("input",()=>{saveFamilyMemberInputs();$("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";});
+  $("#ispmis-af-member-forms").addEventListener("change",()=>{saveFamilyMemberInputs();$("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";});
   $("#ispmis-af-member-forms").addEventListener("click",e=>{
     const b=e.target.closest("[data-remove-member]");
     if(!b)return;
@@ -689,8 +689,6 @@
       window.__ISPMIS_AF_CLEANUP__?.();
     } else if(id==="ispmis-af-add-member"){
       saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();
-    } else if(id==="ispmis-af-save-members"){
-      saveFamilyMemberInputs();status.textContent="সদস্যদের তথ্য সংরক্ষণ হয়েছে।";
     } else if(id==="ispmis-af-fill-members"){
       saveFamilyMemberInputs();const result=fillFamilyCards();
       status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
