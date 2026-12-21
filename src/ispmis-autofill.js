@@ -154,21 +154,11 @@
           <label>ডিফল্ট ধর্ম</label><input data-default="religion">
           <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button><div id="ispmis-af-save-confirm" class="muted" role="status" aria-live="polite" style="margin-top:6px"></div>
         </div>
-        <div class="card" id="ispmis-af-family-manager">
-          <b>Step 8 — Family Member Manager</b>
-          <div class="muted">সবার জন্য একই তথ্য নিচের AutoFill Rules থেকে একবার সেট করুন। প্রত্যেক সদস্যের ব্যক্তিগত তথ্য আলাদা করে রাখুন।</div>
-          <label>পরিবারের সদস্য সংখ্যা (Step 8-এর সঙ্গে মিলিয়ে দিন)</label>
-          <input id="ispmis-af-member-count" type="number" min="1" max="30" value="2">
-          <div id="ispmis-af-member-forms"></div>
-          <button id="ispmis-af-add-member" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">সদস্যের তথ্য লিখলেই স্বয়ংক্রিয়ভাবে সংরক্ষণ হবে।</div>
-          <button id="ispmis-af-fill-members" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button>
-          <div class="muted" style="margin-top:6px">নাম, পিতা-মাতা ও জন্মতারিখ সদস্যভেদে আলাদা থাকবে। Common Settings একবারই নির্বাচন করতে হবে।</div>
-        </div>
         <details class="card" id="ispmis-af-rules-drop">
           <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700">
             <span>AutoFill Rules</span><span id="ispmis-af-rules-count" class="muted">34/34</span>
           </summary>
-          <div class="muted" style="margin:7px 0">প্রতিটি Rule ON/OFF করুন এবং ড্রপডাউন থেকে মান নির্বাচন করুন।</div>
+          <div class="muted" style="margin:7px 0">সেটিংস ধাপ অনুযায়ী গ্রুপ করা হয়েছে। প্রতিটি গ্রুপের শিরোনাম দেখে সংশ্লিষ্ট ধাপের Rule নির্বাচন করুন।</div>
           <div id="ispmis-af-rules"></div>
           <button id="ispmis-af-reset-rules" style="width:100%;margin-top:8px">ডিফল্ট রুল রিসেট</button>
         </details>
@@ -225,25 +215,14 @@
   };
   const escRule=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   $("#ispmis-af-rules-count").textContent=Object.keys(ruleNames).length+"/"+Object.keys(ruleNames).length;
-  $("#ispmis-af-rules").innerHTML = Object.entries(ruleNames).map(([k,n]) => {
-    const hasValue = Object.prototype.hasOwnProperty.call(state.values,k);
-    const valueLabel = valueNames[k] || n;
-    const current=String(state.values[k]??"");
-    const opts=ruleOptions[k]||[];
-    const valueControl=hasValue ? (opts.length
-      ? `<label>${valueLabel} — মান নির্বাচন</label><select data-rule="${k}" data-rule-value="${k}"><option value="">নির্বাচন করুন</option>${(current&&!opts.includes(current)?[current,...opts]:opts).map(v=>`<option value="${escRule(v)}" ${current===v?"selected":""}>${escRule(v)}</option>`).join("")}</select>`
-      : `<label>${valueLabel} — মান</label><input data-rule="${k}" data-rule-value="${k}" value="${escRule(current)}" placeholder="মান লিখুন">`)
-      : '<div class="muted">এই রুলে আলাদা মান নেই</div>';
-    return `<div class="card" style="margin:7px 0;padding:8px">
-      <div class="rule" style="border:0;padding:0">
-        <span>${n}</span>
-        <label style="display:flex;align-items:center;gap:5px;margin:0">
-          <input type="checkbox" data-rule="${k}" ${state.rules[k]?"checked":""}>
-          <b data-rule-state="${k}">${state.rules[k]?"ON":"OFF"}</b>
-        </label>
-      </div>${valueControl}
-    </div>`;
-  }).join("");
+  const ruleStep={marital:2,religion:2,addressSame:4,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
+  const ruleStepTitle={2:"ধাপ ২ — ব্যক্তিগত তথ্য",4:"ধাপ ৪ — যোগাযোগের তথ্য",5:"ধাপ ৫ — প্রোগ্রাম অনুযায়ী তথ্য",6:"ধাপ ৬ — ব্যাংক/এমএফএস তথ্য",7:"ধাপ ৭ — যোগ্যতার অন্যান্য তথ্য",8:"ধাপ ৮ — পারিবারিক তথ্য",9:"ধাপ ৯ — অর্থ ব্যবহার"};
+  const groups={}; Object.entries(ruleNames).forEach(([k,n])=>{const id=ruleStep[k]||0;(groups[id]??=[]).push([k,n]);});
+  $("#ispmis-af-rules").innerHTML=Object.entries(groups).sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,items])=>'<section class="card"><b>'+(ruleStepTitle[id]||"অন্যান্য")+'</b><div class="muted">এই সেটিংস এই ধাপের AutoFill-এর জন্য।</div>'+items.map(([k,n])=>{
+    const hasValue=Object.prototype.hasOwnProperty.call(state.values,k),valueLabel=valueNames[k]||n,current=String(state.values[k]??""),opts=ruleOptions[k]||[];
+    const valueControl=hasValue?(opts.length?'<label>'+valueLabel+' — মান নির্বাচন</label><select data-rule="'+k+'" data-rule-value="'+k+'"><option value="">নির্বাচন করুন</option>'+((current&&!opts.includes(current)?[current,...opts]:opts).map(v=>'<option value="'+escRule(v)+'" '+(current===v?"selected":"")+'>'+escRule(v)+'</option>').join(""))+'</select>':'<label>'+valueLabel+' — মান</label><input data-rule="'+k+'" data-rule-value="'+k+'" value="'+escRule(current)+'" placeholder="মান লিখুন">'):'<div class="muted">এই রুলে আলাদা মান নেই</div>';
+    return '<div class="card" style="margin:7px 0;padding:8px"><div class="rule" style="border:0;padding:0"><span>'+n+'</span><label style="display:flex;align-items:center;gap:5px;margin:0"><input type="checkbox" data-rule="'+k+'" '+(state.rules[k]?"checked":"")+'><b data-rule-state="'+k+'">'+(state.rules[k]?"ON":"OFF")+'</b></label></div>'+valueControl+'</div>';
+  }).join("")+'</section>').join("");
   panel.querySelectorAll("[data-default]").forEach(el => el.value = state[el.dataset.default] || "");
   $("#ispmis-af-theme").value = state.theme;
   const renderProfile = () => {
@@ -432,11 +411,12 @@
     if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
     if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
     if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
-    if(id===8) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
+    if(id===8) controls=`<div class="notice">প্রত্যেক সদস্যের ব্যক্তিগত তথ্য এই ধাপেই আলাদা করে দিন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা</label><input id="ispmis-af-member-count" type="number" min="1" max="30" value="${Math.max(1,state.familyMembers.length)}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
+    if(id===8) renderFamilyMembers();
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
