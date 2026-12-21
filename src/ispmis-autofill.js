@@ -490,22 +490,20 @@
     const tabToStep = {"1":2,"9":3,"2":4,"3":5,"4":6,"5":7,"6":8,"10":9,"7":10,"11":11};
     const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
 
-    // The portal applies v-expansion-panel--active / v-item--active to
-    // collapsed panels too. Those classes are NOT a reliable step signal.
-    // Use the panel that actually has a rendered box in the current view.
-    const renderedPanels=panels.filter(el=>el.getClientRects().length>0);
-    // Vuetify renders headers for collapsed panels too. Select the panel
-    // whose expansion state is actually true; visibility alone picks the
-    // first collapsed panel and prevents Step 8 controls from rendering.
-    const current=renderedPanels.find(el =>
-      el.getAttribute("aria-expanded")==="true" ||
-      el.querySelector('.v-expansion-panel-header[aria-expanded="true"]')
-    ) || renderedPanels.find(el => {
+    // Only a genuinely OPEN panel can determine the current step.
+    // Vuetify leaves headers (and sometimes stale aria-expanded attributes)
+    // mounted for collapsed panels, so do not fall back to the first visible
+    // header. Require an expanded header AND a visible, non-zero content body.
+    const current=panels.find(el=>{
       const header=el.querySelector('.v-expansion-panel-header');
-      return header && header.getClientRects().length>0 &&
-        el.querySelector('.v-expansion-panel-content')?.getClientRects().length>0;
-    }) || renderedPanels[0];
-
+      const body=el.querySelector('.v-expansion-panel-content');
+      const expanded=el.getAttribute("aria-expanded")==="true" ||
+        header?.getAttribute("aria-expanded")==="true";
+      if(!expanded || !header || !body) return false;
+      if(!header.getClientRects().length || !body.getClientRects().length) return false;
+      if(body.offsetHeight<=0 || getComputedStyle(body).display==="none") return false;
+      return true;
+    });
     if(!current) return null;
     const tab=current.getAttribute("data-family-card-tab");
     if(tab==="0") {
@@ -571,7 +569,9 @@
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
-    if(id===8 && lastUiStep!==id){const count=getHouseholdMemberCount();while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);save();renderFamilyMembers();}
+    // content.innerHTML recreates the member host on every UI refresh.
+    // Always re-render its controls, not only on the first entry to Step 8.
+    if(id===8){const count=getHouseholdMemberCount();while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);if(state.selectedMember>=count)state.selectedMember=0;save();renderFamilyMembers();}
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
