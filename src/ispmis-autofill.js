@@ -152,7 +152,7 @@
           <label>গ্রাম/মহল্লা</label><input data-default="village">
           <label>ব্যাংক শাখা</label><input data-default="bankBranch">
           <label>ডিফল্ট ধর্ম</label><input data-default="religion">
-          <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button>
+          <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button><div id="ispmis-af-save-confirm" class="muted" role="status" aria-live="polite" style="margin-top:6px"></div>
         </div>
         <div class="card" id="ispmis-af-family-manager">
           <b>Step 8 — Family Member Manager</b>
@@ -231,8 +231,8 @@
     const current=String(state.values[k]??"");
     const opts=ruleOptions[k]||[];
     const valueControl=hasValue ? (opts.length
-      ? `<label>${valueLabel} — মান নির্বাচন</label><select data-rule-value="${k}"><option value="">নির্বাচন করুন</option>${(current&&!opts.includes(current)?[current,...opts]:opts).map(v=>`<option value="${escRule(v)}" ${current===v?"selected":""}>${escRule(v)}</option>`).join("")}</select>`
-      : `<label>${valueLabel} — মান</label><input data-rule-value="${k}" value="${escRule(current)}" placeholder="মান লিখুন">`)
+      ? `<label>${valueLabel} — মান নির্বাচন</label><select data-rule="${k}" data-rule-value="${k}"><option value="">নির্বাচন করুন</option>${(current&&!opts.includes(current)?[current,...opts]:opts).map(v=>`<option value="${escRule(v)}" ${current===v?"selected":""}>${escRule(v)}</option>`).join("")}</select>`
+      : `<label>${valueLabel} — মান</label><input data-rule="${k}" data-rule-value="${k}" value="${escRule(current)}" placeholder="মান লিখুন">`)
       : '<div class="muted">এই রুলে আলাদা মান নেই</div>';
     return `<div class="card" style="margin:7px 0;padding:8px">
       <div class="rule" style="border:0;padding:0">
@@ -666,7 +666,7 @@
   $("#ispmis-af-save-settings").onclick=()=>{
     panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
     panel.querySelectorAll("[data-rule-value]").forEach(el=>state.values[el.dataset.rule]=el.value);
-    save();$("#ispmis-af-status").textContent="সেটিংস ও AutoFill Rules-এর মান সংরক্ষণ হয়েছে।";
+    save();$("#ispmis-af-save-confirm").textContent="✓ সেটিংস ও AutoFill Rules সংরক্ষণ হয়েছে।";$("#ispmis-af-status").textContent="সেটিংস ও AutoFill Rules-এর মান সংরক্ষণ হয়েছে।";
   };
   $("#ispmis-af-smaller").onclick=()=>{state.scale=Math.max(.75,state.scale-.05);panel.style.transform=`scale(${state.scale})`;save();};
   $("#ispmis-af-bigger").onclick=()=>{state.scale=Math.min(1.3,state.scale+.05);panel.style.transform=`scale(${state.scale})`;save();};
