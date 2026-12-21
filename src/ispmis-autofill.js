@@ -332,10 +332,18 @@
     return false;
   }
   function fillByLabel(label,value) {
-    const candidates=[...document.querySelectorAll("input:not([type=hidden]),textarea,select")].filter(visible);
-    const found=candidates.find(el=>norm(labelFor(el)).includes(norm(label)));
-    if(!found)return false;
-    return chooseControl(found,value);
+    const wanted=norm(label);
+    const labs=[...document.querySelectorAll("label,.v-label,[aria-label]")].filter(l=>visible(l)&&norm(l.textContent||l.getAttribute("aria-label")||"").includes(wanted));
+    for(const lab of labs){
+      const id=lab.getAttribute("for"),linked=id?document.getElementById(id):null;
+      if(linked&&!panel.contains(linked)&&visible(linked)&&chooseControl(linked,value))return true;
+      const scope=lab.closest(".v-input,[class*=col-],.form-group,.form-field")||lab.parentElement?.parentElement||lab.parentElement;
+      const field=scope?.querySelector('input:not([type=hidden]),textarea,select');
+      if(field&&!panel.contains(field)&&visible(field)&&chooseControl(field,value))return true;
+    }
+    const candidates=[...document.querySelectorAll("input:not([type=hidden]),textarea,select")].filter(el=>!panel.contains(el)&&visible(el));
+    const found=candidates.find(el=>norm(labelFor(el)).includes(wanted));
+    return found?chooseControl(found,value):false;
   }
   let manualStepOverride = null;
   function detectStep() {
@@ -551,22 +559,21 @@
   }
 
   const labelMap = {
-    marital:["বৈবাহিক অবস্থা","বৈবাহিক অবস্থা"], religion:["ধর্ম","ধর্ম"],
-    bankBranch:["ব্যাংক শাখা","ব্যাংক শাখা"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টের মালিকানা"],
-    transgenderCount:["পরিবারে হিজড়া সদস্য","পরিবারে হিজড়া সদস্য"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা অধিদপ্তর ভাতা"],
-    foreignMale:["বিদেশে পুরুষ সদস্য","বিদেশে পুরুষ সদস্য"], foreignFemale:["বিদেশে নারী সদস্য","বিদেশে নারী সদস্য"],
-    foreignTransgender:["বিদেশে হিজড়া সদস্য","বিদেশে হিজড়া সদস্য"], trainingBenefit:["প্রশিক্ষণ বা আর্থিক সুবিধা","প্রশিক্ষণ বা আর্থিক সুবিধা"],
-    ethnic:["ক্ষুদ্র নৃগোষ্ঠী","ক্ষুদ্র নৃগোষ্ঠী"], residenceArea:["বাসস্থানটি কোথায়","বাসস্থানটি কোথায়"],
-    houseOwnership:["বসতঘরের মালিকানা","বসতঘরের মালিকানা"], separateKitchen:["পৃথক রান্নাঘর","পৃথক রান্নাঘর"],
-    separateDining:["পৃথক খাবার ঘর","পৃথক খাবার ঘর"], roof:["প্রধান ঘরের ছাদ","প্রধান ঘরের ছাদ"],
-    water:["খাবার পানির উৎস","খাবার পানির উৎস"], cookingFuel:["রান্নার প্রধান জ্বালানি","রান্নার প্রধান জ্বালানি"],
-    lpg:["এলপিজি গ্যাস","এলপিজি গ্যাস"], electricity:["বিদ্যুৎ লাইনের উৎস","বিদ্যুৎ লাইনের উৎস"],
-    land:["মোট জমির পরিমাণ","মোট জমির পরিমাণ"], foreignResident:["বিদেশে অবস্থানরত","বিদেশে অবস্থানরত"],
-    nonAgriWork:["অকৃষি শ্রমিক","অকৃষি শ্রমিক"], diesel:["কৃষি কাজে ডিজেল","কৃষি কাজে ডিজেল"],
-    rooms:["মোট রুম","মোট রুম"], health:["স্বাস্থ্য অবস্থা","স্বাস্থ্য অবস্থা"],
-    govtJob:["সরকারি চাকরি","সরকারি চাকরি"], disability:["প্রতিবন্ধী","প্রতিবন্ধী"],
-    socialSecurity:["সামাজিক নিরাপত্তা ভাতা","সামাজিক নিরাপত্তা ভাতা"],
-    socialTraining:["সমাজসেবা প্রশিক্ষণ","সমাজসেবা প্রশিক্ষণ"]
+    marital:["বৈবাহিক অবস্থা"], religion:["ধর্ম"],
+    bankBranch:["ব্যাংক শাখা"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টধারীর নাম"],
+    transgenderCount:["পরিবারে হিজড়া সদস্য","হিজড়া সদস্য সংখ্যা"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা ভাতা"],
+    foreignMale:["বিদেশে পুরুষ সদস্য"], foreignFemale:["বিদেশে নারী সদস্য"],
+    foreignTransgender:["বিদেশে হিজড়া সদস্য"], trainingBenefit:["প্রশিক্ষণ বা আর্থিক সুবিধা","প্রশিক্ষণ/আর্থিক সুবিধা"],
+    ethnic:["ক্ষুদ্র নৃগোষ্ঠী"], residenceArea:["বাসস্থানটি কোথায়","বাসস্থানের ধরন"],
+    houseOwnership:["বসতঘরের মালিকানা"], separateKitchen:["পৃথক রান্নাঘর"],
+    separateDining:["পৃথক খাবার ঘর","পৃথক খাবার ঘর আছে কি"], roof:["প্রধান ঘরের ছাদ"],
+    water:["খাবার পানির উৎস"], cookingFuel:["রান্নার প্রধান জ্বালানি"],
+    lpg:["এলপিজি গ্যাস","এলপিজি"], electricity:["বিদ্যুৎ লাইনের উৎস","বিদ্যুতের উৎস"],
+    land:["মোট জমির পরিমাণ"], foreignResident:["বিদেশে অবস্থানরত"],
+    nonAgriWork:["অকৃষি শ্রমিক"], diesel:["কৃষি কাজে ডিজেল"],
+    rooms:["মোট রুম","মোট কক্ষ"], health:["স্বাস্থ্য অবস্থা"],
+    govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
+    socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
@@ -588,8 +595,23 @@
       saveFamilyMemberInputs();const result=fillFamilyCards();
       status.textContent="পারিবারিক তথ্য: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". যাচাই করুন।";return;
     }
-    if(step.id===4||step.id===9){
-      status.textContent=step.title+" — এই ধাপের নির্ভরযোগ্য field mapping এখনো সম্পূর্ণ নয়; ভুল তথ্য এড়াতে কিছু পূরণ করা হয়নি।";return;
+    if(step.id===4){
+      let ok=0,miss=[];
+      const postal=String(state.quick?.postalCode??state.postalCode??"").trim(),village=String(state.quick?.village??state.village??"").trim();
+      if(postal){if(fillByLabel("পোস্ট কোড",postal))ok++;else miss.push("পোস্ট কোড");}
+      if(village){if(fillByLabel("গ্রাম/বাড়ি নং",village)||fillByLabel("গ্রাম/বাড়ি নং",village))ok++;else miss.push("গ্রাম/বাড়ি নং");}
+      const same=state.quick?.addressSame;
+      if(same){if(fillByLabel("তথ্য সংগ্রহের ঠিকানা একই",same))ok++;else miss.push("ঠিকানা একই");}
+      status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ");return;
+    }
+    if(step.id===9){
+      let ok=0,miss=[];const e=state.expense||{};
+      const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"],income:["আয়বর্ধক","আয়বর্ধক খাতে"],education:["শিক্ষা","শিক্ষা খাতে"]};
+      for(const [key,labels] of Object.entries(expenseLabels)){
+        const value=String(Number(e[key])||0);
+        if(labels.some(label=>fillByLabel(label,value)))ok++;else if(Number(value)>0)miss.push(labels[0]);
+      }
+      status.textContent=step.title+": "+ok+"টি বরাদ্দ পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ")+"। মোট বরাদ্দ "+Object.keys(expenseLabels).reduce((n,k)=>n+(Number(e[k])||0),0)+"৳; পোর্টালে মিলিয়ে নিন।";return;
     }
     const stepRules={
       5:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
