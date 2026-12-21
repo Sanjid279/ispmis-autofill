@@ -1,5 +1,5 @@
-/* Portal mapping placeholder.
- * Add exact mappings only after inspecting the live portal DOM.
+/* Portal mapping: initial NID verification is outside the 10 application steps.
+ * Portal tab IDs are mapped in detectStep(); field selectors remain conservative.
  * Do not infer selectors from screenshots alone.
  */
 window.ISPMIS_PORTAL_MAP = {
