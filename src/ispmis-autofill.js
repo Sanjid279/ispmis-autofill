@@ -60,6 +60,8 @@
   state.profile = state.profile || {};
   state.familyMembers = Array.isArray(state.familyMembers) ? state.familyMembers : [];
   state.familyCommon = state.familyCommon || { enabled: true };
+  state.quick = state.quick || {};
+  state.expense = state.expense || { food:650, medical:400, housing:550, clothing:400, income:500, education:0, target:2500 };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
   // One-time safety migration: older releases shipped assumed household answers as ON defaults.
   // Preserve custom values, but clear values that exactly match those old assumptions and require opt-in.
@@ -381,7 +383,7 @@
     const active=info.keys.filter(k=>state.rules[k]);
     const rows=active.map(k=>'<div class="muted">✓ '+(ruleNames[k]||k)+': '+(String(state.values[k]??"")||"মান সেট করা হয়নি")+'</div>').join("");
     const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-    const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((state.quick?.[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
+    const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
     const select=(key,label,vals)=>'<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option '+(state.quick?.[key]===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';
     let controls="";
     if(id===1) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
