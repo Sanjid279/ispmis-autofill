@@ -416,13 +416,14 @@
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
-    if(id===8) renderFamilyMembers();
+    if(id===8 && lastUiStep!==id) renderFamilyMembers();
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
     }
   }
-  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");updateStepUi(detectStep());}
+  let lastTickStep=null;
+  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");const step=detectStep(),id=step?.id||0;if(id!==lastTickStep){lastTickStep=id;updateStepUi(step);}}
   // Timer-only updates: observing document.body here would observe
   // our own panel text updates and can create a recursive mutation loop.
   tick();
@@ -613,27 +614,6 @@
     }
     status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.slice(0,6).join(" | ")+"।";
   }
-  $("#ispmis-af-add-member").onclick=()=>{saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();};
-  $("#ispmis-af-member-count").onchange=e=>{
-    const n=Math.max(1,Math.min(30,Number(e.target.value)||1));
-    saveFamilyMemberInputs();
-    while(state.familyMembers.length<n)state.familyMembers.push({});
-    state.familyMembers=state.familyMembers.slice(0,n);
-    renderFamilyMembers();save();
-  };
-  $("#ispmis-af-member-forms").addEventListener("input",()=>{saveFamilyMemberInputs();$("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";});
-  $("#ispmis-af-member-forms").addEventListener("change",()=>{saveFamilyMemberInputs();$("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";});
-  $("#ispmis-af-member-forms").addEventListener("click",e=>{
-    const b=e.target.closest("[data-remove-member]");
-    if(!b)return;
-    saveFamilyMemberInputs();
-    state.familyMembers.splice(Number(b.dataset.removeMember),1);
-    renderFamilyMembers();save();
-  });
-  $("#ispmis-af-fill-members").onclick=()=>{
-    saveFamilyMemberInputs(); const result=fillFamilyCards();
-    $("#ispmis-af-status").textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
-  };
     $("#ispmis-af-run").addEventListener("click", runCurrentStep);
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
@@ -786,6 +766,16 @@
       if(el.dataset.quick==="village")state.village=el.value;
       if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
       save();e.stopImmediatePropagation();
+    } else if(el.id==="ispmis-af-member-count"){
+      const n=Math.max(1,Math.min(30,Number(el.value)||1));
+      saveFamilyMemberInputs();
+      while(state.familyMembers.length<n)state.familyMembers.push({});
+      state.familyMembers=state.familyMembers.slice(0,n);
+      renderFamilyMembers();save();e.stopImmediatePropagation();
+    } else if(el.matches("[data-member-index][data-member-field]")){
+      saveFamilyMemberInputs();
+      $("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";
+      e.stopImmediatePropagation();
     } else if(el.matches("[data-expense]")){
       state.expense=state.expense||{};state.expense[el.dataset.expense]=Math.max(0,Number(el.value)||0);
       save();updateStepUi(detectStep());e.stopImmediatePropagation();
