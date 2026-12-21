@@ -300,26 +300,47 @@
   }
   let manualStepOverride = null;
   function detectStep() {
-    if (manualStepOverride === 1) return (window.ISPMIS_PORTAL_MAP?.steps || []).find(s=>s.id===1) || {id:1,title:"ধাপ ১ - যাচাইকরণ"};
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // Prefer explicit active-step markers and headings.
+    // The live portal uses visible Vuetify expansion panels with these exact tab IDs.
+    // Resolve the currently displayed panel first; hidden panels must never win.
+    const tabToStep = {"0":1,"1":2,"9":3,"2":4,"4":6,"5":7,"6":8,"10":9};
+    const livePanels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')]
+      .filter(el=>visible(el) && getComputedStyle(el).display!=="none");
+    for (const el of livePanels) {
+      const tab=el.getAttribute("data-family-card-tab");
+      const id=tabToStep[tab];
+      if(id) {
+        manualStepOverride=null;
+        return map.find(s=>s.id===id) || {id,title:"ধাপ "+id};
+      }
+      // Step 5 is only identified when the visible panel actually contains its program heading.
+      const heading=norm(el.innerText);
+      if(/প্রোগ্রাম অনুযায়ী তথ্য|প্রোগ্রাম অনুযায়ী তথ্য/.test(heading)) {
+        manualStepOverride=null;
+        return map.find(s=>s.id===5) || {id:5,title:"ধাপ ৫ - প্রোগ্রাম"};
+      }
+    }
+
+    // Fallback for portal versions that expose active tabs/headings instead of the known panel markup.
     const active = [...document.querySelectorAll(
-      '[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3,main h1,main h2,main h3'
+      '[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3'
     )].filter(visible).map(el=>norm(el.innerText)).join(" ");
     let best=null, score=0;
     for (const step of map) {
       const n=(step.keywords||[]).reduce((a,k)=>a+(active.includes(norm(k))?1:0),0);
       if(n>score){score=n;best=step;}
     }
-    if(score>0) return best;
+    if(score>0) { manualStepOverride=null; return best; }
 
-    // Safe Step 1 fallback: require BOTH an NID label and a date-of-birth label
-    // among visible form controls. This avoids guessing from unrelated page text.
+    // Manual confirmation is only a fallback; it must not override a newly visible portal section.
+    if(manualStepOverride!==null) return map.find(s=>s.id===manualStepOverride) || {id:manualStepOverride,title:"ধাপ "+manualStepOverride};
+
+    // Safe Step 1 fallback: require BOTH NID and DOB controls to be visible.
     const controls=[...document.querySelectorAll("input:not([type=hidden]),textarea,select")].filter(visible);
     const formText=norm(controls.map(el=>[
       el.labels?.length?[...el.labels].map(x=>x.innerText).join(" "):"",
-      el.getAttribute("aria-label"),el.getAttribute("placeholder"),
-      el.name,el.id,el.parentElement?.innerText?.slice(0,160)||""
+      el.getAttribute("aria-label"),el.getAttribute("placeholder"),el.name,el.id,
+      el.parentElement?.innerText?.slice(0,160)||""
     ].join(" ")).join(" "));
     const hasNid=/জাতীয় পরিচিতি|জাতীয় পরিচয়|জাতীয় পরিচয়|এনআইডি|nid|national id/.test(formText);
     const hasDob=/জন্ম ?তারিখ|জন্মতারিখ|date of birth|birth date/.test(formText);
