@@ -620,9 +620,9 @@
   const labelMap = {
     marital:["বৈবাহিক অবস্থা"], religion:["ধর্ম"],
     bankBranch:["ব্যাংক শাখা"], bankName:["ব্যাংকের নাম"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টধারীর নাম"],
-    maleCount:["পরিবারে পুরুষ সদস্য সংখ্যা"], femaleCount:["পরিবারে নারী সদস্য সংখ্যা"], transgenderCount:["পরিবারে হিজড়া সদস্য","হিজড়া সদস্য সংখ্যা"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা ভাতা"],
-    foreignMale:["বিদেশে পুরুষ সদস্য"], foreignFemale:["বিদেশে নারী সদস্য"],
-    foreignTransgender:["বিদেশে হিজড়া সদস্য"], trainingBenefit:["প্রশিক্ষণ বা আর্থিক সুবিধা","প্রশিক্ষণ/আর্থিক সুবিধা"],
+    maleCount:["পরিবারে পুরুষ সদস্য সংখ্যা"], femaleCount:["পরিবারে নারী সদস্য সংখ্যা"], transgenderCount:["পরিবারে হিজড়া সদস্য সংখ্যা"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা ভাতা"],
+    foreignMale:["বিদেশে বসবাসরত পরিবারের পুরুষ সদস্য সংখ্যা"], foreignFemale:["বিদেশে বসবাসরত পরিবারের মহিলা সদস্য সংখ্যা"],
+    foreignTransgender:["বিদেশে বসবাসরত পরিবারের হিজড়া সদস্য সংখ্যা"], trainingBenefit:["সমাজসেবা অধিদপ্তর থেকে কোন প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন"],
     ethnic:["ক্ষুদ্র নৃগোষ্ঠী"], residenceArea:["বাসস্থানটি কোথায়","বাসস্থানের ধরন"],
     houseOwnership:["বসতঘরের মালিকানা"], separateKitchen:["পৃথক রান্নাঘর"],
     separateDining:["পৃথক খাবার ঘর","পৃথক খাবার ঘর আছে কি"], roof:["প্রধান ঘরের ছাদ"],
@@ -643,26 +643,30 @@
     }
     return false;
   }
-  // Step 5 answers must select a real dropdown option; never type "0" into a text field.
+  // Step 5: select only a real Vuetify option from the menu referenced by aria-owns.
   async function applyDropdownLabelList(labels,value){
-    const wanted=String(value??"").trim();
+    const digitNorm=s=>norm(String(s??"")).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+    const wanted=digitNorm(value);
     if(!wanted)return false;
     for(const label of labels||[]){
       const key=norm(label);
-      const labs=[...document.querySelectorAll("label,.v-label")].filter(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(key));
+      const labs=[...document.querySelectorAll("label,.v-label")]
+        .filter(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(key));
       for(const lab of labs){
-        const scope=lab.closest('[class*="col-"],.v-input,.form-group')||lab.parentElement?.parentElement;
-        const native=scope?.querySelector("select");
-        if(native&&!native.disabled&&chooseControl(native,wanted))return true;
-        const trigger=scope?.querySelector('.v-input.v-select [role="button"][aria-haspopup="listbox"]');
-        if(trigger){
-          trigger.click();
-          await new Promise(resolve=>setTimeout(resolve,90));
-          const menus=[...document.querySelectorAll('.v-menu__content')].filter(visible);
-          const options=menus.flatMap(menu=>[...menu.querySelectorAll('[role="option"],.v-list-item,.v-list-item__title')]);
-          const option=options.find(o=>norm(o.innerText||o.textContent)===norm(wanted))||options.find(o=>norm(o.innerText||o.textContent).includes(norm(wanted)));
-          if(option){option.click();return true;}
-          trigger.click();
+        let scope=lab;
+        for(let n=0;n<7&&scope;n++,scope=scope.parentElement){
+          const select=scope.matches?.(".v-input.v-select")?scope:scope.querySelector?.(".v-input.v-select");
+          const trigger=select?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
+          if(!trigger)continue;
+          if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+          await new Promise(resolve=>setTimeout(resolve,140));
+          const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
+          const menu=menuId?document.getElementById(menuId):null;
+          const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
+          const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
+          if(option){option.click();await new Promise(resolve=>setTimeout(resolve,80));return true;}
+          if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
+          return false;
         }
       }
     }
