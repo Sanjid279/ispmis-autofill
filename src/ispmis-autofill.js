@@ -432,12 +432,12 @@
     1:{title:"যাচাইকরণ",hint:"ধাপ ১-এ মূল আবেদনকারীর OCR তথ্য থেকে নাম, NID ও জন্মতারিখ AutoFill হবে। CAPTCHA এবং যাচাইকরণ বাটনে AutoFill ক্লিক করবে না。",keys:[],detail:"NID থেকে পাওয়া OCR লেখা Paste করে “তথ্য শনাক্ত” চাপুন, তারপর “বর্তমান ধাপের AutoFill চালান” চাপুন। তথ্য বসার পর মিলিয়ে দেখে CAPTCHA ও যাচাইকরণ বাটন নিজে সম্পন্ন করুন。"},
     2:{title:"ব্যক্তিগত তথ্য",hint:"ধাপ ১-এর মূল আবেদনকারীর সংরক্ষিত তথ্য থেকে ব্যক্তিগত তথ্য পূরণ হবে। এই ধাপে OCR/Paste নেই।",keys:["marital","religion"],detail:"ধাপ ১-এ শনাক্ত করা নাম, পিতা-মাতা ও জন্মতারিখ এখানে বসবে। এই ধাপে কোনো OCR/Paste অপশন থাকবে না। মোবাইল নম্বর হাতে লিখুন; পোর্টাল-লকড তথ্য অপরিবর্তিত থাকবে。"},
     3:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
-    4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"ঠিকানার নির্দিষ্ট ফিল্ড-ম্যাপিং যাচাই না হওয়া পর্যন্ত ম্যানুয়াল রাখুন।"},
+    4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"পোস্ট কোড, গ্রাম/বাড়ি নম্বর এবং একই ঠিকানার নির্বাচন প্রয়োগ হবে। বাকি ঠিকানা/এলাকা ড্রপডাউন পোর্টালে নিজে যাচাই করুন।"},
     5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
-    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"ব্যাংক শাখা ও মালিকানা Settings → AutoFill Rules থেকে নির্বাচন করুন।"},
+    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"অ্যাকাউন্টের মালিকানা, ব্যাংক শাখা এবং মোবাইল ব্যাংকিং নির্বাচন প্রয়োগ হবে।"},
     7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
-    8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining"],detail:"Settings → Family Member Manager-এ সদস্যদের আলাদা তথ্য রাখুন; তারপর Fill All চালান।"},
-    9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খরচের অঙ্ক যাচাই করে পোর্টালে ম্যানুয়ালি বসান; এই ধাপে এখনো যাচাইকৃত ফিল্ড-ম্যাপ নেই।"},
+    8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining","memberReligion"],detail:"প্রত্যেক সদস্যের OCR/ব্যক্তিগত তথ্য এই ধাপেই দিন। কমন Rules সদস্য কার্ডে প্রয়োগ হবে।"},
+    9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খাদ্য, চিকিৎসা, বাসস্থান, পোশাক, আয়বর্ধক ও শিক্ষা বরাদ্দ পোর্টালে প্রয়োগ হবে; মোট ২৫০০৳ যাচাই করুন।"},
     10:{title:"অতিরিক্ত তথ্য",hint:"অতিরিক্ত তথ্যের ধাপ।",keys:[],detail:"এই ধাপের ফিল্ড-ম্যাপিং এখনো যাচাই হয়নি; ম্যানুয়ালি পূরণ করুন।"},
     11:{title:"সম্মতি ও ঘোষণা",hint:"ঘোষণা পড়ে নিজে সম্মতি দিন।",keys:[],detail:"সম্মতি/ঘোষণার checkbox বা Submit স্বয়ংক্রিয়ভাবে করা হবে না।"}
   };
@@ -664,6 +664,7 @@
       }
       status.textContent=step.title+": "+ok+"টি বরাদ্দ পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ")+"। মোট বরাদ্দ "+Object.keys(expenseLabels).reduce((n,k)=>n+(Number(e[k])||0),0)+"৳; পোর্টালে মিলিয়ে নিন।";return;
     }
+    let ok=0,miss=[];
     const stepRules={
       5:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
       6:["bankBranch","accountOwner"],
@@ -688,20 +689,12 @@
       }
     }
     const keys=stepRules[step.id]||[];
-    let ok=0,miss=[];
     for(const key of keys){
       if(!state.rules[key])continue;
       const labels=labelMap[key],value=state.values[key];
       if(!labels||value===undefined||String(value)==="")continue;
-      if(labels.some(label=>fillByLabel(label,value)))ok++;
+      if(await applyLabelList(labels,value))ok++;
       else miss.push(labels[0]);
-    }
-    // Quick selections must be applied to the matching live portal field too.
-    // Step 7's household-count chip is not a display-only setting.
-    if(step.id===7 && String(state.quick?.householdCount??"").trim()){
-      const value=String(state.quick.householdCount).trim();
-      if(fillByLabel("খানার সদস্য সংখ্যা",value) || fillByLabel("খানার সদস্য",value)) ok++;
-      else miss.push("খানার সদস্য সংখ্যা");
     }
     status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.slice(0,6).join(" | ")+"।";
   }
@@ -814,8 +807,9 @@
     } else if(id==="ispmis-af-add-member"){
       saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();
     } else if(id==="ispmis-af-fill-members"){
-      saveFamilyMemberInputs();const result=fillFamilyCards();
-      status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
+      saveFamilyMemberInputs();fillFamilyCards().then(result=>{
+        status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
+      });
     } else if(b.dataset.pick){
       const key=b.dataset.pick, value=b.dataset.value;
       if(key==="assets"){const set=new Set(Array.isArray(state.quick.assets)?state.quick.assets:[]);set.has(value)?set.delete(value):set.add(value);state.quick.assets=[...set];}
