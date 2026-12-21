@@ -11,7 +11,7 @@ window.ISPMIS_PORTAL_MAP = {
     { id: 5, title: "ধাপ ৫ - প্রোগ্রাম", keywords: ["প্রোগ্রাম অনুযায়ী তথ্য"] },
     { id: 6, title: "ধাপ ৬ - ব্যাংক/এমএফএস", keywords: ["ব্যাংক", "এমএফএস"] },
     { id: 7, title: "ধাপ ৭ - যোগ্যতা", keywords: ["যোগ্যতার অন্যান্য তথ্য"] },
-    { id: 8, title: "ধাপ ৮ - পারিবারিক", keywords: ["পারিবারিক"] },
+    { id: 8, title: "ধাপ ৮ - পারিবারিক", keywords: ["পারিবারিক", "ফ্যামিলি সদস্য"] },
     { id: 9, title: "ধাপ ৯ - অর্থ ব্যবহার", keywords: ["অর্থ ব্যবহার"] }
   ],
   // Add entries after DOM inspection, e.g.
