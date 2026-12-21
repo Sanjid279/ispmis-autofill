@@ -155,9 +155,9 @@
           <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button>
         </div>
         <div class="card" id="ispmis-af-family-manager">
-          <b>Step 7 — Family Member Manager</b>
+          <b>Step 8 — Family Member Manager</b>
           <div class="muted">সবার জন্য একই তথ্য নিচের AutoFill Rules থেকে একবার সেট করুন। প্রত্যেক সদস্যের ব্যক্তিগত তথ্য আলাদা করে রাখুন।</div>
-          <label>পরিবারের সদস্য সংখ্যা (Step 7-এর সঙ্গে মিলিয়ে দিন)</label>
+          <label>পরিবারের সদস্য সংখ্যা (Step 8-এর সঙ্গে মিলিয়ে দিন)</label>
           <input id="ispmis-af-member-count" type="number" min="1" max="30" value="2">
           <div id="ispmis-af-member-forms"></div>
           <button id="ispmis-af-add-member" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">সদস্যের তথ্য লিখলেই স্বয়ংক্রিয়ভাবে সংরক্ষণ হবে।</div>
@@ -426,16 +426,16 @@
     const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
     const select=(key,label,vals)=>'<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option '+(state.quick?.[key]===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';
     let controls="";
-    if(id===11) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
-    if(id===11) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
-    if(id===11) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
-    if(id===11) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
-    if(id===11) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
-    if(id===11) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
-    if(id===11) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
-    if(id===11) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
-    if(id===11) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
-    if(id===110) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
+    if(id===2) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
+    if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
+    if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
+    if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
+    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">';
+    if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===8) controls='<div class="notice">প্রত্যেক সদস্যের আলাদা তথ্য Settings → Family Member Manager-এ রাখুন। কমন তথ্য একবার সেট হবে।</div><button type="button" data-open-settings>সদস্য ব্যবস্থাপনা খুলুন</button><div class="muted">সেভ করা সদস্য: '+(state.familyMembers?.length||0)+' জন</div>';
+    if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
+    if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
+    if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
@@ -564,9 +564,9 @@
       status.textContent=step.title+" — এই ধাপের নির্ভরযোগ্য field mapping এখনো সম্পূর্ণ নয়; ভুল তথ্য এড়াতে কিছু পূরণ করা হয়নি।";return;
     }
     const stepRules={
-      7:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
-      5:["bankBranch","accountOwner"],
-      6:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
+      5:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
+      6:["bankBranch","accountOwner"],
+      7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
     const keys=stepRules[step.id]||[];
     let ok=0,miss=[];
