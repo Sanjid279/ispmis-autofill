@@ -696,7 +696,7 @@
       else ok++;
     }
     if(step.id===7){
-      const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"],rooms:["রুম কয়টা","মোট রুম","মোট কক্ষ"],lpg:["এলপিজি গ্যাস","এলপিজি"]};
+      const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"]};
       for(const [key,labels] of Object.entries(quickLabels)){
         const value=String(state.quick?.[key]??"").trim();if(!value)continue;
         if(await applyLabelList(labels,value))ok++;else miss.push(labels[0]);
