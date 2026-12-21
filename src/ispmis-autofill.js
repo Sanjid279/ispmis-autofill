@@ -196,6 +196,16 @@
       </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
     $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
   }
+  function fillFamilyCards() {
+    const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
+    if(!cards.length) return {ok:0,miss:['Step 8-এর সদস্য ফর্ম পাওয়া যায়নি']};
+    if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — Step 7-এর সদস্য সংখ্যা মিলিয়ে নিন']};
+    let ok=0,miss=[];
+    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ']};
+    cards.forEach((card,i)=>{const m=state.familyMembers[i]||{};for(const [key,labels] of Object.entries(fields)){const value=String(m[key]||'').trim();if(!value)continue;const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));const col=lab?.closest('[class*=col-]');const input=col?.querySelector('input:not([type=hidden]),textarea');if(!input){miss.push('সদস্য '+(i+1)+': '+labels[0]);continue;}if(input.disabled){if(i===0&&(key==='nameBn'||key==='nameEn'||key==='dob'))continue;miss.push('সদস্য '+(i+1)+': '+labels[0]+' locked');continue;}setNative(input,value);ok++;}
+      for(const key of ['govtJob','disability','socialSecurity','socialTraining']){if(!state.rules[key])continue;const target=key==='govtJob'?'সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না':key==='disability'?'সদস্য প্রতিবন্ধী কিনা':key==='socialSecurity'?'সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?':'সমাজসেবা অধিদপ্তর থেকে কোনো প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন কি?';const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>norm(x.textContent).includes(norm(target)));const col=lab?.closest('[class*=col-]');const radios=[...(col?.querySelectorAll('input[type=radio]')||[])];const wanted=/^(হ্যাঁ|হ্যা|yes|true|1)$/i.test(String(state.values[key]||'না'))?'হ্যাঁ':'না';const radio=radios.find(x=>{const l=x.id?card.querySelector('label[for="'+CSS.escape(x.id)+'"]'):null;return norm(l?.textContent).includes(norm(wanted));});if(radio&&!radio.disabled){radio.click();ok++;}else if(radios.length)miss.push('সদস্য '+(i+1)+': '+target);}
+    });return {ok,miss};
+  }
   function saveFamilyMemberInputs() {
     panel.querySelectorAll("[data-member-index][data-member-field]").forEach(el=>{
       const i=Number(el.dataset.memberIndex), key=el.dataset.memberField;
@@ -407,6 +417,7 @@
       status.textContent = `Step 1: আবেদনকারীর তথ্য ${result.filled}টি পূরণ হয়েছে। ${result.missed.length}টি ফিল্ড মেলেনি। NID/DOB মূল কাগজের সঙ্গে মিলিয়ে নিন।`;
       return;
     }
+    if (step.id === 8) { saveFamilyMemberInputs(); const result=fillFamilyCards(); status.textContent='Step 8: '+result.ok+'টি ফিল্ড পূরণ হয়েছে। '+result.miss.length+'টি বাদ/মেলেনি। '+result.miss.slice(0,5).join(' | ')+'. তথ্য যাচাই করুন।'; return; }
     if (step.id === 3 || step.id === 4 || step.id === 5 || step.id === 9) {
       status.textContent = `Step ${step.id}-এ এখনো নির্ভরযোগ্য field mapping সম্পূর্ণ নয়। কোনো তথ্য পূরণ করা হয়নি।`;
       return;
@@ -447,8 +458,8 @@
     renderFamilyMembers();save();
   });
   $("#ispmis-af-fill-members").onclick=()=>{
-    saveFamilyMemberInputs();
-    $("#ispmis-af-status").textContent="সদস্যদের তথ্য সেভ আছে। পোর্টালের dynamic Step 8 member-card HTML না পাওয়া পর্যন্ত নিরাপদে Fill করা বন্ধ রাখা হয়েছে—ভুল সদস্যের ঘরে তথ্য বসানো হবে না।";
+    saveFamilyMemberInputs(); const result=fillFamilyCards();
+    $("#ispmis-af-status").textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
   };
     $("#ispmis-af-run").addEventListener("click", runCurrentStep);
   $("#ispmis-af-confirm-step1").addEventListener("click",()=>{manualStepOverride=1;$("#ispmis-af-step").textContent="ধাপ ১ - যাচাইকরণ (আপনি নিশ্চিত করেছেন)";$("#ispmis-af-status").textContent="Step 1 নিশ্চিত হয়েছে। এখন AutoFill চাপুন।";});
