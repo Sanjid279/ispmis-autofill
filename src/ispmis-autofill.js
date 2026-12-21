@@ -353,42 +353,48 @@
   let manualStepOverride = null;
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // The live portal uses visible Vuetify expansion panels with these exact tab IDs.
-    // Resolve the currently displayed panel first; hidden panels must never win.
+    // The portal accordion may mark the active panel while its content wrapper is display:none.
+    // Trust the active panel/header state first; do not require the panel itself to be visible.
     const tabToStep = {"1":1,"9":2,"2":3,"3":4,"4":5,"5":6,"6":7,"10":8,"7":9,"11":10};
-    const livePanels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')]
-      .filter(el=>visible(el) && getComputedStyle(el).display!=="none");
-    for (const el of livePanels) {
+    const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
+    const activePanels=panels.filter(el=>{
+      const header=el.querySelector('.v-expansion-panel-header');
+      return el.classList.contains('v-item--active') ||
+        el.classList.contains('v-expansion-panel--active') ||
+        header?.classList.contains('v-expansion-panel-header--active') ||
+        header?.getAttribute('aria-expanded')==="true";
+    });
+    for(const el of activePanels){
       const tab=el.getAttribute("data-family-card-tab");
       const id=tabToStep[tab];
-      if(id) {
+      if(id){
         manualStepOverride=null;
-        return map.find(s=>s.id===id) || {id,title:"ধাপ "+id};
+        return map.find(step=>step.id===id)||{id,title:"ধাপ "+id};
       }
-      // Step 5 is only identified when the visible panel actually contains its program heading.
-      const heading=norm(el.innerText);
-      if(/প্রোগ্রাম অনুযায়ী তথ্য|প্রোগ্রাম অনুযায়ী তথ্য/.test(heading)) {
+      const heading=norm(el.querySelector('.v-expansion-panel-header')?.innerText||el.innerText);
+      if(/প্রোগ্রাম অনুযায়ী তথ্য|প্রোগ্রাম অনুযায়ী তথ্য/.test(heading)){
         manualStepOverride=null;
-        return map.find(s=>s.id===4) || {id:4,title:"ধাপ ৪ - প্রোগ্রাম অনুযায়ী তথ্য"};
+        return map.find(step=>step.id===4)||{id:4,title:"ধাপ ৪ - প্রোগ্রাম অনুযায়ী তথ্য"};
       }
     }
 
-    // Fallback for portal versions that expose active tabs/headings instead of the known panel markup.
-    const active = [...document.querySelectorAll(
-      '[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3'
-    )].filter(visible).map(el=>norm(el.innerText)).join(" ");
-    let best=null, score=0;
-    for (const step of map) {
-      const n=(step.keywords||[]).reduce((a,k)=>a+(active.includes(norm(k))?1:0),0);
+    // Fallback: active accordion header text, then visible active wizard/tab labels.
+    const activeText=[
+      ...panels.map(el=>{
+        const header=el.querySelector('.v-expansion-panel-header');
+        return header && (header.getAttribute("aria-expanded")==="true" ||
+          header.classList.contains("v-expansion-panel-header--active")) ? header.innerText : "";
+      }),
+      ...[...document.querySelectorAll('[aria-current="step"],[aria-selected="true"],.step.active,.step-item.active,.wizard-step.active,.tab-pane.active h1,.tab-pane.active h2,.tab-pane.active h3')]
+        .filter(visible).map(el=>el.innerText)
+    ].map(norm).join(" ");
+    let best=null,score=0;
+    for(const step of map){
+      const n=(step.keywords||[]).reduce((a,k)=>a+(activeText.includes(norm(k))?1:0),0);
       if(n>score){score=n;best=step;}
     }
-    if(score>0) { manualStepOverride=null; return best; }
-
-    // Manual confirmation is only a fallback; it must not override a newly visible portal section.
-    if(manualStepOverride!==null) return map.find(s=>s.id===manualStepOverride) || {id:manualStepOverride,title:"ধাপ "+manualStepOverride};
-
-    // The initial NID verification screen (tab 0) is already completed and is out of scope.
-    // Never mistake visible NID/DOB controls for application Step 1.
+    if(score>0){manualStepOverride=null;return best;}
+    if(manualStepOverride!==null)return map.find(step=>step.id===manualStepOverride)||{id:manualStepOverride,title:"ধাপ "+manualStepOverride};
     return null;
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
