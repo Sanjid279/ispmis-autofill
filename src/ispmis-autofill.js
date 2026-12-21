@@ -543,7 +543,7 @@
       return;
     }
     if (step.id === 8) { saveFamilyMemberInputs(); const result=fillFamilyCards(); status.textContent='Step 8: '+result.ok+'টি ফিল্ড পূরণ হয়েছে। '+result.miss.length+'টি বাদ/মেলেনি। '+result.miss.slice(0,5).join(' | ')+'. তথ্য যাচাই করুন।'; return; }
-    if (step.id === 3 || step.id === 4 || step.id === 5 || step.id === 9) {
+    if (step.id === 3 || step.id === 4 || step.id === 9) {
       status.textContent = `Step ${step.id}-এ এখনো নির্ভরযোগ্য field mapping সম্পূর্ণ নয়। কোনো তথ্য পূরণ করা হয়নি।`;
       return;
     }
