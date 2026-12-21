@@ -342,37 +342,47 @@
   window.__ISPMIS_AF_PANEL__ = panel;
 
 
-  // Step 1: use the exact stable IDs from the supplied portal HTML.
-  // NID and DOB are portal-controlled/read-only after verification; never force-write them.
+  // Step 1: fill only editable fields whose visible labels identify the intended data.
+  // Never bypass CAPTCHA or any separate identity-verification action.
   function fillApplicantStep1() {
     const p = state.profile || {};
     const targets = [
-      ["nameBn", "সম্পূর্ণ নাম (বাংলা)", "আবেদনকারীর নাম (বাংলা)"],
-      ["nameEn", "সম্পূর্ণ নাম (ইংরেজি)", "আবেদনকারীর নাম (ইংরেজি)"]
+      {key:"nameBn",label:"আবেদনকারীর বাংলা নাম",match:t=>t==="সম্পূর্ণ নাম (বাংলা)"||t.includes("নাম (বাংলা)")},
+      {key:"nameEn",label:"আবেদনকারীর ইংরেজি নাম",match:t=>t==="সম্পূর্ণ নাম (ইংরেজি)"||t.includes("নাম (ইংরেজি)")},
+      {key:"nid",label:"NID নম্বর",match:t=>/জাতীয় পরিচিতি|জাতীয় পরিচয়|জাতীয় পরিচয়|এনআইডি|nid|national id/.test(t)},
+      {key:"dob",label:"জন্মতারিখ",match:t=>/জন্ম ?তারিখ|date of birth|birth date/.test(t)}
     ];
     let filled = 0;
     const missed = [];
-    for (const [key, labelText, label] of targets) {
-      const value = String(p[key] || "").trim();
-      if (!value) { missed.push(label + " (প্রোফাইলে তথ্য নেই)"); continue; }
-      const labels = [...document.querySelectorAll("label")].filter(l =>
-        visible(l) && norm(l.textContent) === norm(labelText)
-      );
-      let el = null;
-      for (const lab of labels) {
-        const scope = lab.closest('[class*="col-"]') || lab.parentElement?.parentElement;
-        const candidate = scope?.querySelector('input:not([type="hidden"]),textarea');
-        if (candidate && visible(candidate) && !candidate.disabled && !candidate.readOnly) {
-          el = candidate;
-          break;
+    for (const target of targets) {
+      const value = String(p[target.key] || "").trim();
+      if (!value) { missed.push(target.label + " (OCR প্রোফাইলে তথ্য নেই)"); continue; }
+      const controls = [...document.querySelectorAll('input:not([type="hidden"]),textarea')]
+        .filter(el => !panel.contains(el) && visible(el) && !el.disabled && !el.readOnly);
+      let el = controls.find(candidate => {
+        const text = norm([
+          labelFor(candidate), candidate.getAttribute("aria-label"),
+          candidate.getAttribute("placeholder"), candidate.name, candidate.id
+        ].join(" "));
+        return target.match(text);
+      });
+      if (!el) {
+        const labels = [...document.querySelectorAll("label")].filter(l =>
+          !panel.contains(l) && visible(l) && target.match(norm(l.textContent))
+        );
+        for (const lab of labels) {
+          const scope = lab.closest('[class*="col-"],.form-group,.v-input') || lab.parentElement?.parentElement;
+          const candidate = scope?.querySelector('input:not([type="hidden"]),textarea');
+          if (candidate && !panel.contains(candidate) && visible(candidate) && !candidate.disabled && !candidate.readOnly) {
+            el = candidate; break;
+          }
         }
       }
-      if (!el) { missed.push(label + " (সঠিক ইনপুট ফিল্ড পাওয়া যায়নি)"); continue; }
-      setNative(el, value);
+      if (!el) { missed.push(target.label + " (সম্পাদনাযোগ্য ফিল্ড পাওয়া যায়নি)"); continue; }
+      setNative(el, target.key==="dob" ? value.replace(/[.-]/g,"/") : value);
       filled++;
     }
-    // NID and DOB are intentionally left to the portal's verification flow.
-    return {filled, missed, verification:["NID ও জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর"]};
+    return {filled, missed, verification:["CAPTCHA ও আলাদা NID যাচাইকরণ থাকলে তা ম্যানুয়ালি সম্পন্ন করুন"]};
   }
 
   const labelMap = {
@@ -402,7 +412,7 @@
     }
     if (step.id === 1) {
       const result = fillApplicantStep1();
-      status.textContent = `Step 1: ${result.filled}টি নামের ফিল্ড পূরণ হয়েছে। ${result.missed.length}টি নামের ফিল্ডে তথ্য/মিল পাওয়া যায়নি। NID ও জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর—ম্যানুয়ালি মূল কাগজের সঙ্গে মিলিয়ে নিন.`;
+      status.textContent = `Step 1: ${result.filled}টি ফিল্ড পূরণ হয়েছে। ${result.missed.length}টি ফিল্ড বাদ গেছে। ${result.missed.slice(0,4).join(" | ")}। CAPTCHA/আলাদা যাচাইকরণ থাকলে ম্যানুয়ালি করুন এবং সব তথ্য মিলিয়ে নিন।`;
       return;
     }
     if (step.id === 8) { saveFamilyMemberInputs(); const result=fillFamilyCards(); status.textContent='Step 8: '+result.ok+'টি ফিল্ড পূরণ হয়েছে। '+result.miss.length+'টি বাদ/মেলেনি। '+result.miss.slice(0,5).join(' | ')+'. তথ্য যাচাই করুন।'; return; }
