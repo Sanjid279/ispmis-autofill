@@ -366,6 +366,16 @@
         ].join(" "));
         return target.match(text);
       });
+      // The live Step 1 NID input was inspected by the user and identified as input-108.
+      // Use this observed ID only as a fallback for NID; keep the editable/visible checks.
+      if (!el && target.key === "nid") {
+        const observedNid = document.querySelector("#input-108");
+        if (observedNid && !panel.contains(observedNid) && visible(observedNid) &&
+            !observedNid.disabled && !observedNid.readOnly &&
+            observedNid.matches('input:not([type="hidden"]),textarea')) {
+          el = observedNid;
+        }
+      }
       if (!el) {
         const labels = [...document.querySelectorAll("label")].filter(l =>
           !panel.contains(l) && visible(l) && target.match(norm(l.textContent))
