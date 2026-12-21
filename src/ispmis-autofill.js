@@ -366,13 +366,12 @@
         ].join(" "));
         return target.match(text);
       });
-      // The live Step 1 NID input was inspected by the user and identified as input-108.
-      // Use this observed ID only as a fallback for NID; keep the editable/visible checks.
-      if (!el && target.key === "nid") {
-        const observedNid = document.querySelector("#input-108");
+      // User confirmed by clicking the live NID field in DevTools that its input is #input-108.
+      // Prefer this exact observed field for NID, then fall back to visible label matching.
+      if (target.key === "nid") {
+        const observedNid = document.querySelector('input#input-108[type="text"]');
         if (observedNid && !panel.contains(observedNid) && visible(observedNid) &&
-            !observedNid.disabled && !observedNid.readOnly &&
-            observedNid.matches('input:not([type="hidden"]),textarea')) {
+            !observedNid.disabled && !observedNid.readOnly) {
           el = observedNid;
         }
       }
