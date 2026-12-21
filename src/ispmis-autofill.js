@@ -347,7 +347,7 @@
   }
   function parseMemberOCR(index,raw){
     const p=extractOCR(raw),m=state.familyMembers[index]||(state.familyMembers[index]={});
-    for(const key of ["nameBn","nameEn","fatherBn","motherBn","dob"])if(p[key])m[key]=p[key];
+    for(const key of ["nameBn","nameEn","fatherBn","motherBn","dob","nid"])if(p[key])m[key]=p[key];
     save();renderFamilyMembers();
     $("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর OCR তথ্য শনাক্ত হয়েছে।";
   }
