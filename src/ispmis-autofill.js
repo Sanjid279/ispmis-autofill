@@ -58,6 +58,8 @@
   state.rules = { ...defaults.rules, ...(state.rules || {}) };
   state.values = { ...defaults.values, ...(state.values || {}) };
   state.profile = state.profile || {};
+  state.familyMembers = Array.isArray(state.familyMembers) ? state.familyMembers : [];
+  state.familyCommon = state.familyCommon || { enabled: true };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 
   const style = document.createElement("style");
@@ -116,6 +118,16 @@
           <label>ডিফল্ট ধর্ম</label><input data-default="religion">
           <button class="primary" id="ispmis-af-save-settings" style="width:100%;margin-top:8px">সেভ করুন</button>
         </div>
+        <div class="card" id="ispmis-af-family-manager">
+          <b>Step 8 — Family Member Manager</b>
+          <div class="muted">সবার জন্য একই তথ্য নিচের AutoFill Rules থেকে একবার সেট করুন। প্রত্যেক সদস্যের ব্যক্তিগত তথ্য আলাদা করে রাখুন।</div>
+          <label>পরিবারের সদস্য সংখ্যা (Step 7-এর সঙ্গে মিলিয়ে দিন)</label>
+          <input id="ispmis-af-member-count" type="number" min="1" max="30" value="2">
+          <div id="ispmis-af-member-forms"></div>
+          <div class="row"><button id="ispmis-af-add-member">+ সদস্য যোগ</button><button id="ispmis-af-save-members" class="primary">সদস্যদের সেভ</button></div>
+          <button id="ispmis-af-fill-members" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button>
+          <div class="muted" style="margin-top:6px">নাম, পিতা-মাতা ও জন্মতারিখ সদস্যভেদে আলাদা থাকবে। Common Settings একবারই নির্বাচন করতে হবে।</div>
+        </div>
         <div class="card"><b>AutoFill Rules</b><div id="ispmis-af-rules"></div></div>
         <button id="ispmis-af-reset-rules" style="width:100%">ডিফল্ট রুল রিসেট</button>
       </div>
@@ -169,6 +181,29 @@
     $("#ispmis-af-profile-view").textContent = items.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join(" · ") || "এখনো তথ্য যোগ করা হয়নি।";
   };
   renderProfile();
+
+  const memberFields = [
+    ["nameBn","নাম (বাংলা)"],["nameEn","নাম (ইংরেজি)"],
+    ["fatherBn","পিতার নাম"],["motherBn","মাতার নাম"],["dob","জন্মতারিখ"]
+  ];
+  function renderFamilyMembers() {
+    const host=$("#ispmis-af-member-forms");
+    if(!host) return;
+    host.innerHTML=state.familyMembers.map((m,i)=>`
+      <div class="card" data-member-card="${i}">
+        <div class="row" style="align-items:center"><b>সদস্য ${i+1}</b><button type="button" data-remove-member="${i}">বাদ দিন</button></div>
+        ${memberFields.map(([key,label])=>`<label>${label}</label><input data-member-index="${i}" data-member-field="${key}" value="${String(m[key]||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${key==="dob"?'placeholder="DD/MM/YYYY"':""}>`).join("")}
+      </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
+    $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
+  }
+  function saveFamilyMemberInputs() {
+    panel.querySelectorAll("[data-member-index][data-member-field]").forEach(el=>{
+      const i=Number(el.dataset.memberIndex), key=el.dataset.memberField;
+      if(state.familyMembers[i]) state.familyMembers[i][key]=el.value.trim();
+    });
+    save();
+  }
+  renderFamilyMembers();
 
   function parseOCR(raw) {
     const toEnglishDigits = s => String(s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
@@ -394,7 +429,28 @@
     }
     status.textContent = `Step ${step.id}: ${ok}টি পূরণ হয়েছে, ${miss.length}টি ফিল্ড মেলেনি। পূরণ করা তথ্য যাচাই করুন।`;
   }
-  $("#ispmis-af-run").addEventListener("click", runCurrentStep);
+  $("#ispmis-af-add-member").onclick=()=>{saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();};
+  $("#ispmis-af-member-count").onchange=e=>{
+    const n=Math.max(1,Math.min(30,Number(e.target.value)||1));
+    saveFamilyMemberInputs();
+    while(state.familyMembers.length<n)state.familyMembers.push({});
+    state.familyMembers=state.familyMembers.slice(0,n);
+    renderFamilyMembers();save();
+  };
+  $("#ispmis-af-save-members").onclick=()=>{saveFamilyMemberInputs();$("#ispmis-af-status").textContent="সদস্যদের আলাদা তথ্য সংরক্ষণ হয়েছে।";};
+  $("#ispmis-af-member-forms").addEventListener("change",saveFamilyMemberInputs);
+  $("#ispmis-af-member-forms").addEventListener("click",e=>{
+    const b=e.target.closest("[data-remove-member]");
+    if(!b)return;
+    saveFamilyMemberInputs();
+    state.familyMembers.splice(Number(b.dataset.removeMember),1);
+    renderFamilyMembers();save();
+  });
+  $("#ispmis-af-fill-members").onclick=()=>{
+    saveFamilyMemberInputs();
+    $("#ispmis-af-status").textContent="সদস্যদের তথ্য সেভ আছে। পোর্টালের dynamic Step 8 member-card HTML না পাওয়া পর্যন্ত নিরাপদে Fill করা বন্ধ রাখা হয়েছে—ভুল সদস্যের ঘরে তথ্য বসানো হবে না।";
+  };
+    $("#ispmis-af-run").addEventListener("click", runCurrentStep);
   $("#ispmis-af-confirm-step1").addEventListener("click",()=>{manualStepOverride=1;$("#ispmis-af-step").textContent="ধাপ ১ - যাচাইকরণ (আপনি নিশ্চিত করেছেন)";$("#ispmis-af-status").textContent="Step 1 নিশ্চিত হয়েছে। এখন AutoFill চাপুন।";});
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
