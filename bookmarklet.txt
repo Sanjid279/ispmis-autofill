@@ -1,7 +1,7 @@
 ISPMIS AutoFill — Tablet Chrome bookmarklet
 
-Open https://fc.bhata.gov.bd/online-application first. Replace the old bookmarklet URL with this updated code. The version query forces Chrome to fetch the latest hosted scripts.
+Open https://fc.bhata.gov.bd/online-application-family-card first. Replace the old bookmarklet URL with this updated code. The version query forces Chrome to fetch the latest hosted scripts.
 
-javascript:(()=>{if(location.hostname!=="fc.bhata.gov.bd")return alert("আগে Family Card portal খোলো");const load=u=>new Promise((ok,fail)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=fail;document.documentElement.appendChild(s)});load("https://sanjid279.github.io/ispmis-autofill/src/portal-map.js?v=20261221-413cd1f").then(()=>load("https://sanjid279.github.io/ispmis-autofill/src/ispmis-autofill.js?v=20261221-413cd1f")).catch(()=>alert("Script load failed"))})();
+javascript:(()=>{if(location.hostname!=="fc.bhata.gov.bd")return alert("আগে Family Card portal খোলো");const load=u=>new Promise((ok,fail)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=fail;document.documentElement.appendChild(s)});load("https://sanjid279.github.io/ispmis-autofill/src/portal-map.js?v=20261221-64bccf9").then(()=>load("https://sanjid279.github.io/ispmis-autofill/src/ispmis-autofill.js?v=20261221-64bccf9")).catch(()=>alert("Script load failed"))})();
 
 If the old panel is open, reload the portal page first, then run the updated bookmarklet. This is only a cache-refresh step; it does not mean all portal fields have been mapped or tested.
