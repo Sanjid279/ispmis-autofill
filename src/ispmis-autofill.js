@@ -645,7 +645,7 @@
   }
   // Step 5: select only a real Vuetify option from the menu referenced by aria-owns.
   async function applyDropdownLabelList(labels,value){
-    const digitNorm=s=>norm(String(s??"")).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+    const digitNorm=s=>norm(String(s??"")).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));
     const wanted=digitNorm(value);
     if(!wanted)return false;
     for(const label of labels||[]){
@@ -659,12 +659,12 @@
           const trigger=select?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
           if(!trigger)continue;
           if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
-          await new Promise(resolve=>setTimeout(resolve,140));
+          await new Promise(resolve=>setTimeout(resolve,35));
           const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
           const menu=menuId?document.getElementById(menuId):null;
           const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
           const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
-          if(option){option.click();await new Promise(resolve=>setTimeout(resolve,80));return true;}
+          if(option){option.click();return true;}
           if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
           return false;
         }
