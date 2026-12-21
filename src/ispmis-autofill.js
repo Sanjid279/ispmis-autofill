@@ -624,6 +624,13 @@
       if(labels.some(label=>fillByLabel(label,value)))ok++;
       else miss.push(labels[0]);
     }
+    // Quick selections must be applied to the matching live portal field too.
+    // Step 7's household-count chip is not a display-only setting.
+    if(step.id===7 && String(state.quick?.householdCount??"").trim()){
+      const value=String(state.quick.householdCount).trim();
+      if(fillByLabel("খানার সদস্য সংখ্যা",value) || fillByLabel("খানার সদস্য",value)) ok++;
+      else miss.push("খানার সদস্য সংখ্যা");
+    }
     status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.slice(0,6).join(" | ")+"।";
   }
   $("#ispmis-af-add-member").onclick=()=>{saveFamilyMemberInputs();state.familyMembers.push({});renderFamilyMembers();save();};
