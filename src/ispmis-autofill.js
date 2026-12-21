@@ -328,21 +328,9 @@
     if(cards.length>state.familyMembers.length){while(state.familyMembers.length<cards.length)state.familyMembers.push({});renderFamilyMembers();save();}
     if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — সদস্য সংখ্যা মিলিয়ে নিন']};
     let ok=0,miss=[];
-    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ'],nid:['জাতীয় পরিচিতি নম্বর','এনআইডি'],birthReg:['জন্মনিবন্ধন নম্বর']};
     for(let i=0;i<cards.length;i++){
-      const card=cards[i],m=state.familyMembers[i]||{};
-      for(const [key,labels] of Object.entries(fields)){
-        const value=String(m[key]||state.familyCommon?.[key]||'').trim();if(!value)continue;
-        const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
-        const col=lab?.closest('[class*=col-]'),input=col?.querySelector('input:not([type=hidden]),textarea');
-        if(!input){miss.push('সদস্য '+(i+1)+': '+labels[0]);continue;}
-        if(input.disabled){if(i===0&&(key==='nameBn'||key==='nameEn'||key==='dob'))continue;miss.push('সদস্য '+(i+1)+': '+labels[0]+' locked');continue;}
-        setNative(input,value);ok++;
-      }
+      const card=cards[i];
       const targets={
-        relation:{labels:memberLabels.relation,value:m.relation||state.familyCommon?.relation},gender:{labels:memberLabels.gender,value:m.gender||state.familyCommon?.gender},marital:{labels:memberLabels.marital,value:m.marital||state.familyCommon?.marital},
-        student:{labels:memberLabels.student,value:m.student||state.familyCommon?.student,yesNo:true},literacy:{labels:memberLabels.literacy,value:m.literacy||state.familyCommon?.literacy},education:{labels:memberLabels.education,value:m.education||state.familyCommon?.education},
-        occupation:{labels:memberLabels.occupation,value:m.occupation||state.familyCommon?.occupation},annualIncome:{labels:memberLabels.annualIncome,value:m.annualIncome||state.familyCommon?.annualIncome},
         govtJob:{labels:['সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না'],value:state.values.govtJob,yesNo:true,common:true},
         disability:{labels:['সদস্য প্রতিবন্ধী কিনা'],value:state.values.disability,yesNo:true,common:true},
         socialSecurity:{labels:['সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?'],value:state.values.socialSecurity,yesNo:true,common:true},
