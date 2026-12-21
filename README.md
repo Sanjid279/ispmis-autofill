@@ -6,12 +6,12 @@ This is an independent, user-controlled starter for `https://fc.bhata.gov.bd/onl
 - Floating panel with drag, minimize, timer and step indicator.
 - Settings for defaults and theme/scale.
 - Local profile storage in the current browser origin.
-- Configurable ON/OFF autofill rules.
-- Label-based best-effort fill for ordinary text, number, date, select, radio and checkbox fields.
+- Configurable ON/OFF autofill rules; new installations start with autofill disabled so unverified defaults are not written.
+- Partial label-based fill for ordinary controls. Vuetify autocomplete/dropdowns and dependent fields are not yet reliably mapped.
 - Manual review only. No CAPTCHA solving, NID verification clicking, file upload, or final submission.
 
 ## Important limitation
-The portal's exact DOM structure and all nine steps have not yet been inspected. The starter deliberately does not guess selectors or claim all 34 rules are mapped. It uses visible labels and exact/partial text matching as a safe first pass. Dependent/custom dropdowns may need portal-specific adapters after inspecting the real form.
+The checked-in HTML files are snapshots, not a live authenticated portal session. The current code is incomplete: Step 1 handles editable applicant names only; Steps 2, 6 and 7 use partial label matching; Step 8 handles only a limited set of member fields; Steps 3, 4, 5 and 9 are intentionally not autofilled. The `portal-map.js` field list remains empty. Vuetify autocomplete/dropdowns and dependent controls need live DOM inspection and real interaction tests before being enabled. Do not treat a displayed default as verified applicant data.
 
 ## Quick use
 1. Extract this ZIP.
@@ -30,4 +30,4 @@ The portal's exact DOM structure and all nine steps have not yet been inspected.
 - Always verify every populated field yourself before moving on or submitting.
 
 ## Next development step
-Inspect the actual portal DOM for Steps 1–2 (field labels, input types, select options, and how the next-step navigation works). Then add exact, tested field adapters in `src/portal-map.js`. Repeat for Steps 3–9. CAPTCHA, NID verification, uploads and final submission remain manual.
+Next: inspect each step in an authenticated live portal session, record exact labels, input types, option values and dependencies, then implement and test each adapter. Until then, unsupported steps must remain manual. CAPTCHA, NID verification, uploads and final submission remain manual.
