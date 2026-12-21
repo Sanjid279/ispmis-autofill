@@ -199,6 +199,7 @@
   function fillFamilyCards() {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
     if(!cards.length) return {ok:0,miss:['Step 8-এর সদস্য ফর্ম পাওয়া যায়নি']};
+    if(cards.length>state.familyMembers.length){while(state.familyMembers.length<cards.length)state.familyMembers.push({});renderFamilyMembers();save();}
     if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — Step 7-এর সদস্য সংখ্যা মিলিয়ে নিন']};
     let ok=0,miss=[];
     const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ']};
