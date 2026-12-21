@@ -33,7 +33,7 @@
       marital: false, religion: false, addressSame: false, accountOwner: false, bankBranch: false, bankName: false, maleCount: false, femaleCount: false,
       transgenderCount: false, socialAllowance: false, foreignMale: false, foreignFemale: false,
       foreignTransgender: false, trainingBenefit: false, ethnic: false, residenceArea: false,
-      houseOwnership: false, separateKitchen: false, separateDining: false, roof: false, householdCount:false, childrenCount:false, wall:false, toilet:false,
+      houseOwnership: false, separateKitchen: false, separateDining: false, roof: false, householdCount:false, childrenCount:false, headEducation:false, spouseEducation:false, wall:false, toilet:false,
       water: false, cookingFuel: false, lpg: false, electricity: false, land: false,
       foreignResident: false, nonAgriWork: false, diesel: false, rooms: false,
       memberReligion: false, health: false, govtJob: false, disability: false,
@@ -43,7 +43,7 @@
       marital: "", religion: "ইসলাম", addressSame: "", accountOwner: "", bankBranch: "রূপগঞ্জ শাখা", bankName: "", maleCount: "", femaleCount: "",
       transgenderCount: "", socialAllowance: "", foreignMale: "", foreignFemale: "",
       foreignTransgender: "", trainingBenefit: "", ethnic: "", residenceArea: "",
-      houseOwnership: "", separateKitchen: "", separateDining: "", roof: "", householdCount:"", childrenCount:"", wall:"", toilet:"",
+      houseOwnership: "", separateKitchen: "", separateDining: "", roof: "", householdCount:"", childrenCount:"", headEducation:"", spouseEducation:"", wall:"", toilet:"",
       water: "", cookingFuel: "", lpg: "", electricity: "",
       land: "", foreignResident: "", nonAgriWork: "",
       diesel: "", rooms: "", health: "", govtJob: "", disability: "",
@@ -179,7 +179,7 @@
     electricity:"বিদ্যুৎ লাইনের উৎস", land:"মোট জমির পরিমাণ", foreignResident:"বিদেশে অবস্থানরত",
     nonAgriWork:"অকৃষি শ্রমিক", diesel:"কৃষি কাজে ডিজেল", rooms:"মোট রুম/কক্ষ", memberReligion:"সদস্যের ধর্ম",
     health:"স্বাস্থ্য অবস্থা", govtJob:"সরকারি চাকরি / MPO", disability:"প্রতিবন্ধী",
-    socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ/সুবিধা", householdCount:"খানার সদস্য সংখ্যা", childrenCount:"খানার শিশু সংখ্যা", wall:"প্রধান ঘরের দেয়াল", toilet:"পায়খানা/টয়লেটের ধরন",
+    socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ/সুবিধা", householdCount:"খানার সদস্য সংখ্যা", childrenCount:"খানার শিশু সংখ্যা", headEducation:"খানা প্রধানের শিক্ষা", spouseEducation:"স্বামীর শিক্ষা", wall:"প্রধান ঘরের দেয়াল", toilet:"পায়খানা/টয়লেটের ধরন",
     educationBudget:"শিক্ষা খাত", keepOtherZero:"সঞ্চয়, ঋণ ও অন্যান্য ০ রাখা"
   };
   const valueNames = {
@@ -210,7 +210,7 @@
   };
   const escRule=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   $("#ispmis-af-rules-count").textContent=Object.keys(ruleNames).length+"/"+Object.keys(ruleNames).length;
-  const ruleStep={marital:2,religion:2,addressSame:4,maleCount:5,femaleCount:5,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,bankName:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,householdCount:7,childrenCount:7,wall:7,toilet:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
+  const ruleStep={marital:2,religion:2,addressSame:4,maleCount:5,femaleCount:5,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,bankName:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,householdCount:7,childrenCount:7,headEducation:7,spouseEducation:7,wall:7,toilet:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
   const ruleStepTitle={2:"ধাপ ২ — ব্যক্তিগত তথ্য",4:"ধাপ ৪ — যোগাযোগের তথ্য",5:"ধাপ ৫ — প্রোগ্রাম অনুযায়ী তথ্য",6:"ধাপ ৬ — ব্যাংক/এমএফএস তথ্য",7:"ধাপ ৭ — যোগ্যতার অন্যান্য তথ্য",8:"ধাপ ৮ — পারিবারিক তথ্য",9:"ধাপ ৯ — অর্থ ব্যবহার"};
   const groups={}; Object.entries(ruleNames).forEach(([k,n])=>{const id=ruleStep[k]||0;(groups[id]??=[]).push([k,n]);});
   $("#ispmis-af-rules").innerHTML=Object.entries(groups).sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,items])=>'<section class="card"><b>'+(ruleStepTitle[id]||"অন্যান্য")+'</b><div class="muted">এই সেটিংস এই ধাপের AutoFill-এর জন্য।</div>'+items.map(([k,n])=>{
@@ -444,7 +444,7 @@
     4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"পোস্ট কোড, গ্রাম/বাড়ি নম্বর এবং একই ঠিকানার নির্বাচন প্রয়োগ হবে। বাকি ঠিকানা/এলাকা ড্রপডাউন পোর্টালে নিজে যাচাই করুন।"},
     5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"পরিবারের সদস্যসংখ্যা, প্রশিক্ষণ/আর্থিক সুবিধা ও বিদেশে থাকা সদস্যের তথ্য।",keys:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"ধাপ ৫-এর আটটি প্রশ্নের উত্তর নির্বাচন করুন। মোবাইল ব্যাংকিংয়ের পছন্দও এখানে সংরক্ষিত থাকবে।"},
     6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংকের নাম, শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankName","bankBranch","accountOwner"],detail:"ব্যাংকের নাম ও শাখা পোর্টালের ড্রপডাউন থেকে নির্বাচন হবে।"},
-    7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
+    7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","householdCount","childrenCount","separateKitchen","separateDining","headEducation","spouseEducation","roof","wall","water","cookingFuel","lpg","toilet","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
     8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining","memberReligion"],detail:"প্রত্যেক সদস্যের OCR/ব্যক্তিগত তথ্য এই ধাপেই দিন। কমন Rules সদস্য কার্ডে প্রয়োগ হবে।"},
     9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খাদ্য, চিকিৎসা, বাসস্থান, পোশাক, আয়বর্ধক ও শিক্ষা বরাদ্দ পোর্টালে প্রয়োগ হবে; মোট ২৫০০৳ যাচাই করুন।"},
     10:{title:"অতিরিক্ত তথ্য",hint:"অতিরিক্ত তথ্যের ধাপ।",keys:[],detail:"এই ধাপের ফিল্ড-ম্যাপিং এখনো যাচাই হয়নি; ম্যানুয়ালি পূরণ করুন।"},
@@ -469,7 +469,7 @@
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
-    if(id===7) controls='<label>ভূমির বা বসতঘরের মালিকানা ধরণ — পোর্টালের option লিখুন</label><input data-quick="houseOwnership" value="'+esc(state.quick?.houseOwnership??state.values.houseOwnership??"")+'">'+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2","3","4","5"])+chips("floor","বসতঘরের ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+'<label>প্রধান ঘরের দেয়াল — পোর্টালের option-এর নাম লিখুন</label><input data-quick="wall" value="'+esc(state.quick?.wall??"")+'"><label>পায়খানা/টয়লেট — পোর্টালের option-এর নাম লিখুন</label><input data-quick="toilet" value="'+esc(state.quick?.toilet??"")+'">'+chips("assets","সম্পদ (প্রচলিত)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1">'+(state.quick?.moreAssets?"− Less":"＋ More")+'</button>'+(state.quick?.moreAssets?chips("assets","অন্যান্য সম্পদ",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===7) controls='<label>ভূমির বা বসতঘরের মালিকানা ধরণ — পোর্টালের option লিখুন</label><input data-quick="houseOwnership" value="'+esc(state.quick?.houseOwnership??state.values.houseOwnership??"")+'">'+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2","3","4","5"])+chips("floor","বসতঘরের ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+'<label>খানা প্রধানের শিক্ষা — পোর্টালের option-এর নাম লিখুন</label><input data-quick="headEducation" value="'+esc(state.quick?.headEducation??state.values.headEducation??"")+'"><label>স্বামীর শিক্ষা — পোর্টালের option-এর নাম লিখুন</label><input data-quick="spouseEducation" value="'+esc(state.quick?.spouseEducation??state.values.spouseEducation??"")+'"><label>প্রধান ঘরের দেয়াল — পোর্টালের option-এর নাম লিখুন</label><input data-quick="wall" value="'+esc(state.quick?.wall??"")+'"><label>পায়খানা/টয়লেট — পোর্টালের option-এর নাম লিখুন</label><input data-quick="toilet" value="'+esc(state.quick?.toilet??"")+'">'+chips("assets","সম্পদ (প্রচলিত)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1">'+(state.quick?.moreAssets?"− Less":"＋ More")+'</button>'+(state.quick?.moreAssets?chips("assets","অন্যান্য সম্পদ",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
     if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>সব সদস্যের কমন Fill</b><div class="muted">এখানে দেওয়া মান শুধু আলাদা সদস্যের ঘর ফাঁকা থাকলে ব্যবহার হবে।</div>${commonMemberKeys.map(k=>'<label>'+({relation:"সম্পর্ক",gender:"লিঙ্গ",marital:"বৈবাহিক অবস্থা",student:"বর্তমানে শিক্ষার্থী",literacy:"পড়তে লিখতে পারেন",education:"শিক্ষাগত যোগ্যতা",occupation:"জীবিকা / পেশা",annualIncome:"বাৎসরিক আয়"}[k])+'</label><select data-common="'+k+'"><option value="">নির্বাচন করুন</option>'+memberOptions[k].map(v=>'<option value="'+v+'" '+(state.familyCommon[k]===v?'selected':'')+'>'+memberOptionText(k,v)+'</option>').join('')+'</select>').join('')}`+
       `<label>সদস্য বাছুন</label><select data-member-select><option value="all">সব সদস্য দেখান</option>${state.familyMembers.map((m,i)=>'<option value="'+i+'" '+(state.selectedMember===i?'selected':'')+'>সদস্য '+(i+1)+'</option>').join('')}</select><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
@@ -625,6 +625,7 @@
     nonAgriWork:["খানার কোন সদস্য কি কৃষি অথবা অকৃষি শ্রমিক হিসেবে নিয়োজিত আছেন?"], diesel:["কৃষি কাজে ডিজেল ব্যবহার হলে তার মাসিক আনুমানিক পরিমাণ"],
     rooms:["খানায় মোট রুম/কক্ষ সংখ্যা"], health:["স্বাস্থ্য অবস্থা"],
     householdCount:["খানার সদস্য সংখ্যা"], childrenCount:["খানার শিশু সংখ্যা"],
+    headEducation:["খানা প্রধানের শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)"], spouseEducation:["স্বামীর শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)"],
     floor:["খানার প্রধান বসতঘরের মেঝে বা ফ্লোর কি দিয়ে তৈরী"], wall:["খানার প্রধান ঘরের দেয়াল কি দিয়ে তৈরী?"], toilet:["খানার সদস্যগণ কি ধরণের পায়খানা/টয়লেট ব্যবহার করে?"],
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
@@ -632,29 +633,39 @@
   // Step 7 selector: keep the completed Steps 1–6 helpers unchanged.
   async function chooseStep7VuetifyByLabel(labels,value){
     const wanted=norm(value);if(!wanted)return false;
+    const stepPanel=document.querySelector('.v-expansion-panel[data-family-card-tab="5"]');
+    if(!stepPanel)return false;
     for(const label of labels||[]){
-      const lab=[...document.querySelectorAll("label")].find(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(norm(label)));
+      const lab=[...stepPanel.querySelectorAll("label")].find(l=>visible(l)&&norm(l.textContent).includes(norm(label)));
       if(!lab)continue;
       const col=lab.closest('[class*="col-"]')||lab.parentElement?.parentElement;
       const field=col?.querySelector(".v-input.v-select");
       const trigger=field?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
       if(!trigger||field.classList.contains("v-input--is-disabled"))continue;
+      const hiddenBefore=field.querySelector('input[type="hidden"]')?.value||"";
       if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
-      await new Promise(r=>setTimeout(r,60));
-      const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
-      const menu=menuId?document.getElementById(menuId):null;
-      const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
-      const option=options.find(o=>norm(o.innerText||o.textContent)===wanted);
+      let menu=null,options=[];
+      for(let attempt=0;attempt<30;attempt++){
+        const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
+        menu=menuId?document.getElementById(menuId):null;
+        options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
+        if(options.length)break;
+        await new Promise(r=>setTimeout(r,50));
+      }
+      const option=options.find(o=>norm(o.innerText||o.textContent)===wanted)
+        ||options.find(o=>norm(o.innerText||o.textContent).includes(wanted));
       if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
-      option.click();await new Promise(r=>setTimeout(r,100));
-      const selected=norm(field.querySelector(".v-select__selection")?.textContent||"");
-      const hidden=field.querySelector('input[type="hidden"]')?.value||"";
-      return selected===wanted||norm(hidden)===wanted;
+      option.click();
+      await new Promise(r=>setTimeout(r,180));
+      const displayed=norm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
+      const hiddenAfter=field.querySelector('input[type="hidden"]')?.value||"";
+      return displayed.includes(wanted)||(hiddenAfter!==""&&hiddenAfter!==hiddenBefore);
     }
     return false;
   }
   async function applyStep7LabelList(labels,value){return chooseStep7VuetifyByLabel(labels,value);}
   function applyStep7CheckboxGroup(groupLabel,selectedValues){
+    if(!Array.isArray(selectedValues)||selectedValues.length===0)return {ok:0,miss:0,skipped:true};
     const header=[...document.querySelectorAll("label")].find(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(norm(groupLabel)));
     const col=header?.closest('[class*="col-"]')||header?.parentElement?.parentElement;
     const grid=col?.querySelector(".fc-pmt-multi-grid");
@@ -779,19 +790,14 @@
     const stepRules={
       5:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
       6:["accountOwner"],
-      7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms","householdCount","childrenCount","wall","toilet"]
+      7:["ethnic","residenceArea","houseOwnership","householdCount","childrenCount","separateKitchen","separateDining","headEducation","spouseEducation","roof","wall","water","cookingFuel","lpg","toilet","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
     if(step.id===5 && state.quick?.mfs){
       if(!await applyDropdownLabelList(["খানা প্রধানের প্রদত্ত মোবাইল নাম্বারটি নিম্নবর্ণিত মোবাইল ব্যাংকিং-এ কোন হিসাব নম্বর আছে কি?"],state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
       else ok++;
     }
     if(step.id===7){
-      const quickLabels={};
-      for(const [key,labels] of Object.entries(quickLabels)){
-        const value=String(state.quick?.[key]??"").trim();if(!value)continue;
-        if(await applyStep7LabelList(labels,value))ok++;else miss.push(labels[0]);
-      }
-      const floor=applyStep7CheckboxGroup("খানার প্রধান বসতঘরের মেঝে",Array.isArray(state.quick?.floor)?state.quick.floor:[]);
+            const floor=applyStep7CheckboxGroup("খানার প্রধান বসতঘরের মেঝে",Array.isArray(state.quick?.floor)?state.quick.floor:[]);
       ok+=floor.ok;if(floor.miss)miss.push("ফ্লোরের "+floor.miss+"টি checkbox মেলেনি");
       const assets=applyStep7CheckboxGroup("খানার মালিকানাধীন নিম্নের পরিসম্পদ",Array.isArray(state.quick?.assets)?state.quick.assets:[]);
       ok+=assets.ok;if(assets.miss)miss.push("সম্পদের "+assets.miss+"টি checkbox মেলেনি");
@@ -969,7 +975,7 @@
       if(el.dataset.quick==="village")state.village=el.value;
       if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
       if(el.dataset.quick==="bankName"){state.bankName=el.value;state.values.bankName=el.value;state.rules.bankName=!!el.value;}
-      if(["wall","toilet"].includes(el.dataset.quick)){state.values[el.dataset.quick]=el.value;state.rules[el.dataset.quick]=!!el.value;}
+      if(["wall","toilet","headEducation","spouseEducation"].includes(el.dataset.quick)){state.values[el.dataset.quick]=el.value;state.rules[el.dataset.quick]=!!el.value;}
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
