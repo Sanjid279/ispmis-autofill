@@ -306,9 +306,21 @@
     const value=String(m[key]??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),opts=memberOptions[key];
     return opts?'<label>'+label+'</label><select data-member-index="'+i+'" data-member-field="'+key+'"><option value="">নির্বাচন করুন</option>'+opts.map(v=>'<option value="'+v+'" '+(String(m[key]??"")===v?"selected":"")+'>'+memberOptionText(key,v)+'</option>').join("")+'</select>':'<label>'+label+'</label><input data-member-index="'+i+'" data-member-field="'+key+'" value="'+value+'" '+(key==="dob"?'placeholder="DD/MM/YYYY"':"")+'>';
   };
+  function getHouseholdMemberCount() {
+    const toNumber = value => {
+      const normalized = String(value ?? "").trim().replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+      const n = Number(normalized);
+      return Number.isFinite(n) && n > 0 ? Math.min(4, Math.max(1, n)) : 0;
+    };
+    // Prefer the most recently selected Step 7 value, but do not let an empty
+    // quick value hide a valid saved value.
+    return toNumber(state.quick?.householdCount) ||
+      toNumber(state.values?.householdCount) ||
+      Math.min(4, Math.max(1, state.familyMembers.length || 1));
+  }
   function renderFamilyMembers() {
     const host=$("#ispmis-af-member-forms"); if(!host)return;
-    const rawCount=String(state.quick?.householdCount??state.values?.householdCount??1).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))); const count=Math.max(1,Math.min(4,Number(rawCount)||1));
+    const count=getHouseholdMemberCount();
     while(state.familyMembers.length<count)state.familyMembers.push({});
     state.familyMembers=state.familyMembers.slice(0,count);
     if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
@@ -552,7 +564,7 @@
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
-    if(id===8 && lastUiStep!==id){const rawCount=String(state.quick?.householdCount??state.values?.householdCount??state.familyMembers.length??1).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))); const count=Math.max(1,Math.min(4,Number(rawCount)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);save();renderFamilyMembers();}
+    if(id===8 && lastUiStep!==id){const count=getHouseholdMemberCount();while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);save();renderFamilyMembers();}
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
       lastUiStep=id;
@@ -840,7 +852,7 @@
       status.textContent=step.title+" — এই ধাপের আপলোড/ঘোষণা ম্যানুয়ালি সম্পন্ন করুন।";return;
     }
     if(step.id===8){
-      saveFamilyMemberInputs();const expected=Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1));
+      saveFamilyMemberInputs();const expected=getHouseholdMemberCount();
       if(state.familyMembers.length!==expected){status.textContent="ধাপ ৭-এ নির্বাচিত সদস্য সংখ্যা "+expected+"; ধাপ ৮-এর ফর্ম সংখ্যা মিলিয়ে নিন।";return;}
       const result=await fillFamilyCards();
       status.textContent="পারিবারিক তথ্য: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". যাচাই করুন।";return;
