@@ -67,9 +67,9 @@
   #ispmis-af[data-theme="sage"]{background:#edf5ef;color:#20392a}
   #ispmis-af[data-theme="frost"]{background:#eef5ff;color:#182b48}
   #ispmis-af *{box-sizing:border-box} #ispmis-af button,#ispmis-af input,#ispmis-af select{font:inherit}
-  #ispmis-af header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#101d3c;color:white;cursor:move;font-weight:700}
+  #ispmis-af header{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#101d3c;color:white;cursor:move;font-weight:700}
   #ispmis-af header button{background:#25385e;color:white;border:0;border-radius:7px;padding:4px 8px}
-  #ispmis-af .body{padding:10px;overflow:auto;max-height:calc(88vh - 48px)}
+  #ispmis-af .body{touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 48px)}
   #ispmis-af .tabs{display:flex;gap:6px;margin-bottom:8px} #ispmis-af .tabs button{flex:1}
   #ispmis-af button{border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;background:#fff;color:#172033;cursor:pointer}
   #ispmis-af button.primary{background:#123b70;color:#fff;border-color:#123b70}
@@ -101,13 +101,6 @@
         <div class="card"><b>প্রোফাইল তথ্য</b><div id="ispmis-af-profile-view" class="muted">এখনো তথ্য যোগ করা হয়নি।</div></div>
         <button class="primary" id="ispmis-af-run" style="width:100%">বর্তমান ধাপের AutoFill চালান</button>
         <p class="muted">CAPTCHA, NID যাচাই, ছবি/স্বাক্ষর আপলোড এবং Submit ম্যানুয়ালি করবেন। পূরণের পর সব তথ্য যাচাই করুন।</p>
-        <div class="card">
-          <b>ফর্ম ফিল্ড পরীক্ষা (শুধু নাম/ধরন; ব্যক্তিগত মান নয়)</b>
-          <button id="ispmis-af-scan" style="width:100%;margin-top:6px">বর্তমান ধাপের ফিল্ড স্ক্যান</button>
-          <textarea id="ispmis-af-scan-result" style="width:100%;height:110px;margin-top:6px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="স্ক্যানের ফল এখানে আসবে"></textarea>
-          <button id="ispmis-af-copy-scan" style="width:100%;margin-top:6px">স্ক্যান কপি করুন</button>
-          <div class="muted">এখানে NID/মোবাইল/জন্মতারিখের বর্তমান মান সংগ্রহ করা হয় না। ফল কপি করে ডেভেলপমেন্টে ব্যবহার করা যাবে।</div>
-        </div>
         <div id="ispmis-af-status" class="muted" aria-live="polite"></div>
       </div>
       <div id="ispmis-af-settings" class="hidden">
@@ -250,27 +243,6 @@
     }
     $("#ispmis-af-status").textContent=`পূরণ হয়েছে: ${ok}টি। না পাওয়া/ম্যাপ করা হয়নি: ${miss.length}টি। সব ঘর নিজে যাচাই করুন।`;
   });
-  $("#ispmis-af-scan").onclick=()=>{
-    const controls=[...document.querySelectorAll("input:not([type=hidden]),textarea,select,button")].filter(el=>visible(el)&&!panel.contains(el));
-    const rows=controls.map((el,i)=>{
-      const labels=el.labels?[...el.labels].map(x=>x.innerText.trim()).filter(Boolean):[];
-      const labelledby=el.getAttribute("aria-labelledby");
-      const aria=el.getAttribute("aria-label")||"";
-      const ph=el.getAttribute("placeholder")||"";
-      const wrap=el.closest(".form-group,.mb-3,.form-floating,.field,.form-check")||el.parentElement;
-      const nearby=(wrap?.innerText||"").trim().replace(/\\s+/g," ").slice(0,100);
-      const options=el.tagName==="SELECT"?[...el.options].map(o=>o.textContent.trim()).filter(Boolean):[];
-      return {i,tag:el.tagName.toLowerCase(),type:el.type||"",id:el.id||"",name:el.name||"",labels,aria, labelledby,placeholder:ph,nearby,options};
-    });
-    $("#ispmis-af-scan-result").value=JSON.stringify(rows,null,2);
-    $("#ispmis-af-status").textContent="স্ক্যান সম্পন্ন: "+rows.length+"টি দৃশ্যমান কন্ট্রোল। কোনো বর্তমান ইনপুট মান নেওয়া হয়নি।";
-  };
-  $("#ispmis-af-copy-scan").onclick=async()=>{
-    const box=$("#ispmis-af-scan-result");
-    if(!box.value){$("#ispmis-af-status").textContent="আগে ফিল্ড স্ক্যান করুন।";return;}
-    try{await navigator.clipboard.writeText(box.value);$("#ispmis-af-status").textContent="স্ক্যান কপি হয়েছে।";}
-    catch{box.focus();box.select();$("#ispmis-af-status").textContent="কপি করা যায়নি—লেখা সিলেক্ট হয়েছে, Copy ব্যবহার করুন।";}
-  };
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
   panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
@@ -291,8 +263,27 @@
   $("#ispmis-af-min").onclick=()=>$("#ispmis-af-body").classList.toggle("hidden");
   $("#ispmis-af-close").onclick=()=>{clearInterval(timer);observer.disconnect();panel.remove();style.remove();window.__ISPMIS_AF_STARTED__=false;};
   let drag=null;
-  $("#ispmis-af-drag").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag={x:e.clientX-panel.getBoundingClientRect().left,y:e.clientY-panel.getBoundingClientRect().top};e.currentTarget.setPointerCapture(e.pointerId);});
-  $("#ispmis-af-drag").addEventListener("pointermove",e=>{if(!drag)return;panel.style.left=Math.max(0,e.clientX-drag.x)+"px";panel.style.right="auto";panel.style.top=Math.max(0,e.clientY-drag.y)+"px";});
-  $("#ispmis-af-drag").addEventListener("pointerup",()=>{if(!drag)return;drag=null;const r=panel.getBoundingClientRect();state.x=r.left;state.y=r.top;save();});
+  const dragBar=$("#ispmis-af-drag");
+  dragBar.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button")) return;
+    e.preventDefault();
+    const r=panel.getBoundingClientRect();
+    drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    try{dragBar.setPointerCapture(e.pointerId);}catch{}
+  });
+  dragBar.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const w=panel.getBoundingClientRect().width, h=panel.getBoundingClientRect().height;
+    const left=Math.max(0,Math.min(window.innerWidth-w,e.clientX-drag.dx));
+    const top=Math.max(0,Math.min(window.innerHeight-h,e.clientY-drag.dy));
+    panel.style.left=left+"px"; panel.style.right="auto"; panel.style.top=top+"px";
+  });
+  const stopDrag=()=>{
+    if(!drag)return; drag=null;
+    const r=panel.getBoundingClientRect(); state.x=Math.max(0,r.left); state.y=Math.max(0,r.top); save();
+  };
+  dragBar.addEventListener("pointerup",stopDrag);
+  dragBar.addEventListener("pointercancel",stopDrag);
+  window.addEventListener("pointerup",stopDrag);
   save();
 })();
