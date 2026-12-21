@@ -116,6 +116,15 @@
   #ispmis-af .step7-chip{padding:3px 5px;font-size:10px;line-height:1.15;min-height:22px;border-radius:6px;white-space:normal;max-width:100%}
   #ispmis-af .step7-count-grid .step7-field{margin:0;padding:5px}
   #ispmis-af .step7-count-grid .step7-chip{flex:1 0 16%;padding:2px 1px;min-height:22px;text-align:center}
+  #ispmis-af .step7-count-grid .step7-chip.selected{background:#0b4da2!important;color:#fff!important;border:2px solid #062f68!important;box-shadow:0 0 0 2px #78aef8, inset 0 0 0 1px #fff;font-weight:800;position:relative}
+  #ispmis-af .step7-count-grid .step7-chip.selected:after{content:"✓";font-size:10px;margin-left:3px}
+  #ispmis-af .step7-count-grid .step7-field{border-color:#a8b8cc}
+  #ispmis-af .step7-rule-details{margin-top:10px;border-top:1px solid #94a3b855;padding-top:7px}
+  #ispmis-af .step7-rule-details>summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-weight:750;padding:5px 2px}
+  #ispmis-af .step7-rule-details>summary::-webkit-details-marker{display:none}
+  #ispmis-af .step7-rule-details>summary:after{content:"＋";margin-left:auto;font-size:15px}
+  #ispmis-af .step7-rule-details[open]>summary:after{content:"−"}
+  #ispmis-af .step7-rule-details .step7-rule-list{padding:5px 2px 0}
   #ispmis-af .step7-field>.muted{font-size:10px;margin-bottom:4px}
   #ispmis-af .step7-chips{gap:3px}
   #ispmis-af[data-theme="carbon"] .step7-field{background:#182533;border-color:#3b4c5f}
@@ -509,7 +518,7 @@
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
-    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<div class="rule-summary"><b>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</b>'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div>':"");
+    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
     if(id===8 && lastUiStep!==id){const count=Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);save();renderFamilyMembers();}
     if(lastUiStep!==id) {
       $("#ispmis-af-status").textContent="এখন "+info.title+" ধাপের টুল দেখানো হচ্ছে।";
