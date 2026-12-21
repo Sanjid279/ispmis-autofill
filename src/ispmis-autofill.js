@@ -101,6 +101,13 @@
         <div class="card"><b>প্রোফাইল তথ্য</b><div id="ispmis-af-profile-view" class="muted">এখনো তথ্য যোগ করা হয়নি।</div></div>
         <button class="primary" id="ispmis-af-run" style="width:100%">বর্তমান ধাপের AutoFill চালান</button>
         <p class="muted">CAPTCHA, NID যাচাই, ছবি/স্বাক্ষর আপলোড এবং Submit ম্যানুয়ালি করবেন। পূরণের পর সব তথ্য যাচাই করুন।</p>
+        <div class="card">
+          <b>ফর্ম ফিল্ড পরীক্ষা (শুধু নাম/ধরন; ব্যক্তিগত মান নয়)</b>
+          <button id="ispmis-af-scan" style="width:100%;margin-top:6px">বর্তমান ধাপের ফিল্ড স্ক্যান</button>
+          <textarea id="ispmis-af-scan-result" style="width:100%;height:110px;margin-top:6px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="স্ক্যানের ফল এখানে আসবে"></textarea>
+          <button id="ispmis-af-copy-scan" style="width:100%;margin-top:6px">স্ক্যান কপি করুন</button>
+          <div class="muted">এখানে NID/মোবাইল/জন্মতারিখের বর্তমান মান সংগ্রহ করা হয় না। ফল কপি করে ডেভেলপমেন্টে ব্যবহার করা যাবে।</div>
+        </div>
         <div id="ispmis-af-status" class="muted" aria-live="polite"></div>
       </div>
       <div id="ispmis-af-settings" class="hidden">
@@ -243,6 +250,27 @@
     }
     $("#ispmis-af-status").textContent=`পূরণ হয়েছে: ${ok}টি। না পাওয়া/ম্যাপ করা হয়নি: ${miss.length}টি। সব ঘর নিজে যাচাই করুন।`;
   });
+  $("#ispmis-af-scan").onclick=()=>{
+    const controls=[...document.querySelectorAll("input:not([type=hidden]),textarea,select,button")].filter(el=>visible(el)&&!panel.contains(el));
+    const rows=controls.map((el,i)=>{
+      const labels=el.labels?[...el.labels].map(x=>x.innerText.trim()).filter(Boolean):[];
+      const labelledby=el.getAttribute("aria-labelledby");
+      const aria=el.getAttribute("aria-label")||"";
+      const ph=el.getAttribute("placeholder")||"";
+      const wrap=el.closest(".form-group,.mb-3,.form-floating,.field,.form-check")||el.parentElement;
+      const nearby=(wrap?.innerText||"").trim().replace(/\\s+/g," ").slice(0,100);
+      const options=el.tagName==="SELECT"?[...el.options].map(o=>o.textContent.trim()).filter(Boolean):[];
+      return {i,tag:el.tagName.toLowerCase(),type:el.type||"",id:el.id||"",name:el.name||"",labels,aria, labelledby,placeholder:ph,nearby,options};
+    });
+    $("#ispmis-af-scan-result").value=JSON.stringify(rows,null,2);
+    $("#ispmis-af-status").textContent="স্ক্যান সম্পন্ন: "+rows.length+"টি দৃশ্যমান কন্ট্রোল। কোনো বর্তমান ইনপুট মান নেওয়া হয়নি।";
+  };
+  $("#ispmis-af-copy-scan").onclick=async()=>{
+    const box=$("#ispmis-af-scan-result");
+    if(!box.value){$("#ispmis-af-status").textContent="আগে ফিল্ড স্ক্যান করুন।";return;}
+    try{await navigator.clipboard.writeText(box.value);$("#ispmis-af-status").textContent="স্ক্যান কপি হয়েছে।";}
+    catch{box.focus();box.select();$("#ispmis-af-status").textContent="কপি করা যায়নি—লেখা সিলেক্ট হয়েছে, Copy ব্যবহার করুন।";}
+  };
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
   panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
