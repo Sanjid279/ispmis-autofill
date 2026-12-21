@@ -202,7 +202,27 @@
     socialAllowance:["না","হ্যাঁ"], foreignMale:["0","1","2","3","4","5","6"],
     foreignFemale:["0","1","2","3","4","5","6"], foreignTransgender:["0","1","2","3","4","5","6"],
     trainingBenefit:["না","হ্যাঁ"],
-    householdCount:["1","2","3","4","5","6"], childrenCount:["0","1","2","3","4","5"],
+    // Step 7: exact live portal options collected from the expanded Vuetify dropdowns.
+    ethnic:["হ্যা","না"],
+    residenceArea:["সিটি কর্পোরেশন","জেলা পৌরসভা/উপজেলার পৌরসভা/যে কোন পৌরসভায়","কেন্দ্রীয উপজেলায়/উপজেলা শহরে","ইউনিয়ন/পল্লী এলাকায়","ক্যান্টনমেন্ট বা সেনানিবাস"],
+    houseOwnership:["নিজস্ব","ভাড়া (একক)","ভাড়া (সাবলেট)","বিনা ভাড়া","সরকারী খাস জমি/ আশ্রয়ন"],
+    householdCount:["১","২","৩","৪","৫","৬","৭","৮","৯","১০"],
+    childrenCount:["০","১","২","৩","৪","৫","৬","৭"],
+    headEducation:["ক্লাস ১-৫ এর মধ্যে","ক্লাস ৬-১২ এর মধ্যে","ক্লাস ১৩ এর উপরে","নিরক্ষর"],
+    spouseEducation:["ক্লাস ১-৫ শ্রেণি পর্যন্ত","ক্লাস ৬-১২ শ্রেণি পর্যন্ত","ক্লাস ১৩ শ্রেণির বেশী","নিরক্ষর","স্বামী নেই/ প্রযোজ্য নয়"],
+    separateKitchen:["হ্যা","না"], separateDining:["হ্যা","না"],
+    roof:["টিন/কাঠ","বাঁশ/খড়","ইট/সিমেন্ট","ট্যালী"],
+    wall:["টিন/কাঠের","খড়/বাঁশ","মাটির","ইট/সিমেন্ট","মিশ্র ইট/টিন/বাঁশ/কাঠ/মাটি"],
+    water:["টিউবওয়েল","সাপ্লাই","ঝরনা/ছড়া/ঝিরি","বোতলজাত পানি","কূপ/কুয়া","পুকুর/নদী/খাল/লেক","বৃষ্টির পানি","ওয়াটার এটিএম বুথ (ড্রিংকওয়েল)"],
+    cookingFuel:["খড়/পাতা/তুষ/ভূষি","কাঠ/খড়ি/লাকড়ি","কয়লা/চারকোল/শুকনো গোবর","কেরোসিন/প্যারাফিন","পেট্রোল/ডিজেল","বিদ্যুৎ","সাপ্লাই গ্যাস","এলপিজি গ্যাস","বায়োগ্যাস","অন্যান্য"],
+    lpg:["০ কেজি","০৫ কেজি","১০ কেজি","১২ কেজি","১৫ কেজি","২০ কেজি","২৫ কেজি","৩০ কেজি","৩৫ কেজি","৪০ কেজি","৫০ কেজি"],
+    toilet:["স্যানিটারি/ উন্নত ল্যাট্রিন","পিট/গর্ত","কাঁচা/ঝুলন্ত"],
+    electricity:["জাতীয় গ্রিড","সৌরবিদ্যুৎ(সোলার)","বিদ্যুৎ সুবিধা নেই"],
+    land:["০.৫০ একর বা তার কম","০.৫১-১.৫ একর পর্যন্ত","১.৫ একর বা তার বেশি","কোন জমি নেই"],
+    foreignResident:["হ্যা","না"],
+    nonAgriWork:["কৃষি খাতে শ্রম","অকৃষি খাতে শ্রম","শ্রমিক/দিনমজুর নেই"],
+    diesel:["০ কেজি","১-৫ কেজি","৬-১০ কেজি","১১-১৫ কেজি","১৬-২০ কেজি","২১-২৫ কেজি","২৬-৩০ কেজি"],
+    rooms:Array.from({length:20},(_,i)=>String(i+1)),
     memberReligion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
     health:["কর্মক্ষম","অসুস্থ","প্রতিবন্ধী"], govtJob:["না","হ্যাঁ"],
     disability:["না","হ্যাঁ"], socialSecurity:["না","হ্যাঁ"],
@@ -469,7 +489,7 @@
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
-    if(id===7) controls='<label>ভূমির বা বসতঘরের মালিকানা ধরণ — পোর্টালের option লিখুন</label><input data-quick="houseOwnership" value="'+esc(state.quick?.houseOwnership??state.values.houseOwnership??"")+'">'+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2","3","4","5"])+chips("floor","বসতঘরের ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+'<label>খানা প্রধানের শিক্ষা — পোর্টালের option-এর নাম লিখুন</label><input data-quick="headEducation" value="'+esc(state.quick?.headEducation??state.values.headEducation??"")+'"><label>স্বামীর শিক্ষা — পোর্টালের option-এর নাম লিখুন</label><input data-quick="spouseEducation" value="'+esc(state.quick?.spouseEducation??state.values.spouseEducation??"")+'"><label>খানার প্রধান ঘরের ছাদ — পোর্টালের option-এর নাম লিখুন</label><input data-quick="roof" value="'+esc(state.quick?.roof??state.values.roof??"")+'"><label>প্রধান ঘরের দেয়াল — পোর্টালের option-এর নাম লিখুন</label><input data-quick="wall" value="'+esc(state.quick?.wall??"")+'"><label>পায়খানা/টয়লেট — পোর্টালের option-এর নাম লিখুন</label><input data-quick="toilet" value="'+esc(state.quick?.toilet??"")+'">'+chips("assets","সম্পদ (প্রচলিত)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1">'+(state.quick?.moreAssets?"− Less":"＋ More")+'</button>'+(state.quick?.moreAssets?chips("assets","অন্যান্য সম্পদ",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
+    if(id===7) controls=select("ethnic","ক্ষুদ্র নৃগোষ্ঠী",ruleOptions.ethnic)+select("residenceArea","বাসস্থানের অবস্থান",ruleOptions.residenceArea)+select("houseOwnership","বসতঘরের মালিকানা",ruleOptions.houseOwnership)+select("householdCount","খানার সদস্য সংখ্যা",ruleOptions.householdCount)+select("childrenCount","শিশু সংখ্যা",ruleOptions.childrenCount)+select("separateKitchen","পৃথক রান্নাঘর",ruleOptions.separateKitchen)+select("separateDining","পৃথক খাবার ঘর",ruleOptions.separateDining)+select("headEducation","খানা প্রধানের শিক্ষা",ruleOptions.headEducation)+select("spouseEducation","স্বামীর শিক্ষা",ruleOptions.spouseEducation)+select("roof","প্রধান ঘরের ছাদ",ruleOptions.roof)+select("wall","প্রধান ঘরের দেয়াল",ruleOptions.wall)+select("water","খাবার পানির উৎস",ruleOptions.water)+select("cookingFuel","রান্নার জ্বালানি",ruleOptions.cookingFuel)+select("lpg","LPG গ্যাসের মাসিক পরিমাণ",ruleOptions.lpg)+select("toilet","পায়খানা/টয়লেট",ruleOptions.toilet)+select("electricity","বিদ্যুৎ লাইনের উৎস",ruleOptions.electricity)+select("land","মোট জমির পরিমাণ",ruleOptions.land)+select("foreignResident","বিদেশ থেকে অর্থ গ্রহণ",ruleOptions.foreignResident)+select("nonAgriWork","কৃষি/অকৃষি শ্রমিক",ruleOptions.nonAgriWork)+select("diesel","কৃষি কাজে ডিজেল",ruleOptions.diesel)+select("rooms","মোট রুম/কক্ষ সংখ্যা",ruleOptions.rooms)+select("floor","বসতঘরের ফ্লোর",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+chips("assets","সম্পদ (প্রচলিত)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1">'+(state.quick?.moreAssets?"− Less":"＋ More")+'</button>'+(state.quick?.moreAssets?chips("assets","অন্যান্য সম্পদ",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'');
     if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>সব সদস্যের কমন Fill</b><div class="muted">এখানে দেওয়া মান শুধু আলাদা সদস্যের ঘর ফাঁকা থাকলে ব্যবহার হবে।</div>${commonMemberKeys.map(k=>'<label>'+({relation:"সম্পর্ক",gender:"লিঙ্গ",marital:"বৈবাহিক অবস্থা",student:"বর্তমানে শিক্ষার্থী",literacy:"পড়তে লিখতে পারেন",education:"শিক্ষাগত যোগ্যতা",occupation:"জীবিকা / পেশা",annualIncome:"বাৎসরিক আয়"}[k])+'</label><select data-common="'+k+'"><option value="">নির্বাচন করুন</option>'+memberOptions[k].map(v=>'<option value="'+v+'" '+(state.familyCommon[k]===v?'selected':'')+'>'+memberOptionText(k,v)+'</option>').join('')+'</select>').join('')}`+
       `<label>সদস্য বাছুন</label><select data-member-select><option value="all">সব সদস্য দেখান</option>${state.familyMembers.map((m,i)=>'<option value="'+i+'" '+(state.selectedMember===i?'selected':'')+'>সদস্য '+(i+1)+'</option>').join('')}</select><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
@@ -632,7 +652,8 @@
   };
   // Step 7 selector: keep the completed Steps 1–6 helpers unchanged.
   async function chooseStep7VuetifyByLabel(labels,value){
-    const wanted=norm(value);if(!wanted)return false;
+    const digitNorm=s=>norm(String(s??"")).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+    const wanted=digitNorm(value);if(!wanted)return false;
     const stepPanel=document.querySelector('.v-expansion-panel[data-family-card-tab="5"]');
     if(!stepPanel)return false;
     for(const label of labels||[]){
@@ -640,9 +661,8 @@
       if(!lab)continue;
       const col=lab.closest('[class*="col-"]')||lab.parentElement?.parentElement;
       const field=col?.querySelector(".v-input.v-select");
-      const trigger=field?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
+      const trigger=field?.querySelector('[aria-haspopup="listbox"]');
       if(!trigger||field.classList.contains("v-input--is-disabled"))continue;
-      const hiddenBefore=field.querySelector('input[type="hidden"]')?.value||"";
       if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
       let menu=null,options=[];
       for(let attempt=0;attempt<30;attempt++){
@@ -652,14 +672,13 @@
         if(options.length)break;
         await new Promise(r=>setTimeout(r,50));
       }
-      const option=options.find(o=>norm(o.innerText||o.textContent)===wanted)
-        ||options.find(o=>norm(o.innerText||o.textContent).includes(wanted));
+      const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
       if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
+      const optionText=digitNorm(option.innerText||option.textContent);
       option.click();
       await new Promise(r=>setTimeout(r,180));
-      const displayed=norm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
-      const hiddenAfter=field.querySelector('input[type="hidden"]')?.value||"";
-      return displayed.includes(wanted)||(hiddenAfter!==""&&hiddenAfter!==hiddenBefore);
+      const displayed=digitNorm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
+      return displayed===optionText||displayed.includes(optionText);
     }
     return false;
   }
