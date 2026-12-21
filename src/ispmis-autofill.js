@@ -251,7 +251,7 @@
     const host=$("#ispmis-af-member-forms"); if(!host)return;
     if(!state.familyMembers.length){state.familyMembers.push({});save();}
     host.innerHTML=state.familyMembers.map((m,i)=>`
-      <div class="card" data-member-card="${i}" style="${state.selectedMember===i?'':'display:none'}">
+      <div class="card" data-member-card="${i}" style="${state.selectedMember===-1||state.selectedMember===i?'':'display:none'}">
         <div class="row" style="align-items:center"><b>সদস্য ${i+1}</b><button type="button" data-remove-member="${i}">বাদ দিন</button></div>
         <label>এই সদস্যের NID থেকে OCR লেখা Paste করুন</label>
         <textarea data-member-ocr="${i}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
