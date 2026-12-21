@@ -508,9 +508,10 @@
     for(const lab of [...(card?.querySelectorAll("label,.v-label")||[])]){
       const t=norm(lab.textContent||"");if(!labels.some(x=>t===norm(x)||t.includes(norm(x))))continue;
       const id=lab.getAttribute("for"),byId=id?document.getElementById(id):null;
-      if(byId&&/^(INPUT|TEXTAREA|SELECT)$/.test(byId.tagName))return byId;
-      const scope=lab.closest(".v-input,.v-text-field,[class*='col-']")||lab.parentElement?.parentElement;
-      const field=scope?.querySelector("input:not([type=hidden]),textarea");if(field)return field;
+      if(byId&&/^(INPUT|TEXTAREA|SELECT)$/.test(byId.tagName)&&!["radio","checkbox"].includes(byId.type))return byId;
+      const scope=lab.closest(".v-text-field,[class*='col-']")||lab.parentElement?.parentElement;
+      const field=scope?.querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea");
+      if(field)return field;
     }return null;
   }
   function fillVerification(){
@@ -523,7 +524,10 @@
       ["dob",["জন্ম তারিখ","জন্মতারিখ"]]
     ];let filled=0,missed=[];
     for(const [key,labels] of targets){const value=String(p[key]||"").trim();if(!value)continue;
-      let field=findVerificationField(card,labels);if(!field&&key==="nid")field=document.querySelector("#input-108");
+      // The portal renders an NID-type radio beside the actual NID text box.
+      // Prefer the confirmed text input so the radio can never be mistaken for the number field.
+      let field=key==="nid"?(card.querySelector("#input-108")||document.querySelector("#input-108")):null;
+      if(!field)field=findVerificationField(card,labels);
       if(!field){missed.push(labels[0]);continue;}if(field.disabled||field.readOnly){missed.push(labels[0]+" (লকড)");continue;}
       setNative(field,key==="dob"?value.replace(/[.-]/g,"/"):value);filled++;
     }return {filled,missed};
