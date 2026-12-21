@@ -248,7 +248,7 @@
   $("#ispmis-af-theme").value = state.theme;
   const renderProfile = () => {
     const p = state.profile;
-    const items = [["নাম",p.nameBn],["Name",p.nameEn],["পিতা",p.fatherBn],["মাতা",p.motherBn],["DOB",p.dob],["NID",p.nid]];
+    const items = [["নাম",p.nameBn],["Name",p.nameEn],["পিতা",p.fatherBn],["Father",p.fatherEn],["মাতা",p.motherBn],["Mother",p.motherEn],["DOB",p.dob]];
     $("#ispmis-af-profile-view").textContent = items.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join(" · ") || "এখনো তথ্য যোগ করা হয়নি।";
   };
   renderProfile();
@@ -289,7 +289,7 @@
 
   function parseOCR(raw) {
     const toEnglishDigits = s => String(s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
-    const p = {...state.profile};
+    const p = {}; // Start fresh for each applicant; never carry previous applicant data forward.
     const normalized = toEnglishDigits(raw);
     const nid = normalized.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
     const dates = normalized.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/);
