@@ -481,7 +481,7 @@
   tick();
   const timer=setInterval(tick,1000);
   const observer=new MutationObserver(records=>{
-    if(records.some(record=>!panel.contains(record.target))) updateStepUi(detectStep());
+    if(records.some(record=>!panel.contains(record.target))){const step=detectStep();if((step?.id||0)!==lastUiStep)updateStepUi(step);}
   });
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,characterData:true});
   window.__ISPMIS_AF_CLEANUP__ = () => {
