@@ -353,7 +353,12 @@
   let manualStepOverride = null;
   function detectStep() {
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
-    // Initial NID verification (tab 0) is outside the 10 application steps.
+    // Portal step 1 is the initial verification card (not an expansion panel).
+    const verificationCard=document.querySelector('[data-family-card-tab="0"]');
+    if(verificationCard && visible(verificationCard)) {
+      manualStepOverride=null;
+      return {id:1,title:"ধাপ ১ — যাচাইকরণ"};
+    }
     const tabToStep = {"1":2,"9":3,"2":4,"3":5,"4":6,"5":7,"6":8,"10":9,"7":10,"11":11};
     const panels=[...document.querySelectorAll('.v-expansion-panel[data-family-card-tab]')];
 
