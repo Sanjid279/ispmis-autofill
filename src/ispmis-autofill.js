@@ -28,9 +28,9 @@
   const STORE = "ispmis_af_v1";
   const defaults = {
     // Only values explicitly configured by the user are prefilled.
-    postalCode: "1360", village: "বরাব, দিঘীবরাব,", bankBranch: "রূপগঞ্জ", religion: "ইসলাম",
+    postalCode: "1360", village: "বরাব, দিঘীবরাব,", bankBranch: "রূপগঞ্জ", bankName: "", religion: "ইসলাম",
     rules: {
-      marital: false, religion: false, addressSame: false, accountOwner: false, bankBranch: false,
+      marital: false, religion: false, addressSame: false, accountOwner: false, bankBranch: false, bankName: false, maleCount: false, femaleCount: false,
       transgenderCount: false, socialAllowance: false, foreignMale: false, foreignFemale: false,
       foreignTransgender: false, trainingBenefit: false, ethnic: false, residenceArea: false,
       houseOwnership: false, separateKitchen: false, separateDining: false, roof: false,
@@ -40,7 +40,7 @@
       socialSecurity: false, socialTraining: false, educationBudget: false, keepOtherZero: false
     },
     values: {
-      marital: "", religion: "ইসলাম", addressSame: "", accountOwner: "", bankBranch: "রূপগঞ্জ",
+      marital: "", religion: "ইসলাম", addressSame: "", accountOwner: "", bankBranch: "রূপগঞ্জ", bankName: "", maleCount: "", femaleCount: "",
       transgenderCount: "", socialAllowance: "", foreignMale: "", foreignFemale: "",
       foreignTransgender: "", trainingBenefit: "", ethnic: "", residenceArea: "",
       houseOwnership: "", separateKitchen: "", separateDining: "", roof: "",
@@ -68,7 +68,7 @@
   // Preserve custom values, but clear values that exactly match those old assumptions and require opt-in.
   if (!state.safeDefaultsV2) {
     const oldAssumptions = {
-      marital:"বিবাহিত", accountOwner:"নিজ", transgenderCount:"0", socialAllowance:"না",
+      marital:"বিবাহিত", accountOwner:"নিজ", maleCount:"0", femaleCount:"0", transgenderCount:"0", socialAllowance:"না",
       foreignMale:"0", foreignFemale:"0", foreignTransgender:"0", trainingBenefit:"না",
       ethnic:"না", residenceArea:"পৌরসভা", houseOwnership:"ভাড়া", separateKitchen:"না",
       separateDining:"না", roof:"ইট/সিমেন্ট", water:"টিউবওয়েল", cookingFuel:"সাপ্লাই গ্যাস",
@@ -168,7 +168,7 @@
   const $ = s => panel.querySelector(s);
   const ruleNames = {
     marital:"বৈবাহিক অবস্থা", religion:"ডিফল্ট ধর্ম", addressSame:"ঠিকানা একই",
-    accountOwner:"অ্যাকাউন্টের মালিকানা", bankBranch:"ব্যাংক শাখা",
+    accountOwner:"অ্যাকাউন্টের মালিকানা", bankBranch:"ব্যাংক শাখা", bankName:"ব্যাংকের নাম", maleCount:"পরিবারে পুরুষ সদস্য সংখ্যা", femaleCount:"পরিবারে নারী সদস্য সংখ্যা",
     transgenderCount:"পরিবারে হিজড়া সদস্য", socialAllowance:"সমাজসেবা অধিদপ্তর ভাতা",
     foreignMale:"বিদেশে পুরুষ সদস্য", foreignFemale:"বিদেশে নারী সদস্য", foreignTransgender:"বিদেশে হিজড়া সদস্য",
     trainingBenefit:"প্রশিক্ষণ বা আর্থিক সুবিধা", ethnic:"ক্ষুদ্র নৃগোষ্ঠী", residenceArea:"বাসস্থানটি কোথায়",
@@ -181,7 +181,7 @@
     educationBudget:"শিক্ষা খাত", keepOtherZero:"সঞ্চয়, ঋণ ও অন্যান্য ০ রাখা"
   };
   const valueNames = {
-    marital:"বৈবাহিক অবস্থা", religion:"ধর্ম", accountOwner:"অ্যাকাউন্টের মালিকানা", bankBranch:"ব্যাংক শাখা",
+    marital:"বৈবাহিক অবস্থা", religion:"ধর্ম", accountOwner:"অ্যাকাউন্টের মালিকানা", bankBranch:"ব্যাংক শাখা", bankName:"ব্যাংকের নাম", maleCount:"পুরুষ সদস্য সংখ্যা", femaleCount:"নারী সদস্য সংখ্যা",
     transgenderCount:"হিজড়া সদস্য সংখ্যা", socialAllowance:"সমাজসেবা ভাতা", foreignMale:"বিদেশে পুরুষ",
     foreignFemale:"বিদেশে নারী", foreignTransgender:"বিদেশে হিজড়া", trainingBenefit:"প্রশিক্ষণ/আর্থিক সুবিধা",
     ethnic:"ক্ষুদ্র নৃগোষ্ঠী", residenceArea:"বাসস্থানের এলাকা", houseOwnership:"বসতঘরের মালিকানা",
@@ -196,7 +196,7 @@
     addressSame:["হ্যাঁ","না"],
     religion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
     accountOwner:["নিজ","স্বামী/স্ত্রী","অন্য"],
-    transgenderCount:["0","1","2","3","4","5","6"],
+    maleCount:["0","1","2","3","4","5","6"], femaleCount:["0","1","2","3","4","5","6"], transgenderCount:["0","1","2","3","4","5","6"],
     socialAllowance:["না","হ্যাঁ"], foreignMale:["0","1","2","3","4","5","6"],
     foreignFemale:["0","1","2","3","4","5","6"], foreignTransgender:["0","1","2","3","4","5","6"],
     trainingBenefit:["না","হ্যাঁ"], ethnic:["না","হ্যাঁ"],
@@ -216,7 +216,7 @@
   };
   const escRule=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   $("#ispmis-af-rules-count").textContent=Object.keys(ruleNames).length+"/"+Object.keys(ruleNames).length;
-  const ruleStep={marital:2,religion:2,addressSame:4,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
+  const ruleStep={marital:2,religion:2,addressSame:4,maleCount:5,femaleCount:5,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,bankName:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
   const ruleStepTitle={2:"ধাপ ২ — ব্যক্তিগত তথ্য",4:"ধাপ ৪ — যোগাযোগের তথ্য",5:"ধাপ ৫ — প্রোগ্রাম অনুযায়ী তথ্য",6:"ধাপ ৬ — ব্যাংক/এমএফএস তথ্য",7:"ধাপ ৭ — যোগ্যতার অন্যান্য তথ্য",8:"ধাপ ৮ — পারিবারিক তথ্য",9:"ধাপ ৯ — অর্থ ব্যবহার"};
   const groups={}; Object.entries(ruleNames).forEach(([k,n])=>{const id=ruleStep[k]||0;(groups[id]??=[]).push([k,n]);});
   $("#ispmis-af-rules").innerHTML=Object.entries(groups).sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,items])=>'<section class="card"><b>'+(ruleStepTitle[id]||"অন্যান্য")+'</b><div class="muted">এই সেটিংস এই ধাপের AutoFill-এর জন্য।</div>'+items.map(([k,n])=>{
@@ -446,8 +446,8 @@
     2:{title:"ব্যক্তিগত তথ্য",hint:"ধাপ ১-এর মূল আবেদনকারীর সংরক্ষিত তথ্য থেকে ব্যক্তিগত তথ্য পূরণ হবে। এই ধাপে OCR/Paste নেই।",keys:["marital","religion"],detail:"ধাপ ১-এ শনাক্ত করা নাম, পিতা-মাতা ও জন্মতারিখ এখানে বসবে। এই ধাপে কোনো OCR/Paste অপশন থাকবে না। মোবাইল নম্বর হাতে লিখুন; পোর্টাল-লকড তথ্য অপরিবর্তিত থাকবে。"},
     3:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
     4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"পোস্ট কোড, গ্রাম/বাড়ি নম্বর এবং একই ঠিকানার নির্বাচন প্রয়োগ হবে। বাকি ঠিকানা/এলাকা ড্রপডাউন পোর্টালে নিজে যাচাই করুন।"},
-    5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
-    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংক শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankBranch","accountOwner"],detail:"অ্যাকাউন্টের মালিকানা, ব্যাংক শাখা এবং মোবাইল ব্যাংকিং নির্বাচন প্রয়োগ হবে।"},
+    5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"পরিবারের সদস্যসংখ্যা, প্রশিক্ষণ/আর্থিক সুবিধা ও বিদেশে থাকা সদস্যের তথ্য।",keys:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"ধাপ ৫-এর আটটি প্রশ্নের উত্তর নির্বাচন করুন। মোবাইল ব্যাংকিংয়ের পছন্দও এখানে সংরক্ষিত থাকবে।"},
+    6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংকের নাম ও অ্যাকাউন্টের মালিকানা।",keys:["bankName","accountOwner"],detail:"ব্যাংকের নাম ও অ্যাকাউন্টের মালিকানা প্রয়োগ হবে।"},
     7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
     8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining","memberReligion"],detail:"প্রত্যেক সদস্যের OCR/ব্যক্তিগত তথ্য এই ধাপেই দিন। কমন Rules সদস্য কার্ডে প্রয়োগ হবে।"},
     9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খাদ্য, চিকিৎসা, বাসস্থান, পোশাক, আয়বর্ধক ও শিক্ষা বরাদ্দ পোর্টালে প্রয়োগ হবে; মোট ২৫০০৳ যাচাই করুন।"},
@@ -471,10 +471,10 @@
     // OCR/Paste belongs only to Step 1 and individual member cards in Step 8.
     if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
-    if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"]);
-    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংক শাখা</label><input data-quick="bankBranch" value="'+esc(state.quick?.bankBranch??state.bankBranch)+'">'+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
+    if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
+    if(id===6) controls=chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংকের নাম</label><input data-quick="bankName" value="'+esc(state.quick?.bankName??state.bankName)+'">';
     if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
-    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা</label><input id="ispmis-af-member-count" type="number" min="1" max="30" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
+    if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>Family Member Manager</b><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
@@ -615,8 +615,8 @@
 
   const labelMap = {
     marital:["বৈবাহিক অবস্থা"], religion:["ধর্ম"],
-    bankBranch:["ব্যাংক শাখা"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টধারীর নাম"],
-    transgenderCount:["পরিবারে হিজড়া সদস্য","হিজড়া সদস্য সংখ্যা"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা ভাতা"],
+    bankBranch:["ব্যাংক শাখা"], bankName:["ব্যাংকের নাম"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টধারীর নাম"],
+    maleCount:["পরিবারে পুরুষ সদস্য সংখ্যা"], femaleCount:["পরিবারে নারী সদস্য সংখ্যা"], transgenderCount:["পরিবারে হিজড়া সদস্য","হিজড়া সদস্য সংখ্যা"], socialAllowance:["সমাজসেবা অধিদপ্তর ভাতা","সমাজসেবা ভাতা"],
     foreignMale:["বিদেশে পুরুষ সদস্য"], foreignFemale:["বিদেশে নারী সদস্য"],
     foreignTransgender:["বিদেশে হিজড়া সদস্য"], trainingBenefit:["প্রশিক্ষণ বা আর্থিক সুবিধা","প্রশিক্ষণ/আর্থিক সুবিধা"],
     ethnic:["ক্ষুদ্র নৃগোষ্ঠী"], residenceArea:["বাসস্থানটি কোথায়","বাসস্থানের ধরন"],
@@ -687,12 +687,12 @@
     }
     let ok=0,miss=[];
     const stepRules={
-      5:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
-      6:["bankBranch","accountOwner"],
+      5:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
+      6:["bankName","accountOwner"],
       7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
-    if(step.id===6 && state.quick?.mfs){
-      if(!await applyLabelList(["মোবাইল ব্যাংকিং","মোবাইল ফাইন্যান্সিয়াল সার্ভিস"],state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
+    if(step.id===5 && state.quick?.mfs){
+      if(!await applyLabelList(["খানা প্রধানের প্রদত্ত মোবাইল নাম্বারটি নিম্নবর্ণিত মোবাইল ব্যাংকিং-এ কোন হিসাব নম্বর আছে কি?"],state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
       else ok++;
     }
     if(step.id===7){
@@ -836,12 +836,12 @@
       if(key==="assets"){const set=new Set(Array.isArray(state.quick.assets)?state.quick.assets:[]);set.has(value)?set.delete(value):set.add(value);state.quick.assets=[...set];}
       else state.quick[key]=value;
       // Explicitly selected quick answers are opt-in values for the relevant rules.
-      const quickToRule={transgenderCount:"transgenderCount",socialAllowance:"socialAllowance",foreignMale:"foreignMale",foreignFemale:"foreignFemale",foreignTransgender:"foreignTransgender",trainingBenefit:"trainingBenefit"};
+      const quickToRule={maleCount:"maleCount",femaleCount:"femaleCount",transgenderCount:"transgenderCount",foreignMale:"foreignMale",foreignFemale:"foreignFemale",foreignTransgender:"foreignTransgender",trainingBenefit:"trainingBenefit"};
       if(quickToRule[key]){state.values[quickToRule[key]]=value;state.rules[quickToRule[key]]=true;}
       if(key==="addressSame"){state.values.addressSame=value;state.rules.addressSame=true;}
       if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
-      if(key==="rooms"||key==="lpg"||key==="houseOwnership"){state.values[key]=value;state.rules[key]=true;}
-      if(key==="householdCount"){const count=Math.max(1,Math.min(6,Number(value)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);}
+      if(key==="rooms"||key==="lpg"||key==="houseOwnership"||key==="maleCount"||key==="femaleCount"){state.values[key]=value;state.rules[key]=true;}
+      if(key==="householdCount"){const count=Math.max(1,Math.min(6,Number(value)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);state.quick.householdCount=String(count);}
       save();updateStepUi(detectStep());
     } else if(b.hasAttribute("data-copy-prompt")){
       const prompt="Extract exactly from the Bangladeshi NID: Bengali name, English name, father name Bengali and English, mother name Bengali and English, DOB DD/MM/YYYY. Do not guess unreadable text. NID number is not needed again.";
@@ -874,6 +874,7 @@
       if(el.dataset.quick==="postalCode")state.postalCode=el.value;
       if(el.dataset.quick==="village")state.village=el.value;
       if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
+      if(el.dataset.quick==="bankName"){state.bankName=el.value;state.values.bankName=el.value;state.rules.bankName=!!el.value;}
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
