@@ -26,27 +26,27 @@
 
   const STORE = "ispmis_af_v1";
   const defaults = {
+    // Only values explicitly configured by the user are prefilled.
     postalCode: "1360", village: "বরাব, দিঘীবরাব,", bankBranch: "রূপগঞ্জ", religion: "ইসলাম",
-    marital: "বিবাহিত", accountOwner: "নিজ",
     rules: {
-      marital: true, religion: true, addressSame: true, accountOwner: true, bankBranch: true,
-      transgenderCount: true, socialAllowance: true, foreignMale: true, foreignFemale: true,
-      foreignTransgender: true, trainingBenefit: true, ethnic: true, residenceArea: true,
-      houseOwnership: true, separateKitchen: true, separateDining: true, roof: true,
-      water: true, cookingFuel: true, lpg: true, electricity: true, land: true,
-      foreignResident: true, nonAgriWork: true, diesel: true, rooms: true,
-      memberReligion: true, health: true, govtJob: true, disability: true,
-      socialSecurity: true, socialTraining: true, educationBudget: true, keepOtherZero: true
+      marital: false, religion: false, addressSame: false, accountOwner: false, bankBranch: false,
+      transgenderCount: false, socialAllowance: false, foreignMale: false, foreignFemale: false,
+      foreignTransgender: false, trainingBenefit: false, ethnic: false, residenceArea: false,
+      houseOwnership: false, separateKitchen: false, separateDining: false, roof: false,
+      water: false, cookingFuel: false, lpg: false, electricity: false, land: false,
+      foreignResident: false, nonAgriWork: false, diesel: false, rooms: false,
+      memberReligion: false, health: false, govtJob: false, disability: false,
+      socialSecurity: false, socialTraining: false, educationBudget: false, keepOtherZero: false
     },
     values: {
-      marital: "বিবাহিত", religion: "ইসলাম", accountOwner: "নিজ", bankBranch: "রূপগঞ্জ",
-      transgenderCount: "0", socialAllowance: "না", foreignMale: "0", foreignFemale: "0",
-      foreignTransgender: "0", trainingBenefit: "না", ethnic: "না", residenceArea: "পৌরসভা",
-      houseOwnership: "ভাড়া", separateKitchen: "না", separateDining: "না", roof: "ইট/সিমেন্ট",
-      water: "টিউবওয়েল", cookingFuel: "সাপ্লাই গ্যাস", lpg: "0", electricity: "জাতীয় গ্রিড",
-      land: "ভূমিহীন/নেই", foreignResident: "না", nonAgriWork: "অকৃষি খাতে শ্রম",
-      diesel: "0", rooms: "2", health: "কর্মক্ষম", govtJob: "না", disability: "না",
-      socialSecurity: "না", socialTraining: "না", educationBudget: "500"
+      marital: "", religion: "ইসলাম", accountOwner: "", bankBranch: "রূপগঞ্জ",
+      transgenderCount: "", socialAllowance: "", foreignMale: "", foreignFemale: "",
+      foreignTransgender: "", trainingBenefit: "", ethnic: "", residenceArea: "",
+      houseOwnership: "", separateKitchen: "", separateDining: "", roof: "",
+      water: "", cookingFuel: "", lpg: "", electricity: "",
+      land: "", foreignResident: "", nonAgriWork: "",
+      diesel: "", rooms: "", health: "", govtJob: "", disability: "",
+      socialSecurity: "", socialTraining: "", educationBudget: ""
     },
     profile: {}, theme: "official", scale: 1, x: null, y: 18,
     startedAt: Date.now()
@@ -227,9 +227,12 @@
     const lines = raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     // OCR parsing is intentionally conservative; never guess parents' names.
     const labelled = [
-      [/নাম\s*[:：]\s*(.+)/i,"nameBn"],[/Name\s*[:：]\s*(.+)/i,"nameEn"],
-      [/পিতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"fatherBn"],[/Father(?:'s)?\s*Name\s*[:：]\s*(.+)/i,"fatherEn"],
-      [/মাতা(?:র)?\s*নাম\s*[:：]\s*(.+)/i,"motherBn"],[/Mother(?:'s)?\s*Name\s*[:：]\s*(.+)/i,"motherEn"]
+      [/^\s*নাম\s*[:：]\s*(.+)\s*$/i,"nameBn"],
+      [/^\s*Name\s*[:：]\s*(.+)\s*$/i,"nameEn"],
+      [/^\s*পিতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"fatherBn"],
+      [/^\s*Father(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"fatherEn"],
+      [/^\s*মাতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"motherBn"],
+      [/^\s*Mother(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"motherEn"]
     ];
     for (const line of lines) for (const [re,key] of labelled) { const m=line.match(re); if(m) p[key]=m[1].trim(); }
     state.profile = p; save(); renderProfile();
