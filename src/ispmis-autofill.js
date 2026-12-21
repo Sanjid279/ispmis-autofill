@@ -320,72 +320,33 @@
   window.__ISPMIS_AF_PANEL__ = panel;
 
 
-  // Step 1 applicant identity fields: only fill values explicitly parsed by the user.
+  // Step 1: use the exact stable IDs from the supplied portal HTML.
+  // NID and DOB are portal-controlled/read-only after verification; never force-write them.
   function fillApplicantStep1() {
     const p = state.profile || {};
-    const aliases = {
-      nameBn: ["সম্পূর্ণ নাম (বাংলা)", "আবেদনকারীর নাম (বাংলা)", "নাম (বাংলা)", "পূর্ণ নাম বাংলা", "বাংলা নাম", "applicant name bangla", "full name bangla"],
-      nameEn: ["সম্পূর্ণ নাম (ইংরেজি)", "আবেদনকারীর নাম (ইংরেজি)", "নাম (ইংরেজি)", "পূর্ণ নাম ইংরেজি", "ইংরেজি নাম", "applicant name english", "full name english"],
-      nid: ["জাতীয় পরিচিতি নম্বর (এনআইডি)", "জাতীয় পরিচিতি নম্বর (এনআইডি)", "জাতীয় পরিচিতি নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "এনআইডি নম্বর", "nid number", "national id"],
-      dob: ["জন্ম তারিখ", "জন্মতারিখ", "date of birth", "birth date"]
-    };
-    const fields = [...document.querySelectorAll("input:not([type=hidden]),textarea")]
-      .filter(el => visible(el) && !["password","file","checkbox","radio","submit","button"].includes((el.type||"").toLowerCase()));
-    const describe = el => norm([
-      labelFor(el),
-      el.labels?.length ? [...el.labels].map(x=>x.innerText).join(" ") : "",
-      el.getAttribute("aria-label"), el.getAttribute("placeholder"),
-      el.getAttribute("name"), el.id,
-      el.parentElement?.innerText?.slice(0,160) || ""
-    ].filter(Boolean).join(" "));
-    let filled=0; const missed=[];
-    for (const [key, names] of Object.entries(aliases)) {
-      const value=p[key];
-      if (!value) continue;
-      const target=names.map(norm);
-      let best=null, bestScore=0;
-      // First associate the visible text label with its actual form control.
-      // This supports portals where labels are siblings rather than parents of inputs.
-      for (const labelEl of [...document.querySelectorAll("label")].filter(visible)) {
-        const labelText=norm(labelEl.innerText || labelEl.textContent || "");
-        if (!target.some(a=>labelText.includes(a) || a.includes(labelText))) continue;
-        let linked=labelEl.control || (labelEl.htmlFor ? document.getElementById(labelEl.htmlFor) : null);
-        if (!linked) {
-          const wrap=labelEl.closest(".form-group,.mb-3,.field,.form-item,[class*='form']") || labelEl.parentElement;
-          linked=wrap?.querySelector("input:not([type=hidden]),textarea");
-          if (!linked) {
-            const next=labelEl.nextElementSibling;
-            linked=next?.matches?.("input,textarea") ? next : next?.querySelector?.("input:not([type=hidden]),textarea");
-          }
-        }
-        if (linked && fields.includes(linked) && !linked.dataset.ispmisFilled) {
-          best=linked; bestScore=120; break;
-        }
+    const targets = [
+      ["nameBn", "#input-104", "আবেদনকারীর নাম (বাংলা)"],
+      ["nameEn", "#input-106", "আবেদনকারীর নাম (ইংরেজি)"]
+    ];
+    let filled = 0;
+    const missed = [];
+    for (const [key, selector, label] of targets) {
+      const el = document.querySelector(selector);
+      const value = p[key];
+      if (!value) { missed.push(label + " (প্রোফাইলে তথ্য নেই)"); continue; }
+      if (!el || !visible(el) || el.disabled || el.readOnly) {
+        missed.push(label + " (ফিল্ড পাওয়া যায়নি/লকড)");
+        continue;
       }
-      if (!best) for (const el of fields) {
-        if (el.dataset.ispmisFilled==="1") continue;
-        const desc=describe(el);
-        let score=0;
-        for (const a of target) {
-          if (desc===a) score=Math.max(score,100);
-          else if (desc.includes(a)) score=Math.max(score,80);
-          else if (a.length>5 && a.split(" ").filter(t=>t.length>2 && desc.includes(t)).length>=2) score=Math.max(score,50);
-        }
-        if (key==="dob" && el.type==="date") score=Math.max(score,score+10);
-        if (key==="nid" && (el.name||"").toLowerCase().includes("nid")) score=Math.max(score,90);
-        if (score>bestScore) {best=el;bestScore=score;}
-      }
-      if (best && bestScore>=50) {
-        let v=String(value);
-        if (key==="dob" && best.type==="date") {
-          const m=v.match(/^(\d{1,2})[\\/-](\d{1,2})[\\/-](\d{4})$/);
-          if(m) v=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
-        }
-        if (key==="nid" && !/^\d{10}$|^\d{13}$|^\d{17}$/.test(v)) { missed.push("NID (সংখ্যা যাচাই হয়নি)"); continue; }
-        setNative(best,v); best.dataset.ispmisFilled="1"; filled++;
-      } else missed.push(names[0]);
+      setNative(el, String(value).trim());
+      filled++;
     }
-    return {filled,missed};
+    const nidEl = document.querySelector("#input-108");
+    const dobEl = document.querySelector("#input-114");
+    const verification = [];
+    if (nidEl?.readOnly || nidEl?.disabled) verification.push("NID পোর্টালের যাচাইকরণ-নির্ভর");
+    if (dobEl?.readOnly || dobEl?.disabled) verification.push("জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর");
+    return {filled, missed, verification};
   }
 
   const labelMap = {
