@@ -494,9 +494,16 @@
     // collapsed panels too. Those classes are NOT a reliable step signal.
     // Use the panel that actually has a rendered box in the current view.
     const renderedPanels=panels.filter(el=>el.getClientRects().length>0);
-    const current=renderedPanels.find(el=>{
+    // Vuetify renders headers for collapsed panels too. Select the panel
+    // whose expansion state is actually true; visibility alone picks the
+    // first collapsed panel and prevents Step 8 controls from rendering.
+    const current=renderedPanels.find(el =>
+      el.getAttribute("aria-expanded")==="true" ||
+      el.querySelector('.v-expansion-panel-header[aria-expanded="true"]')
+    ) || renderedPanels.find(el => {
       const header=el.querySelector('.v-expansion-panel-header');
-      return header && header.getClientRects().length>0;
+      return header && header.getClientRects().length>0 &&
+        el.querySelector('.v-expansion-panel-content')?.getClientRects().length>0;
     }) || renderedPanels[0];
 
     if(!current) return null;
