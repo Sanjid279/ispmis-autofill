@@ -664,7 +664,7 @@
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
-  // Step 7 selector: keep the completed Steps 1–6 helpers unchanged.
+  // Step 7 only: wait for Vuetify's async menu via DOM mutations, not long polling.
   async function chooseStep7VuetifyByLabel(labels,value){
     const digitNorm=s=>norm(String(s??"")).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)));
     const wanted=digitNorm(value);if(!wanted)return false;
@@ -678,19 +678,27 @@
       const trigger=field?.querySelector('[aria-haspopup="listbox"]');
       if(!trigger||field.classList.contains("v-input--is-disabled"))continue;
       if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
-      let menu=null,options=[];
-      for(let attempt=0;attempt<30;attempt++){
+      const readOptions=()=>{
         const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
-        menu=menuId?document.getElementById(menuId):null;
-        options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
-        if(options.length)break;
-        await new Promise(r=>setTimeout(r,50));
+        const menu=menuId?document.getElementById(menuId):null;
+        return menu?[...menu.querySelectorAll('[role="option"]')]:[];
+      };
+      let options=readOptions();
+      if(!options.length){
+        options=await new Promise(resolve=>{
+          let done=false;
+          const finish=items=>{if(done)return;done=true;observer.disconnect();clearTimeout(timer);resolve(items);};
+          const observer=new MutationObserver(()=>{const found=readOptions();if(found.length)finish(found);});
+          observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-owns","aria-controls"]});
+          const timer=setTimeout(()=>finish(readOptions()),450);
+          const immediate=readOptions();if(immediate.length)finish(immediate);
+        });
       }
       const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
       if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
       const optionText=digitNorm(option.innerText||option.textContent);
       option.click();
-      await new Promise(r=>setTimeout(r,180));
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const displayed=digitNorm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
       return displayed===optionText||displayed.includes(optionText);
     }
