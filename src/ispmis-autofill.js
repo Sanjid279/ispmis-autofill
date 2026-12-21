@@ -258,11 +258,13 @@
     ["fatherBn","পিতার নাম"],["motherBn","মাতার নাম"],["dob","জন্মতারিখ"]
   ];
   function renderFamilyMembers() {
-    const host=$("#ispmis-af-member-forms");
-    if(!host) return;
+    const host=$("#ispmis-af-member-forms"); if(!host)return;
     host.innerHTML=state.familyMembers.map((m,i)=>`
       <div class="card" data-member-card="${i}">
         <div class="row" style="align-items:center"><b>সদস্য ${i+1}</b><button type="button" data-remove-member="${i}">বাদ দিন</button></div>
+        <label>এই সদস্যের NID থেকে OCR লেখা Paste করুন</label>
+        <textarea data-member-ocr="${i}" style="width:100%;height:62px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এই সদস্যের নাম, পিতা-মাতা ও জন্মতারিখ"></textarea>
+        <button type="button" data-member-parse="${i}" style="width:100%">এই সদস্যের OCR তথ্য শনাক্ত</button>
         ${memberFields.map(([key,label])=>`<label>${label}</label><input data-member-index="${i}" data-member-field="${key}" value="${String(m[key]||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${key==="dob"?'placeholder="DD/MM/YYYY"':""}>`).join("")}
       </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
     $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
@@ -287,27 +289,33 @@
   }
   renderFamilyMembers();
 
-  function parseOCR(raw) {
-    const toEnglishDigits = s => String(s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
-    const p = {}; // Start fresh for each applicant; never carry previous applicant data forward.
-    const normalized = toEnglishDigits(raw);
-    const nid = normalized.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
-    const dates = normalized.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/);
-    if (nid) p.nid = nid[0];
-    if (dates) p.dob = dates[0].replace(/[.-]/g,"/");
-    const lines = raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    // OCR parsing is intentionally conservative; never guess parents' names.
-    const labelled = [
-      [/^\s*নাম\s*[:：]\s*(.+)\s*$/i,"nameBn"],
-      [/^\s*Name\s*[:：]\s*(.+)\s*$/i,"nameEn"],
-      [/^\s*পিতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"fatherBn"],
-      [/^\s*Father(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"fatherEn"],
-      [/^\s*মাতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"motherBn"],
-      [/^\s*Mother(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"motherEn"]
+  function extractOCR(raw) {
+    const toEnglishDigits=x=>String(x).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+    const p={},normalized=toEnglishDigits(raw);
+    const nid=normalized.match(/(?:\\b\\d{10}\\b|\\b\\d{13}\\b|\\b\\d{17}\\b)/);
+    const dates=normalized.match(/\\b(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{4})\\b/);
+    if(nid)p.nid=nid[0]; if(dates)p.dob=dates[0].replace(/[.-]/g,"/");
+    const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const labelled=[
+      [/^\\s*নাম\\s*[:：]\\s*(.+)\\s*$/i,"nameBn"],
+      [/^\\s*Name\\s*[:：]\\s*(.+)\\s*$/i,"nameEn"],
+      [/^\\s*পিতা(?:র)?(?:\\s+নাম)?\\s*[:：]\\s*(.+)\\s*$/i,"fatherBn"],
+      [/^\\s*Father(?:'s)?(?:\\s+Name)?\\s*[:：]\\s*(.+)\\s*$/i,"fatherEn"],
+      [/^\\s*মাতা(?:র)?(?:\\s+নাম)?\\s*[:：]\\s*(.+)\\s*$/i,"motherBn"],
+      [/^\\s*Mother(?:'s)?(?:\\s+Name)?\\s*[:：]\\s*(.+)\\s*$/i,"motherEn"]
     ];
-    for (const line of lines) for (const [re,key] of labelled) { const m=line.match(re); if(m) p[key]=m[1].trim(); }
-    state.profile = p; save(); renderProfile();
-    $("#ispmis-af-status").textContent = "তথ্য সংরক্ষিত। NID/DOB ও নামগুলো মূল কাগজের সঙ্গে মিলিয়ে নিন।";
+    for(const line of lines)for(const [re,key] of labelled){const m=line.match(re);if(m)p[key]=m[1].trim();}
+    return p;
+  }
+  function parseOCR(raw){
+    state.profile=extractOCR(raw);save();renderProfile();
+    $("#ispmis-af-status").textContent="মূল আবেদনকারীর OCR তথ্য সংরক্ষিত।";
+  }
+  function parseMemberOCR(index,raw){
+    const p=extractOCR(raw),m=state.familyMembers[index]||(state.familyMembers[index]={});
+    for(const key of ["nameBn","nameEn","fatherBn","motherBn","dob"])if(p[key])m[key]=p[key];
+    save();renderFamilyMembers();
+    $("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর OCR তথ্য শনাক্ত হয়েছে।";
   }
 
   function norm(s){return (s||"").toLowerCase().replace(/[ঃ:：*]/g,"").replace(/\s+/g," ").trim();}
@@ -423,8 +431,8 @@
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   // v25 cache-bust release: keep step-1 verification guidance in the current bundle.
   const stepUiInfo = {
-    1:{title:"যাচাইকরণ",hint:"পোর্টালের ধাপ ১ — NID যাচাইকরণ। এই ধাপে NID/জন্মতারিখ যাচাই নিজে সম্পন্ন করুন; AutoFill কোনো তথ্য বা যাচাইকরণ বাটনে হাত দেবে না।",keys:[],detail:"যাচাইকরণ/OTP/CAPTCHA এবং পরবর্তী ধাপ নিজে সম্পন্ন করুন। যাচাই শেষ হলে পোর্টালের ধাপ ২ — ব্যক্তিগত তথ্য খুলুন।"},
-    2:{title:"ব্যক্তিগত তথ্য",hint:"যাচাইকরণ সম্পন্ন হওয়ার পর পোর্টালের ধাপ ২: ব্যক্তিগত তথ্য। OCR থেকে নাম ও পিতা-মাতার তথ্য বসবে; মোবাইল নম্বর হাতে লিখবেন।",keys:["marital","religion"],detail:"নাম, পিতা-মাতা ও জন্মতারিখ OCR থেকে নিন। মোবাইল নম্বর, NID, বয়স ও জাতীয়তা AutoFill স্পর্শ করবে না; পোর্টাল-লকড তথ্য আগের যাচাই ধাপ থেকে আসবে।"},
+    1:{title:"যাচাইকরণ",hint:"ধাপ ১-এ মূল আবেদনকারীর OCR তথ্য থেকে নাম, NID ও জন্মতারিখ AutoFill হবে। CAPTCHA এবং যাচাইকরণ বাটনে AutoFill ক্লিক করবে না。",keys:[],detail:"NID থেকে পাওয়া OCR লেখা Paste করে “তথ্য শনাক্ত” চাপুন, তারপর “বর্তমান ধাপের AutoFill চালান” চাপুন। তথ্য বসার পর মিলিয়ে দেখে CAPTCHA ও যাচাইকরণ বাটন নিজে সম্পন্ন করুন。"},
+    2:{title:"ব্যক্তিগত তথ্য",hint:"ধাপ ১-এর মূল আবেদনকারীর সংরক্ষিত তথ্য থেকে ব্যক্তিগত তথ্য পূরণ হবে। এই ধাপে OCR/Paste নেই।",keys:["marital","religion"],detail:"ধাপ ১-এ শনাক্ত করা নাম, পিতা-মাতা ও জন্মতারিখ এখানে বসবে। এই ধাপে কোনো OCR/Paste অপশন থাকবে না। মোবাইল নম্বর হাতে লিখুন; পোর্টাল-লকড তথ্য অপরিবর্তিত থাকবে。"},
     3:{title:"ছবি ও সনাক্তকরণ",hint:"ছবি/স্বাক্ষর নিজে আপলোড করুন।",keys:[],detail:"ছবি, স্বাক্ষর ও পরিচয়-সংক্রান্ত আপলোড ম্যানুয়ালি করুন।"},
     4:{title:"যোগাযোগের তথ্য",hint:"ঠিকানা ও যোগাযোগের তথ্য।",keys:[],detail:"ঠিকানার নির্দিষ্ট ফিল্ড-ম্যাপিং যাচাই না হওয়া পর্যন্ত ম্যানুয়াল রাখুন।"},
     5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"প্রোগ্রাম-সংক্রান্ত নির্বাচিত উত্তর।",keys:["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"শুধু AutoFill Rules-এ ON করে নির্বাচিত মান পূরণ হবে।"},
@@ -440,7 +448,7 @@
     const id=step?.id||0, info=stepUiInfo[id];
     $("#ispmis-af-step").textContent=step?.title||"ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";
     $("#ispmis-af-step-hint").textContent=info?.hint||"পোর্টালের বর্তমান ধাপ নিশ্চিত করা যায়নি।";
-    $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==2);
+    $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
     const content=$("#ispmis-af-step-content");
     if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
     const active=info.keys.filter(k=>state.rules[k]);
@@ -449,7 +457,7 @@
     const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
     const select=(key,label,vals)=>'<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option '+(state.quick?.[key]===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';
     let controls="";
-    if(id===2) controls='<div class="row"><button type="button" data-copy-prompt>OCR Prompt কপি</button><button type="button" data-paste-ocr>Paste</button></div>';
+    // OCR/Paste belongs only to Step 1 and individual member cards in Step 8.
     if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
     if(id===5) controls=chips("transgenderCount","পরিবারে হিজড়া সদস্য",["0","1","2","3","4"])+chips("socialAllowance","সমাজসেবা ভাতা",["না","হ্যাঁ"])+chips("foreignMale","বিদেশে পুরুষ সদস্য",["0","1","2","3","4"])+chips("foreignFemale","বিদেশে নারী সদস্য",["0","1","2","3","4"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য",["0","1","2","3","4"])+chips("trainingBenefit","প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং",["বিকাশ","নগদ","উভয়টি","নেই"]);
@@ -495,6 +503,30 @@
       if(field && !panel.contains(field) && visible(field)) return field;
     }
     return null;
+  }
+  function findVerificationField(card,labels){
+    for(const lab of [...(card?.querySelectorAll("label,.v-label")||[])]){
+      const t=norm(lab.textContent||"");if(!labels.some(x=>t===norm(x)||t.includes(norm(x))))continue;
+      const id=lab.getAttribute("for"),byId=id?document.getElementById(id):null;
+      if(byId&&/^(INPUT|TEXTAREA|SELECT)$/.test(byId.tagName))return byId;
+      const scope=lab.closest(".v-input,.v-text-field,[class*='col-']")||lab.parentElement?.parentElement;
+      const field=scope?.querySelector("input:not([type=hidden]),textarea");if(field)return field;
+    }return null;
+  }
+  function fillVerification(){
+    const cards=[...document.querySelectorAll('[data-family-card-tab="0"]')];
+    const card=cards.find(el=>/যাচাইকরণের ধরন/.test(norm(el.innerText||""))&&/জন্ম তারিখ/.test(norm(el.innerText||"")))||document;
+    const p=state.profile||{},targets=[
+      ["nameBn",["সম্পূর্ণ নাম (বাংলা)","সম্পূর্ণ নাম বাংলায়","সম্পূর্ণ নাম বাংলায়"]],
+      ["nameEn",["সম্পূর্ণ নাম (ইংরেজি)","সম্পূর্ণ নাম ইংরেজিতে"]],
+      ["nid",["জাতীয় পরিচিতি নম্বর (এনআইডি)","জাতীয় পরিচিতি নম্বর","এনআইডি"]],
+      ["dob",["জন্ম তারিখ","জন্মতারিখ"]]
+    ];let filled=0,missed=[];
+    for(const [key,labels] of targets){const value=String(p[key]||"").trim();if(!value)continue;
+      let field=findVerificationField(card,labels);if(!field&&key==="nid")field=document.querySelector("#input-108");
+      if(!field){missed.push(labels[0]);continue;}if(field.disabled||field.readOnly){missed.push(labels[0]+" (লকড)");continue;}
+      setNative(field,key==="dob"?value.replace(/[.-]/g,"/"):value);filled++;
+    }return {filled,missed};
   }
   async function chooseVuetifyByLabel(label,value) {
     if(!value) return false;
@@ -570,7 +602,12 @@
   };
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
-    if(!step){status.textContent="এটি পোর্টালের ১১টি ধাপের কোনোটি নয়। শুরুর NID যাচাই ধাপ AutoFill স্পর্শ করবে না।";return;}
+    if(!step){status.textContent="ধাপ শনাক্ত হয়নি; AutoFill চালানো হয়নি।";return;}
+    if(step.id===1){
+      const result=fillVerification();
+      status.textContent="যাচাইকরণ: "+result.filled+"টি ফিল্ড পূরণ হয়েছে। "+result.missed.length+"টি মেলেনি। "+result.missed.slice(0,5).join(" | ")+"। CAPTCHA বা যাচাইকরণ বাটনে ক্লিক করা হয়নি।";
+      return;
+    }
     if(step.id===2){
       const result=await fillPersonalInfo();
       status.textContent="ব্যক্তিগত তথ্য: "+result.filled+"টি ফিল্ড পূরণ হয়েছে। "+result.missed.length+"টি বাদ গেছে। "+result.missed.slice(0,6).join(" | ")+"। মোবাইল নম্বর হাতে লিখুন; NID/বয়স/জাতীয়তা আগের যাচাই থেকে থাকবে।";
@@ -684,7 +721,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member")) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse")) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
@@ -694,6 +731,9 @@
       panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x===b));
     } else if(id==="ispmis-af-parse"){
       parseOCR($("#ispmis-af-ocr").value);
+    } else if(b.hasAttribute("data-member-parse")){
+      const index=Number(b.dataset.memberParse),area=panel.querySelector('[data-member-ocr="'+index+'"]');
+      parseMemberOCR(index,area?.value||"");
     } else if(id==="ispmis-af-clear"){
       $("#ispmis-af-ocr").value="";
       status.textContent="লেখা মুছে ফেলা হয়েছে।";
