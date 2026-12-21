@@ -743,7 +743,7 @@
     } else if(id==="ispmis-af-save-settings"){
       panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
       panel.querySelectorAll("[data-rule-value]").forEach(el=>state.values[el.dataset.rule]=el.value);
-      save(); status.textContent="সেটিংস ও AutoFill Rules-এর মান সংরক্ষণ হয়েছে।";
+      save(); $("#ispmis-af-save-confirm").textContent="✓ সেটিংস ও AutoFill Rules সংরক্ষণ হয়েছে।"; status.textContent="✓ সেভ হয়েছে — সেটিংস ও AutoFill Rules সংরক্ষিত।";
     } else if(id==="ispmis-af-smaller" || id==="ispmis-af-bigger" || id==="ispmis-af-reset-scale"){
       state.scale=id==="ispmis-af-reset-scale"?1:Math.max(.75,Math.min(1.3,state.scale+(id==="ispmis-af-bigger"?.05:-.05)));
       panel.style.transform=`scale(${state.scale})`; save();
