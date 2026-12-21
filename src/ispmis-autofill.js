@@ -61,6 +61,25 @@
   state.familyMembers = Array.isArray(state.familyMembers) ? state.familyMembers : [];
   state.familyCommon = state.familyCommon || { enabled: true };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+  // One-time safety migration: older releases shipped assumed household answers as ON defaults.
+  // Preserve custom values, but clear values that exactly match those old assumptions and require opt-in.
+  if (!state.safeDefaultsV2) {
+    const oldAssumptions = {
+      marital:"বিবাহিত", accountOwner:"নিজ", transgenderCount:"0", socialAllowance:"না",
+      foreignMale:"0", foreignFemale:"0", foreignTransgender:"0", trainingBenefit:"না",
+      ethnic:"না", residenceArea:"পৌরসভা", houseOwnership:"ভাড়া", separateKitchen:"না",
+      separateDining:"না", roof:"ইট/সিমেন্ট", water:"টিউবওয়েল", cookingFuel:"সাপ্লাই গ্যাস",
+      lpg:"0", electricity:"জাতীয় গ্রিড", land:"ভূমিহীন/নেই", foreignResident:"না",
+      nonAgriWork:"অকৃষি খাতে শ্রম", diesel:"0", rooms:"2", health:"কর্মক্ষম",
+      govtJob:"না", disability:"না", socialSecurity:"না", socialTraining:"না", educationBudget:"500"
+    };
+    for (const [key, assumed] of Object.entries(oldAssumptions)) {
+      if (String(state.values[key] ?? "") === assumed) state.values[key] = "";
+    }
+    for (const key of Object.keys(state.rules)) state.rules[key] = false;
+    state.safeDefaultsV2 = true;
+    save();
+  }
 
   const style = document.createElement("style");
   style.id = "ispmis-af-style";
