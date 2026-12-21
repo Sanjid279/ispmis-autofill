@@ -674,28 +674,27 @@
   }
   // Step 6: leave bank name untouched; select the first real bank-branch option.
   async function selectFirstDropdownOptionByLabel(labels){
-    for(const label of labels||[]){
-      const key=norm(label);
-      const labs=[...document.querySelectorAll("label,.v-label")].filter(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(key));
-      for(const lab of labs){
-        let scope=lab;
-        for(let n=0;n<7&&scope;n++,scope=scope.parentElement){
-          const select=scope.matches?.(".v-input.v-select")?scope:scope.querySelector?.(".v-input.v-select");
-          const trigger=select?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
-          if(!trigger)continue;
-          if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
-          await new Promise(resolve=>setTimeout(resolve,35));
-          const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
-          const menu=menuId?document.getElementById(menuId):null;
-          const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
-          const option=options.find(o=>{const value=norm(o.innerText||o.textContent);return value&&value!=="নির্বাচন করুন"&&value!=="select";});
-          if(option){option.click();return true;}
-          if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
-          return false;
-        }
-      }
+    // Step 6 branch field is the fourth .v-input: a Vuetify v-autocomplete.
+    // Bank name (third .v-input) is disabled and must remain untouched.
+    const stepPanel=document.querySelector('.v-expansion-panel[data-family-card-tab="4"]');
+    const branchField=stepPanel?.querySelectorAll('.v-input')?.[3];
+    const trigger=branchField?.querySelector('[role="combobox"][aria-haspopup="listbox"]');
+    if(!trigger||branchField.classList.contains("v-input--is-disabled"))return false;
+    if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+    await new Promise(resolve=>setTimeout(resolve,120));
+    const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
+    const menu=menuId?document.getElementById(menuId):null;
+    const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
+    const option=options.find(o=>{
+      const value=norm(o.innerText||o.textContent);
+      return value&&value!=="নির্বাচন করুন"&&value!=="select";
+    });
+    if(!option){
+      if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
+      return false;
     }
-    return false;
+    option.click();
+    return true;
   }
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
