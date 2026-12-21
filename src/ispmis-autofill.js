@@ -97,7 +97,7 @@
     <div class="body" id="ispmis-af-body">
       <div class="tabs"><button data-tab="fill" class="primary">অটো-ফিল</button><button data-tab="settings">সেটিংস</button></div>
       <div id="ispmis-af-fill">
-        <div class="card"><b id="ispmis-af-step">ধাপ শনাক্ত হচ্ছে…</b><div class="muted">পোর্টালের বর্তমান ধাপ অনুযায়ী প্যানেল আপডেট হবে।</div></div>
+        <div class="card"><b id="ispmis-af-step">ধাপ শনাক্ত হচ্ছে…</b><div class="muted">ধাপ শনাক্ত না হলে নিচের বোতামে বর্তমান ধাপ নিশ্চিত করুন।</div><button id="ispmis-af-confirm-step1" style="width:100%;margin-top:7px">আমি Step 1-এ আছি — নিশ্চিত করুন</button></div>
         <label>NID / OCR থেকে পাওয়া লেখা (ঐচ্ছিক)</label>
         <textarea id="ispmis-af-ocr" style="width:100%;height:76px;padding:8px;border:1px solid #b9c5d4;border-radius:7px" placeholder="এখানে নিজের OCR text paste করুন"></textarea>
         <div class="row"><button id="ispmis-af-parse">তথ্য শনাক্ত</button><button id="ispmis-af-clear">মুছুন</button></div>
@@ -230,7 +230,9 @@
     if(!found)return false;
     return chooseControl(found,value);
   }
+  let manualStepOverride = null;
   function detectStep() {
+    if (manualStepOverride === 1) return (window.ISPMIS_PORTAL_MAP?.steps || []).find(s=>s.id===1) || {id:1,title:"ধাপ ১ - যাচাইকরণ"};
     const map=window.ISPMIS_PORTAL_MAP?.steps || [];
     // Prefer explicit active-step markers and headings.
     const active = [...document.querySelectorAll(
@@ -374,6 +376,7 @@
     status.textContent = `Step ${step.id}: ${ok}টি পূরণ হয়েছে, ${miss.length}টি ফিল্ড মেলেনি। পূরণ করা তথ্য যাচাই করুন।`;
   }
   $("#ispmis-af-run").addEventListener("click", runCurrentStep);
+  $("#ispmis-af-confirm-step1").addEventListener("click",()=>{manualStepOverride=1;$("#ispmis-af-step").textContent="ধাপ ১ - যাচাইকরণ (আপনি নিশ্চিত করেছেন)";$("#ispmis-af-status").textContent="Step 1 নিশ্চিত হয়েছে। এখন AutoFill চাপুন।";});
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
   panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
@@ -447,6 +450,10 @@
     } else if(id==="ispmis-af-clear"){
       $("#ispmis-af-ocr").value="";
       status.textContent="লেখা মুছে ফেলা হয়েছে।";
+    } else if(id==="ispmis-af-confirm-step1"){
+      manualStepOverride=1;
+      $("#ispmis-af-step").textContent="ধাপ ১ - যাচাইকরণ (আপনি নিশ্চিত করেছেন)";
+      status.textContent="Step 1 নিশ্চিত হয়েছে। এখন AutoFill চাপুন।";
     } else if(id==="ispmis-af-run"){
       runCurrentStep();
     } else if(id==="ispmis-af-save-settings"){
