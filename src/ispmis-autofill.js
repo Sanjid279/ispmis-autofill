@@ -187,9 +187,9 @@
     transgenderCount:"হিজড়া সদস্য সংখ্যা", socialAllowance:"সমাজসেবা ভাতা", foreignMale:"বিদেশে পুরুষ",
     foreignFemale:"বিদেশে নারী", foreignTransgender:"বিদেশে হিজড়া", trainingBenefit:"প্রশিক্ষণ/আর্থিক সুবিধা",
     ethnic:"ক্ষুদ্র নৃগোষ্ঠী", residenceArea:"বাসস্থানের এলাকা", houseOwnership:"বসতঘরের মালিকানা",
-    separateKitchen:"পৃথক রান্নাঘর", separateDining:"পৃথক খাবার ঘর", roof:"ঘরের ছাদ", water:"পানির উৎস",
+    separateKitchen:"পৃথক রান্নাঘর", separateDining:"পৃথক খাবার ঘর", headEducation:"খানা প্রধানের শিক্ষা", spouseEducation:"স্বামীর শিক্ষা", roof:"ঘরের ছাদ", water:"পানির উৎস",
     cookingFuel:"রান্নার জ্বালানি", lpg:"এলপিজি গ্যাস", electricity:"বিদ্যুতের উৎস", land:"জমির পরিমাণ",
-    foreignResident:"বিদেশে অবস্থান", nonAgriWork:"অকৃষি কাজ", diesel:"ডিজেল", rooms:"কক্ষ সংখ্যা",
+    foreignResident:"বিদেশে অবস্থান", nonAgriWork:"অকৃষি কাজ", diesel:"ডিজেল", rooms:"কক্ষ সংখ্যা", householdCount:"খানার সদস্য সংখ্যা", childrenCount:"খানার শিশু সংখ্যা", wall:"প্রধান ঘরের দেয়াল", toilet:"পায়খানা/টয়লেটের ধরন",
     health:"স্বাস্থ্য অবস্থা", govtJob:"সরকারি চাকরি/MPO", disability:"প্রতিবন্ধিতা",
     socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ", educationBudget:"শিক্ষা বাজেট"
   };
