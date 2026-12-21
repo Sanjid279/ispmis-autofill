@@ -384,6 +384,10 @@
           if(option){option.click();ok++;}else{trigger.click();miss.push('সদস্য '+(i+1)+': '+aliases[0]);}
           continue;
         }
+        // Annual income and other free-entry fields are ordinary inputs in
+        // the portal, not selects. Set their native value and fire Vue events.
+        const input=scope.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea');
+        if(input&&!input.disabled&&!input.readOnly&&chooseControl(input,item.value)){ok++;continue;}
         miss.push('সদস্য '+(i+1)+': '+aliases[0]);
       }
     }
@@ -401,19 +405,26 @@
   function extractOCR(raw) {
     const toEnglishDigits=x=>String(x).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
     const p={},normalized=toEnglishDigits(raw);
-    const nid=normalized.match(/(?:\b\d{10}\b|\b\d{13}\b|\b\d{17}\b)/);
-    const dates=normalized.match(/\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})\b/);
-    if(nid)p.nid=nid[0]; if(dates)p.dob=dates[0].replace(/[.-]/g,"/");
-    const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const lines=normalized.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    // OCR frequently inserts spaces or hyphens inside NID numbers. Extract
+    // labelled NID first, then fall back to any 10/13/17 digit candidate.
+    const nidLine=lines.find(line=>/(?:জাতীয়|জাতীয়|national|nid|পরিচিতি)/i.test(line));
+    const candidates=(nidLine?[nidLine]:[]).concat(lines).flatMap(line=>[...line.matchAll(/(?:\d[\s-]*){10,17}/g)].map(m=>m[0].replace(/\D/g,"")));
+    const nid=candidates.find(x=>[10,13,17].includes(x.length));
+    const dateMatch=normalized.match(/(?:^|\D)(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})(?=\D|$)/);
+    if(nid)p.nid=nid;
+    if(dateMatch)p.dob=dateMatch[1].replace(/[.-]/g,"/");
     const labelled=[
       [/^\s*নাম\s*[:：]\s*(.+)\s*$/i,"nameBn"],
       [/^\s*Name\s*[:：]\s*(.+)\s*$/i,"nameEn"],
       [/^\s*পিতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"fatherBn"],
       [/^\s*Father(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"fatherEn"],
       [/^\s*মাতা(?:র)?(?:\s+নাম)?\s*[:：]\s*(.+)\s*$/i,"motherBn"],
-      [/^\s*Mother(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"motherEn"]
+      [/^\s*Mother(?:'s)?(?:\s+Name)?\s*[:：]\s*(.+)\s*$/i,"motherEn"],
+      [/^\s*(?:জাতীয় পরিচিতি নম্বর|জাতীয় পরিচিতি নম্বর|এনআইডি|NID(?:\s*(?:No|Number))?)\s*[:：-]?\s*(.+)\s*$/i,"nid"]
     ];
-    for(const line of lines)for(const [re,key] of labelled){const m=line.match(re);if(m)p[key]=m[1].trim();}
+    for(const line of lines)for(const [re,key] of labelled){const m=line.match(re);if(m){const value=m[1].trim();p[key]=key==="nid"?value.replace(/\D/g,""):value;}}
+    if(p.nid&&!([10,13,17].includes(p.nid.length)))delete p.nid;
     return p;
   }
   function parseOCR(raw){
@@ -436,7 +447,7 @@
     $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য আসল পোর্টাল ফর্মে বসেছে।"+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
   }
 
-  function norm(s){return (s||"").toLowerCase().replace(/[ঃ:：*]/g,"").replace(/\s+/g," ").trim();}
+  function norm(s){return (s||"").toLowerCase().normalize("NFC").replace(/[ঃ:：*]/g,"").replace(/য়/g,"য়").replace(/ীয়/g,"ীয়").replace(/\s+/g," ").trim();}
   function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
   function labelFor(el) {
     if (el.labels?.length) return el.labels[0].innerText;
