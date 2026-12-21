@@ -325,28 +325,32 @@
   function fillApplicantStep1() {
     const p = state.profile || {};
     const targets = [
-      ["nameBn", "#input-104", "আবেদনকারীর নাম (বাংলা)"],
-      ["nameEn", "#input-106", "আবেদনকারীর নাম (ইংরেজি)"]
+      ["nameBn", "সম্পূর্ণ নাম (বাংলা)", "আবেদনকারীর নাম (বাংলা)"],
+      ["nameEn", "সম্পূর্ণ নাম (ইংরেজি)", "আবেদনকারীর নাম (ইংরেজি)"]
     ];
     let filled = 0;
     const missed = [];
-    for (const [key, selector, label] of targets) {
-      const el = document.querySelector(selector);
-      const value = p[key];
+    for (const [key, labelText, label] of targets) {
+      const value = String(p[key] || "").trim();
       if (!value) { missed.push(label + " (প্রোফাইলে তথ্য নেই)"); continue; }
-      if (!el || !visible(el) || el.disabled || el.readOnly) {
-        missed.push(label + " (ফিল্ড পাওয়া যায়নি/লকড)");
-        continue;
+      const labels = [...document.querySelectorAll("label")].filter(l =>
+        visible(l) && norm(l.textContent) === norm(labelText)
+      );
+      let el = null;
+      for (const lab of labels) {
+        const scope = lab.closest('[class*="col-"]') || lab.parentElement?.parentElement;
+        const candidate = scope?.querySelector('input:not([type="hidden"]),textarea');
+        if (candidate && visible(candidate) && !candidate.disabled && !candidate.readOnly) {
+          el = candidate;
+          break;
+        }
       }
-      setNative(el, String(value).trim());
+      if (!el) { missed.push(label + " (সঠিক ইনপুট ফিল্ড পাওয়া যায়নি)"); continue; }
+      setNative(el, value);
       filled++;
     }
-    const nidEl = document.querySelector("#input-108");
-    const dobEl = document.querySelector("#input-114");
-    const verification = [];
-    if (nidEl?.readOnly || nidEl?.disabled) verification.push("NID পোর্টালের যাচাইকরণ-নির্ভর");
-    if (dobEl?.readOnly || dobEl?.disabled) verification.push("জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর");
-    return {filled, missed, verification};
+    // NID and DOB are intentionally left to the portal's verification flow.
+    return {filled, missed, verification:["NID ও জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর"]};
   }
 
   const labelMap = {
