@@ -743,7 +743,7 @@
   $("#ispmis-af-smaller").onclick=()=>{state.scale=Math.max(.75,state.scale-.05);panel.style.transform=`scale(${state.scale})`;save();};
   $("#ispmis-af-bigger").onclick=()=>{state.scale=Math.min(1.3,state.scale+.05);panel.style.transform=`scale(${state.scale})`;save();};
   $("#ispmis-af-reset-scale").onclick=()=>{state.scale=1;panel.style.transform="scale(1)";save();};
-  $("#ispmis-af-reset-rules").onclick=()=>{state.rules={...defaults.rules};panel.querySelectorAll("[data-rule]").forEach(el=>el.checked=true);save();};
+  $("#ispmis-af-reset-rules").onclick=()=>{state.rules={...defaults.rules};state.values={...defaults.values};panel.querySelectorAll("[data-rule]").forEach(el=>{el.checked=!!state.rules[el.dataset.rule];const t=panel.querySelector(`[data-rule-state="${el.dataset.rule}"]`);if(t)t.textContent=el.checked?"ON":"OFF";});panel.querySelectorAll("[data-rule-value]").forEach(el=>el.value=state.values[el.dataset.rule]??"");save();$("#ispmis-af-status").textContent="ডিফল্ট Rule ও মান রিসেট হয়েছে।";};
   $("#ispmis-af-min").onclick=()=>$("#ispmis-af-body").classList.toggle("hidden");
   $("#ispmis-af-close").onclick=()=>{clearInterval(timer);observer.disconnect();panel.remove();style.remove();window.__ISPMIS_AF_STARTED__=false;};
   let drag=null;
@@ -859,14 +859,15 @@
   }, true);
   panel.addEventListener("change", e => {
     const el=e.target;
-    if(el.matches("[data-rule]")){
+    if(el.matches("[data-rule-value]")){
+      state.values[el.dataset.rule]=el.value;
+      save();
+      e.stopImmediatePropagation();
+    } else if(el.matches("[data-rule]")){
       state.rules[el.dataset.rule]=el.checked;
       const stateText=panel.querySelector(`[data-rule-state="${el.dataset.rule}"]`);
       if(stateText) stateText.textContent=el.checked?"ON":"OFF";
       save();
-      e.stopImmediatePropagation();
-    } else if(el.matches("[data-rule-value]")){
-      state.values[el.dataset.rule]=el.value; save();
       e.stopImmediatePropagation();
     } else if(el.matches("[data-quick]")){
       state.quick[el.dataset.quick]=el.value;
