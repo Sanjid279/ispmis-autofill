@@ -962,7 +962,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.dataset.moreAssets) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-switch") && !b.dataset.moreAssets) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
@@ -1058,7 +1058,7 @@
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}if(el.dataset.quick==="householdCount"){const n=Math.max(1,Math.min(10,Number(el.value.replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))))||1));while(state.familyMembers.length<n)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,n);state.quick.householdCount=String(n);if(detectStep()?.id===8)renderFamilyMembers();}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
-      const n=Math.max(1,Math.min(6,Number(el.value)||1));state.quick.householdCount=String(n);
+      const n=Math.max(1,Math.min(10,Number(el.value)||1));state.quick.householdCount=String(n);
       saveFamilyMemberInputs();
       while(state.familyMembers.length<n)state.familyMembers.push({});
       state.familyMembers=state.familyMembers.slice(0,n);
