@@ -475,7 +475,7 @@
     if(id===3) controls='<div class="notice">ছবি, স্বাক্ষর, বাড়ির ছবি ও পরিচয় যাচাই নিজে সম্পন্ন করুন।</div>';
     if(id===4) controls='<label>পোস্ট কোড</label><input data-quick="postalCode" value="'+esc(state.quick?.postalCode??state.postalCode)+'"><label>গ্রাম/মহল্লা</label><input data-quick="village" value="'+esc(state.quick?.village??state.village)+'">'+chips("addressSame","তথ্য সংগ্রহের ঠিকানা একই",["হ্যাঁ","না"]);
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
-    if(id===6) controls=chips("bankBranch","ব্যাংক শাখা",["রূপগঞ্জ শাখা"])+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"])+'<label>ব্যাংকের নাম</label><input data-quick="bankName" value="'+esc(state.quick?.bankName??state.bankName)+'">';
+    if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
     if(id===7) controls=select("houseOwnership","বসতঘরের মালিকানা",["ভাড়া","নিজস্ব","সরকারি"])+chips("householdCount","খানার সদস্য",["1","2","3","4","5","6"])+chips("childrenCount","শিশু",["0","1","2"])+select("floor","মেঝে/ফ্লোর",["ঢালাই","মাটি"])+select("wall","প্রধান ঘরের দেয়াল",["টিন/কাঠের","ইট/সিমেন্ট","মিশ্র"])+select("toilet","পায়খানা/টয়লেট",["স্যানিটারি","পিট/গর্ত","কাঁচা/ঝুলন্ত"])+chips("assets","পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"])+chips("rooms","মোট রুম/কক্ষ",["1","2","3"])+chips("lpg","এলপিজি গ্যাস (কেজি)",["0","5","10"]);
     if(id===8) controls=`<div class="notice">ধাপ ৭-এ নির্বাচিত ${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))} জন সদস্যের আলাদা তথ্য এখানে পূরণ করুন।</div><div class="card" id="ispmis-af-family-manager"><b>সব সদস্যের কমন Fill</b><div class="muted">এখানে দেওয়া মান শুধু আলাদা সদস্যের ঘর ফাঁকা থাকলে ব্যবহার হবে।</div>${commonMemberKeys.map(k=>'<label>'+({relation:"সম্পর্ক",gender:"লিঙ্গ",marital:"বৈবাহিক অবস্থা",student:"বর্তমানে শিক্ষার্থী",literacy:"পড়তে লিখতে পারেন",education:"শিক্ষাগত যোগ্যতা",occupation:"জীবিকা / পেশা",annualIncome:"বাৎসরিক আয়"}[k])+'</label><select data-common="'+k+'"><option value="">নির্বাচন করুন</option>'+memberOptions[k].map(v=>'<option value="'+v+'" '+(state.familyCommon[k]===v?'selected':'')+'>'+memberOptionText(k,v)+'</option>').join('')+'</select>').join('')}`+
       `<label>সদস্য বাছুন</label><select data-member-select><option value="all">সব সদস্য দেখান</option>${state.familyMembers.map((m,i)=>'<option value="'+i+'" '+(state.selectedMember===i?'selected':'')+'>সদস্য '+(i+1)+'</option>').join('')}</select><label>পরিবারের সদস্য সংখ্যা (ধাপ ৭ থেকে স্বয়ংক্রিয়)</label><input id="ispmis-af-member-count" type="number" min="1" max="6" value="${Math.max(1,Math.min(6,Number(state.quick?.householdCount)||state.familyMembers.length||1))}"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-add-member" type="button" style="width:100%">+ সদস্য যোগ</button><div class="muted" id="ispmis-af-member-save-status" aria-live="polite">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের তথ্য Fill All</button></div><div class="muted">সেভ করা সদস্য: ${state.familyMembers?.length||0} জন</div>`;
@@ -672,6 +672,31 @@
     }
     return false;
   }
+  // Step 6: leave bank name untouched; select the first real bank-branch option.
+  async function selectFirstDropdownOptionByLabel(labels){
+    for(const label of labels||[]){
+      const key=norm(label);
+      const labs=[...document.querySelectorAll("label,.v-label")].filter(l=>!panel.contains(l)&&visible(l)&&norm(l.textContent).includes(key));
+      for(const lab of labs){
+        let scope=lab;
+        for(let n=0;n<7&&scope;n++,scope=scope.parentElement){
+          const select=scope.matches?.(".v-input.v-select")?scope:scope.querySelector?.(".v-input.v-select");
+          const trigger=select?.querySelector('.v-input__slot[role="button"][aria-haspopup="listbox"]');
+          if(!trigger)continue;
+          if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+          await new Promise(resolve=>setTimeout(resolve,35));
+          const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
+          const menu=menuId?document.getElementById(menuId):null;
+          const options=menu?[...menu.querySelectorAll('[role="option"]')]:[];
+          const option=options.find(o=>{const value=norm(o.innerText||o.textContent);return value&&value!=="নির্বাচন করুন"&&value!=="select";});
+          if(option){option.click();return true;}
+          if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
+          return false;
+        }
+      }
+    }
+    return false;
+  }
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
     if(!step){status.textContent="ধাপ শনাক্ত হয়নি; AutoFill চালানো হয়নি।";return;}
@@ -721,7 +746,7 @@
     let ok=0,miss=[];
     const stepRules={
       5:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
-      6:["bankName","bankBranch","accountOwner"],
+      6:["accountOwner"],
       7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
     if(step.id===5 && state.quick?.mfs){
@@ -741,6 +766,10 @@
         const input=lab?(lab.htmlFor?document.getElementById(lab.htmlFor):lab.querySelector('input[type="checkbox"]')):null;
         if(input&&!input.disabled){const wanted=assets.includes(asset);if(input.checked!==wanted)input.click();if(wanted)ok++;}else if(assets.includes(asset))miss.push("সম্পদ: "+asset);
       }
+    }
+    if(step.id===6){
+      if(await selectFirstDropdownOptionByLabel(["ব্যাংক শাখার নাম"]))ok++;
+      else miss.push("ব্যাংক শাখার নাম");
     }
     const keys=stepRules[step.id]||[];
     for(const key of keys){
