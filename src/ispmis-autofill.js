@@ -549,6 +549,7 @@
     }
     const stepRules = {
       2: ["marital", "religion"],
+      5: ["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
       6: ["bankBranch", "accountOwner"],
       7: ["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit","ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],
       8: ["health","govtJob","disability","socialSecurity","socialTraining"]
@@ -648,7 +649,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member")) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
@@ -697,6 +698,11 @@
       const key=b.dataset.pick, value=b.dataset.value;
       if(key==="assets"){const set=new Set(Array.isArray(state.quick.assets)?state.quick.assets:[]);set.has(value)?set.delete(value):set.add(value);state.quick.assets=[...set];}
       else state.quick[key]=value;
+      // Explicitly selected quick answers are opt-in values for the relevant rules.
+      const quickToRule={transgenderCount:"transgenderCount",socialAllowance:"socialAllowance",foreignMale:"foreignMale",foreignFemale:"foreignFemale",foreignTransgender:"foreignTransgender",trainingBenefit:"trainingBenefit"};
+      if(quickToRule[key]){state.values[quickToRule[key]]=value;state.rules[quickToRule[key]]=true;}
+      if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
+      if(key==="rooms"||key==="lpg"||key==="houseOwnership"){state.values[key]=value;state.rules[key]=true;}
       save();updateStepUi(detectStep());
     } else if(b.hasAttribute("data-copy-prompt")){
       const prompt="Extract Bangladeshi NID details exactly: Bengali name, English name, father, mother, DOB DD/MM/YYYY, NID. Do not guess unreadable text.";
