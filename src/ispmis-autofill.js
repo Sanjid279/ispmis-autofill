@@ -327,17 +327,41 @@
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা","সামাজিক নিরাপত্তা ভাতা"],
     socialTraining:["সমাজসেবা প্রশিক্ষণ","সমাজসেবা প্রশিক্ষণ"]
   };
-  $("#ispmis-af-run").addEventListener("click",()=>{
-    let ok=0,miss=[];
-    for(const [key,labels] of Object.entries(labelMap)){
-      if(!state.rules[key])continue;
-      const value=state.values[key];
-      if(value===undefined)continue;
-      const done=labels.some(label=>fillByLabel(label,value));
-      if(done)ok++;else miss.push(labels[0]);
+  function runCurrentStep() {
+    const step = detectStep();
+    const status = $("#ispmis-af-status");
+    if (!step) {
+      status.textContent = "ধাপ নিশ্চিত করা যায়নি। নিরাপত্তার জন্য কোনো তথ্য পূরণ করা হয়নি।";
+      return;
     }
-    $("#ispmis-af-status").textContent=`পূরণ হয়েছে: ${ok}টি। না পাওয়া/ম্যাপ করা হয়নি: ${miss.length}টি। সব ঘর নিজে যাচাই করুন।`;
-  });
+    if (step.id === 1) {
+      const result = fillApplicantStep1();
+      status.textContent = `Step 1: আবেদনকারীর তথ্য ${result.filled}টি পূরণ হয়েছে। ${result.missed.length}টি ফিল্ড মেলেনি। NID/DOB মূল কাগজের সঙ্গে মিলিয়ে নিন।`;
+      return;
+    }
+    if (step.id === 3 || step.id === 4 || step.id === 5 || step.id === 9) {
+      status.textContent = `Step ${step.id}-এ এখনো নির্ভরযোগ্য field mapping সম্পূর্ণ নয়। কোনো তথ্য পূরণ করা হয়নি।`;
+      return;
+    }
+    const stepRules = {
+      2: ["marital", "religion"],
+      6: ["bankBranch", "accountOwner"],
+      7: ["transgenderCount","socialAllowance","foreignMale","foreignFemale","foreignTransgender","trainingBenefit","ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],
+      8: ["health","govtJob","disability","socialSecurity","socialTraining"]
+    };
+    const keys = stepRules[step.id] || [];
+    let ok=0, miss=[];
+    for (const key of keys) {
+      if (!state.rules[key]) continue;
+      const labels = labelMap[key];
+      const value = state.values[key];
+      if (!labels || value === undefined) continue;
+      if (labels.some(label => fillByLabel(label,value))) ok++;
+      else miss.push(labels[0]);
+    }
+    status.textContent = `Step ${step.id}: ${ok}টি পূরণ হয়েছে, ${miss.length}টি ফিল্ড মেলেনি। পূরণ করা তথ্য যাচাই করুন।`;
+  }
+  $("#ispmis-af-run").addEventListener("click", runCurrentStep);
   $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
   panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
@@ -412,16 +436,7 @@
       $("#ispmis-af-ocr").value="";
       status.textContent="লেখা মুছে ফেলা হয়েছে।";
     } else if(id==="ispmis-af-run"){
-      const applicant=fillApplicantStep1();
-      let ok=applicant.filled,miss=[...applicant.missed];
-      for(const [key,labels] of Object.entries(labelMap)){
-        if(!state.rules[key]) continue;
-        const value=state.values[key];
-        if(value===undefined) continue;
-        if(labels.some(label=>fillByLabel(label,value))) ok++;
-        else miss.push(labels[0]);
-      }
-      status.textContent=`আবেদনকারীর তথ্য পূরণ: ${applicant.filled}টি। অন্য রুল: ${ok-applicant.filled}টি। মেলেনি: ${miss.length}টি। CAPTCHA/NID যাচাই নিজে করুন।`;
+      runCurrentStep();
     } else if(id==="ispmis-af-save-settings"){
       panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
       save(); status.textContent="সেটিংস সংরক্ষণ হয়েছে।";
