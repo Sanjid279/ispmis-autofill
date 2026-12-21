@@ -33,7 +33,7 @@
       marital: false, religion: false, addressSame: false, accountOwner: false, bankBranch: false, bankName: false, maleCount: false, femaleCount: false,
       transgenderCount: false, socialAllowance: false, foreignMale: false, foreignFemale: false,
       foreignTransgender: false, trainingBenefit: false, ethnic: false, residenceArea: false,
-      houseOwnership: false, separateKitchen: false, separateDining: false, roof: false,
+      houseOwnership: false, separateKitchen: false, separateDining: false, roof: false, householdCount:false, childrenCount:false, wall:false, toilet:false,
       water: false, cookingFuel: false, lpg: false, electricity: false, land: false,
       foreignResident: false, nonAgriWork: false, diesel: false, rooms: false,
       memberReligion: false, health: false, govtJob: false, disability: false,
@@ -43,7 +43,7 @@
       marital: "", religion: "ইসলাম", addressSame: "", accountOwner: "", bankBranch: "রূপগঞ্জ শাখা", bankName: "", maleCount: "", femaleCount: "",
       transgenderCount: "", socialAllowance: "", foreignMale: "", foreignFemale: "",
       foreignTransgender: "", trainingBenefit: "", ethnic: "", residenceArea: "",
-      houseOwnership: "", separateKitchen: "", separateDining: "", roof: "",
+      houseOwnership: "", separateKitchen: "", separateDining: "", roof: "", householdCount:"", childrenCount:"", wall:"", toilet:"",
       water: "", cookingFuel: "", lpg: "", electricity: "",
       land: "", foreignResident: "", nonAgriWork: "",
       diesel: "", rooms: "", health: "", govtJob: "", disability: "",
@@ -63,7 +63,7 @@
   state.familyCommon = { enabled: true, ...(state.familyCommon || {}) };
   state.selectedMember = Math.max(0, Number(state.selectedMember)||0);
   state.quick = state.quick || {};
-  if(!Array.isArray(state.quick.assets)) state.quick.assets=["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"];
+  if(!state.quick.assetsInitialized){state.quick.assetsInitialized=true;state.quick.assets=["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"];}
   state.expense = state.expense || { food:650, medical:400, housing:550, clothing:400, income:500, education:0, target:2500 };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
   // One-time safety migration: older releases shipped assumed household answers as ON defaults.
@@ -179,7 +179,7 @@
     electricity:"বিদ্যুৎ লাইনের উৎস", land:"মোট জমির পরিমাণ", foreignResident:"বিদেশে অবস্থানরত",
     nonAgriWork:"অকৃষি শ্রমিক", diesel:"কৃষি কাজে ডিজেল", rooms:"মোট রুম/কক্ষ", memberReligion:"সদস্যের ধর্ম",
     health:"স্বাস্থ্য অবস্থা", govtJob:"সরকারি চাকরি / MPO", disability:"প্রতিবন্ধী",
-    socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ/সুবিধা",
+    socialSecurity:"সামাজিক নিরাপত্তা ভাতা", socialTraining:"সমাজসেবা প্রশিক্ষণ/সুবিধা", householdCount:"খানার সদস্য সংখ্যা", childrenCount:"খানার শিশু সংখ্যা", wall:"প্রধান ঘরের দেয়াল", toilet:"পায়খানা/টয়লেটের ধরন",
     educationBudget:"শিক্ষা খাত", keepOtherZero:"সঞ্চয়, ঋণ ও অন্যান্য ০ রাখা"
   };
   const valueNames = {
@@ -201,16 +201,8 @@
     maleCount:["0","1","2","3","4","5","6"], femaleCount:["0","1","2","3","4","5","6"], transgenderCount:["0","1","2","3","4","5","6"],
     socialAllowance:["না","হ্যাঁ"], foreignMale:["0","1","2","3","4","5","6"],
     foreignFemale:["0","1","2","3","4","5","6"], foreignTransgender:["0","1","2","3","4","5","6"],
-    trainingBenefit:["না","হ্যাঁ"], ethnic:["না","হ্যাঁ"],
-    residenceArea:["পৌরসভা","সিটি কর্পোরেশন","গ্রাম/ইউনিয়ন"],
-    houseOwnership:["ভাড়া","নিজস্ব","সরকারি"],
-    separateKitchen:["না","হ্যাঁ"], separateDining:["না","হ্যাঁ"],
-    roof:["ইট/সিমেন্ট","টিন","খড়/অন্যান্য"], water:["টিউবওয়েল","সরবরাহকৃত পানি","অন্যান্য"],
-    cookingFuel:["সাপ্লাই গ্যাস","এলপিজি","কাঠ","বিদ্যুৎ","অন্যান্য"],
-    lpg:["0","5","10","15","20"], electricity:["জাতীয় গ্রিড","সোলার","জেনারেটর","বিদ্যুৎ নেই"],
-    land:["ভূমিহীন/নেই","1-5 শতক","5-10 শতক","10 শতকের বেশি"],
-    foreignResident:["না","হ্যাঁ"], nonAgriWork:["অকৃষি খাতে শ্রম","কৃষি শ্রম","অন্যান্য"],
-    diesel:["0","5","10","15","20"], rooms:["1","2","3","4","5","6+"],
+    trainingBenefit:["না","হ্যাঁ"],
+    householdCount:["1","2","3","4","5","6"], childrenCount:["0","1","2","3","4","5"],
     memberReligion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
     health:["কর্মক্ষম","অসুস্থ","প্রতিবন্ধী"], govtJob:["না","হ্যাঁ"],
     disability:["না","হ্যাঁ"], socialSecurity:["না","হ্যাঁ"],
@@ -218,7 +210,7 @@
   };
   const escRule=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   $("#ispmis-af-rules-count").textContent=Object.keys(ruleNames).length+"/"+Object.keys(ruleNames).length;
-  const ruleStep={marital:2,religion:2,addressSame:4,maleCount:5,femaleCount:5,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,bankName:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
+  const ruleStep={marital:2,religion:2,addressSame:4,maleCount:5,femaleCount:5,transgenderCount:5,socialAllowance:5,foreignMale:5,foreignFemale:5,foreignTransgender:5,trainingBenefit:5,accountOwner:6,bankBranch:6,bankName:6,ethnic:7,residenceArea:7,houseOwnership:7,separateKitchen:7,separateDining:7,roof:7,water:7,cookingFuel:7,lpg:7,electricity:7,land:7,foreignResident:7,nonAgriWork:7,diesel:7,rooms:7,householdCount:7,childrenCount:7,wall:7,toilet:7,memberReligion:8,health:8,govtJob:8,disability:8,socialSecurity:8,socialTraining:8,educationBudget:9,keepOtherZero:9};
   const ruleStepTitle={2:"ধাপ ২ — ব্যক্তিগত তথ্য",4:"ধাপ ৪ — যোগাযোগের তথ্য",5:"ধাপ ৫ — প্রোগ্রাম অনুযায়ী তথ্য",6:"ধাপ ৬ — ব্যাংক/এমএফএস তথ্য",7:"ধাপ ৭ — যোগ্যতার অন্যান্য তথ্য",8:"ধাপ ৮ — পারিবারিক তথ্য",9:"ধাপ ৯ — অর্থ ব্যবহার"};
   const groups={}; Object.entries(ruleNames).forEach(([k,n])=>{const id=ruleStep[k]||0;(groups[id]??=[]).push([k,n]);});
   $("#ispmis-af-rules").innerHTML=Object.entries(groups).sort((a,b)=>Number(a[0])-Number(b[0])).map(([id,items])=>'<section class="card"><b>'+(ruleStepTitle[id]||"অন্যান্য")+'</b><div class="muted">এই সেটিংস এই ধাপের AutoFill-এর জন্য।</div>'+items.map(([k,n])=>{
@@ -787,14 +779,14 @@
     const stepRules={
       5:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],
       6:["accountOwner"],
-      7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
+      7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms","householdCount","childrenCount","wall","toilet"]
     };
     if(step.id===5 && state.quick?.mfs){
       if(!await applyDropdownLabelList(["খানা প্রধানের প্রদত্ত মোবাইল নাম্বারটি নিম্নবর্ণিত মোবাইল ব্যাংকিং-এ কোন হিসাব নম্বর আছে কি?"],state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
       else ok++;
     }
     if(step.id===7){
-      const quickLabels={householdCount:["খানার সদস্য সংখ্যা"],childrenCount:["খানার শিশু সংখ্যা"],wall:["খানার প্রধান ঘরের দেয়াল কি দিয়ে তৈরী?"],toilet:["খানার সদস্যগণ কি ধরণের পায়খানা/টয়লেট ব্যবহার করে?"]};
+      const quickLabels={};
       for(const [key,labels] of Object.entries(quickLabels)){
         const value=String(state.quick?.[key]??"").trim();if(!value)continue;
         if(await applyStep7LabelList(labels,value))ok++;else miss.push(labels[0]);
@@ -886,7 +878,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse")) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.dataset.moreAssets) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
@@ -942,6 +934,7 @@
       if(key==="addressSame"){state.values.addressSame=value;state.rules.addressSame=true;}
       if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
       if(key==="rooms"||key==="lpg"||key==="houseOwnership"||key==="maleCount"||key==="femaleCount"||key==="bankBranch"){state.values[key]=value;state.rules[key]=true;}
+      if(key==="householdCount"||key==="childrenCount"){state.values[key]=value;state.rules[key]=true;}
       if(key==="householdCount"){const count=Math.max(1,Math.min(6,Number(value)||1));while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);state.quick.householdCount=String(count);}
       save();updateStepUi(detectStep());
     } else if(b.hasAttribute("data-copy-prompt")){
@@ -976,6 +969,7 @@
       if(el.dataset.quick==="village")state.village=el.value;
       if(el.dataset.quick==="bankBranch"){state.bankBranch=el.value;state.values.bankBranch=el.value;state.rules.bankBranch=!!el.value;}
       if(el.dataset.quick==="bankName"){state.bankName=el.value;state.values.bankName=el.value;state.rules.bankName=!!el.value;}
+      if(["wall","toilet"].includes(el.dataset.quick)){state.values[el.dataset.quick]=el.value;state.rules[el.dataset.quick]=!!el.value;}
       if(el.dataset.quick==="houseOwnership"){state.values.houseOwnership=el.value;state.rules.houseOwnership=!!el.value;}
       save();e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-member-count"){
