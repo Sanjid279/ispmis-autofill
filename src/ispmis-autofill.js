@@ -376,7 +376,7 @@
     }
     if (step.id === 1) {
       const result = fillApplicantStep1();
-      status.textContent = `Step 1: আবেদনকারীর তথ্য ${result.filled}টি পূরণ হয়েছে। ${result.missed.length}টি ফিল্ড মেলেনি। NID/DOB মূল কাগজের সঙ্গে মিলিয়ে নিন।`;
+      status.textContent = `Step 1: ${result.filled}টি নামের ফিল্ড পূরণ হয়েছে। ${result.missed.length}টি নামের ফিল্ডে তথ্য/মিল পাওয়া যায়নি। NID ও জন্মতারিখ পোর্টালের যাচাইকরণ-নির্ভর—ম্যানুয়ালি মূল কাগজের সঙ্গে মিলিয়ে নিন.`;
       return;
     }
     if (step.id === 8) { saveFamilyMemberInputs(); const result=fillFamilyCards(); status.textContent='Step 8: '+result.ok+'টি ফিল্ড পূরণ হয়েছে। '+result.miss.length+'টি বাদ/মেলেনি। '+result.miss.slice(0,5).join(' | ')+'. তথ্য যাচাই করুন।'; return; }
