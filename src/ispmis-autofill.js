@@ -619,6 +619,13 @@
     govtJob:["সরকারি চাকরি","সরকারি চাকুরিজীবী/MPO"], disability:["প্রতিবন্ধী","প্রতিবন্ধিতা"],
     socialSecurity:["সামাজিক নিরাপত্তা ভাতা"], socialTraining:["সমাজসেবা প্রশিক্ষণ","প্রশিক্ষণ বা আর্থিক সুবিধা"]
   };
+  async function applyLabelList(labels,value){
+    for(const label of labels||[]){
+      if(await chooseVuetifyByLabel(label,value))return true;
+      if(fillByLabel(label,value))return true;
+    }
+    return false;
+  }
   async function runCurrentStep() {
     const step=detectStep(),status=$("#ispmis-af-status");
     if(!step){status.textContent="ধাপ শনাক্ত হয়নি; AutoFill চালানো হয়নি।";return;}
@@ -642,10 +649,10 @@
     if(step.id===4){
       let ok=0,miss=[];
       const postal=String(state.quick?.postalCode??state.postalCode??"").trim(),village=String(state.quick?.village??state.village??"").trim();
-      if(postal){if(fillByLabel("পোস্ট কোড",postal))ok++;else miss.push("পোস্ট কোড");}
-      if(village){if(fillByLabel("গ্রাম/বাড়ি নং",village)||fillByLabel("গ্রাম/বাড়ি নং",village))ok++;else miss.push("গ্রাম/বাড়ি নং");}
+      if(postal){if(await applyLabelList(["পোস্ট কোড"],postal))ok++;else miss.push("পোস্ট কোড");}
+      if(village){if(await applyLabelList(["গ্রাম/বাড়ি নং","গ্রাম/বাড়ি নং"],village))ok++;else miss.push("গ্রাম/বাড়ি নং");}
       const same=state.quick?.addressSame;
-      if(same){if(fillByLabel("তথ্য সংগ্রহের ঠিকানা একই",same))ok++;else miss.push("ঠিকানা একই");}
+      if(same){if(await applyLabelList(["তথ্য সংগ্রহের ঠিকানা একই"],same))ok++;else miss.push("ঠিকানা একই");}
       status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ");return;
     }
     if(step.id===9){
@@ -653,7 +660,7 @@
       const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"],income:["আয়বর্ধক","আয়বর্ধক খাতে"],education:["শিক্ষা","শিক্ষা খাতে"]};
       for(const [key,labels] of Object.entries(expenseLabels)){
         const value=String(Number(e[key])||0);
-        if(labels.some(label=>fillByLabel(label,value)))ok++;else if(Number(value)>0)miss.push(labels[0]);
+        if(await applyLabelList(labels,value))ok++;else if(Number(value)>0)miss.push(labels[0]);
       }
       status.textContent=step.title+": "+ok+"টি বরাদ্দ পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ")+"। মোট বরাদ্দ "+Object.keys(expenseLabels).reduce((n,k)=>n+(Number(e[k])||0),0)+"৳; পোর্টালে মিলিয়ে নিন।";return;
     }
@@ -663,20 +670,21 @@
       7:["ethnic","residenceArea","houseOwnership","separateKitchen","separateDining","roof","water","cookingFuel","lpg","electricity","land","foreignResident","nonAgriWork","diesel","rooms"]
     };
     if(step.id===6 && state.quick?.mfs){
-      if(!fillByLabel("মোবাইল ব্যাংকিং",state.quick.mfs)&&!fillByLabel("মোবাইল ফাইন্যান্সিয়াল সার্ভিস",state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
+      if(!await applyLabelList(["মোবাইল ব্যাংকিং","মোবাইল ফাইন্যান্সিয়াল সার্ভিস"],state.quick.mfs))miss.push("মোবাইল ব্যাংকিং");
       else ok++;
     }
     if(step.id===7){
       const quickLabels={householdCount:["খানার সদস্য সংখ্যা","খানার সদস্য"],childrenCount:["শিশু সংখ্যা","সন্তান সংখ্যা"],floor:["মেঝের ধরন","ফ্লোরের ধরন"],wall:["প্রধান ঘরের দেয়াল","ঘরের দেয়াল"],toilet:["পায়খানার ধরন","টয়লেটের ধরন"]};
       for(const [key,labels] of Object.entries(quickLabels)){
         const value=String(state.quick?.[key]??"").trim();if(!value)continue;
-        if(labels.some(label=>fillByLabel(label,value)))ok++;else miss.push(labels[0]);
+        if(await applyLabelList(labels,value))ok++;else miss.push(labels[0]);
       }
       const assets=Array.isArray(state.quick?.assets)?state.quick.assets:[];
-      for(const asset of assets){
+      const allAssets=["মোবাইল","পাখা","টিউবওয়েল","আলমারি","ফ্রিজ","খাট","টিভি","ডিশ","হিটার"];
+      for(const asset of allAssets){
         const lab=[...document.querySelectorAll("label")].find(x=>!panel.contains(x)&&visible(x)&&norm(x.textContent)===norm(asset));
         const input=lab?(lab.htmlFor?document.getElementById(lab.htmlFor):lab.querySelector('input[type="checkbox"]')):null;
-        if(input&&!input.disabled){if(!input.checked)input.click();ok++;}else miss.push("সম্পদ: "+asset);
+        if(input&&!input.disabled){const wanted=assets.includes(asset);if(input.checked!==wanted)input.click();if(wanted)ok++;}else if(assets.includes(asset))miss.push("সম্পদ: "+asset);
       }
     }
     const keys=stepRules[step.id]||[];
