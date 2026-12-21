@@ -220,11 +220,12 @@
   }
   const stepLabel = () => {const s=detectStep();return s?.title || "ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";};
   function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");$("#ispmis-af-step").textContent=stepLabel();}
-  tick(); const timer=setInterval(tick,1000);
-  const observer=new MutationObserver(()=>tick());
-  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  // Timer-only updates: observing document.body here would observe
+  // our own panel text updates and can create a recursive mutation loop.
+  tick();
+  const timer=setInterval(tick,1000);
   window.__ISPMIS_AF_CLEANUP__ = () => {
-    clearInterval(timer); observer.disconnect();
+    clearInterval(timer);
     panel.remove(); style.remove();
     window.__ISPMIS_AF_STARTED__ = false;
     window.__ISPMIS_AF_PANEL__ = null;
