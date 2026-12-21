@@ -62,14 +62,14 @@
 
   const style = document.createElement("style");
   style.textContent = `
-  #ispmis-af{position:fixed;z-index:2147483646;top:${state.y}px;right:16px;width:340px;max-width:calc(100vw - 20px);max-height:88vh;overflow:hidden;background:#f8fafc;color:#172033;border:1px solid #cbd5e1;border-radius:15px;box-shadow:0 12px 38px #0004;font:14px/1.4 system-ui,sans-serif;transform:scale(${state.scale});transform-origin:top right}
+  #ispmis-af{position:fixed;z-index:2147483647;pointer-events:auto;isolation:isolate;top:${state.y}px;right:16px;width:340px;max-width:calc(100vw - 20px);max-height:88vh;overflow:hidden;background:#f8fafc;color:#172033;border:1px solid #cbd5e1;border-radius:15px;box-shadow:0 12px 38px #0004;font:14px/1.4 system-ui,sans-serif;transform:scale(${state.scale});transform-origin:top right}
   #ispmis-af[data-theme="carbon"]{background:#101820;color:#e5edf5;border-color:#334155}
   #ispmis-af[data-theme="sage"]{background:#edf5ef;color:#20392a}
   #ispmis-af[data-theme="frost"]{background:#eef5ff;color:#182b48}
-  #ispmis-af *{box-sizing:border-box} #ispmis-af button,#ispmis-af input,#ispmis-af select{font:inherit}
+  #ispmis-af *{box-sizing:border-box} #ispmis-af button,#ispmis-af input,#ispmis-af select,#ispmis-af textarea{font:inherit;pointer-events:auto;touch-action:manipulation} #ispmis-af textarea,#ispmis-af input{user-select:text;-webkit-user-select:text;touch-action:pan-y}
   #ispmis-af header{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#101d3c;color:white;cursor:move;font-weight:700}
   #ispmis-af header button{background:#25385e;color:white;border:0;border-radius:7px;padding:4px 8px}
-  #ispmis-af .body{touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 48px)}
+  #ispmis-af .body{pointer-events:auto;touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 48px)}
   #ispmis-af .tabs{display:flex;gap:6px;margin-bottom:8px} #ispmis-af .tabs button{flex:1}
   #ispmis-af button{border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;background:#fff;color:#172033;cursor:pointer}
   #ispmis-af button.primary{background:#123b70;color:#fff;border-color:#123b70}
@@ -264,26 +264,38 @@
   $("#ispmis-af-close").onclick=()=>{clearInterval(timer);observer.disconnect();panel.remove();style.remove();window.__ISPMIS_AF_STARTED__=false;};
   let drag=null;
   const dragBar=$("#ispmis-af-drag");
+  const movePanel=(clientX,clientY)=>{
+    if(!drag)return;
+    const w=panel.offsetWidth, h=panel.offsetHeight;
+    const left=Math.max(0,Math.min(window.innerWidth-w,clientX-drag.dx));
+    const top=Math.max(0,Math.min(window.innerHeight-h,clientY-drag.dy));
+    panel.style.left=left+"px"; panel.style.right="auto"; panel.style.top=top+"px";
+  };
   dragBar.addEventListener("pointerdown",e=>{
-    if(e.target.closest("button")) return;
-    e.preventDefault();
+    if(e.target.closest("button"))return;
     const r=panel.getBoundingClientRect();
     drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
     try{dragBar.setPointerCapture(e.pointerId);}catch{}
   });
-  dragBar.addEventListener("pointermove",e=>{
-    if(!drag)return;
-    const w=panel.getBoundingClientRect().width, h=panel.getBoundingClientRect().height;
-    const left=Math.max(0,Math.min(window.innerWidth-w,e.clientX-drag.dx));
-    const top=Math.max(0,Math.min(window.innerHeight-h,e.clientY-drag.dy));
-    panel.style.left=left+"px"; panel.style.right="auto"; panel.style.top=top+"px";
-  });
+  dragBar.addEventListener("pointermove",e=>movePanel(e.clientX,e.clientY));
   const stopDrag=()=>{
-    if(!drag)return; drag=null;
-    const r=panel.getBoundingClientRect(); state.x=Math.max(0,r.left); state.y=Math.max(0,r.top); save();
+    if(!drag)return;drag=null;
+    const r=panel.getBoundingClientRect();state.x=Math.max(0,r.left);state.y=Math.max(0,r.top);save();
   };
   dragBar.addEventListener("pointerup",stopDrag);
   dragBar.addEventListener("pointercancel",stopDrag);
+  dragBar.addEventListener("touchstart",e=>{
+    if(e.target.closest("button"))return;
+    const t=e.touches[0],r=panel.getBoundingClientRect();
+    drag={dx:t.clientX-r.left,dy:t.clientY-r.top};
+  },{passive:true});
+  dragBar.addEventListener("touchmove",e=>{
+    if(!drag)return;
+    const t=e.touches[0];movePanel(t.clientX,t.clientY);
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  dragBar.addEventListener("touchend",stopDrag);
+  dragBar.addEventListener("touchcancel",stopDrag);
   window.addEventListener("pointerup",stopDrag);
   save();
 })();
