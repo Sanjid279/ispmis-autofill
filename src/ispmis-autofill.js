@@ -111,6 +111,7 @@
   #ispmis-af .rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #94a3b833}
   #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
   #ispmis-af .hidden{display:none!important}\n  #ispmis-af .step8-member-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}\n  #ispmis-af .step8-member-chip{padding:6px 3px;font-size:11px;white-space:normal;min-width:0}
+  #ispmis-af .step8-member-fields{display:grid;gap:5px;margin-top:6px} #ispmis-af .step8-member-fields label{margin:3px 0 2px;font-size:11px} #ispmis-af .step8-member-fields select{padding:6px;font-size:11px;min-width:0} #ispmis-af .step8-three,#ispmis-af .step8-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px} #ispmis-af .step8-three{grid-template-columns:1.2fr .8fr 1fr} #ispmis-af .step8-income-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px} #ispmis-af .step8-income-nav button{padding:5px 1px;font-size:10px}
   #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
   #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
   /* Step 7 compact, touch-friendly layout only */
@@ -297,7 +298,7 @@
     ["nid","জাতীয় পরিচিতি নম্বর"],["birthReg","জন্মনিবন্ধন নম্বর"],["relation","সম্পর্ক"],["gender","লিঙ্গ"],["marital","বৈবাহিক অবস্থা"],
     ["student","বর্তমানে শিক্ষার্থী"],["literacy","পড়তে লিখতে পারেন"],["education","শিক্ষাগত যোগ্যতা"],["occupation","জীবিকা / পেশা"],["annualIncome","বাৎসরিক আয়"]
   ];
-  const memberOptions={relation:["স্বামী","পুত্র","কন্যা","পিতা","মাতা"],gender:["পুরুষ","নারী"],marital:["বিবাহিত","অবিবাহিত","বিধবা"],student:["হ্যাঁ","না"],literacy:["পড়া+লেখা","শুধু পড়া","কোনোটিই না"],education:["নিরক্ষর","প্লে/নার্সারি","১ম","১ম-৪র্থ","৫ম/পিইসি","৬ষ্ঠ-৭ম","৮ম/জেএসসি","৯ম","এসএসসি","এইচএসসি"],occupation:["গৃহিণী","ছাত্র/ছাত্রী","কৃষিকাজ","দিনমজুর","ব্যবসা","বেসরকারি চাকরি","সরকারি চাকরি","অসুস্থ","গার্মেন্টস শ্রমিক","গৃহকর্মী"],annualIncome:["0","20000","50000","75000","90000","100000","105000","120000","135000","150000","180000","210000","240000","270000","300000"]};
+  const memberOptions={relation:["স্বামী","পুত্র","কন্যা","পিতা","মাতা"],gender:["পুরুষ","নারী"],marital:["বিবাহিত","অবিবাহিত","বিধবা"],student:["হ্যাঁ","না"],literacy:["পড়তে ও লিখতে পারেন","শুধু পড়তে পারেন","কোনোটিই পারেন না"],education:["নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি","প্লে / নার্সারি / কেজি / প্রাক-প্রাথমিক","১ম শ্রেণির শিক্ষার্থী","১ম–৪র্থ শ্রেণি পাশ","৫ম/পিইসি/ইবতেদায়ী","৬ষ্ঠ–৭ম","অষ্টম শ্রেণি / জেএসসি / জেডিসি","৯ম","এসএসসি / দাখিল / ও-লেভেল","এইচএসসি / আলিম / এ-লেভেল","স্নাতক (সম্মান)","স্নাতকোত্তর / কামিল","পিএইচডি","এমবিবিএস/বিডিএস","নার্সিং/মিডওয়াইফারি","ইঞ্জিনিয়ারিং (বিএসসি+)","ডিপ্লোমা","উপানুষ্ঠানিক","অন্যান্য"],occupation:["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","ব্যবসা","বেসরকারি চাকরি","সরকারি চাকরি","কৃষি/অকৃষি দিনমজুর","গার্মেন্টস কর্মী","রিকশা/ভ্যানচালক","পরিবহন শ্রমিক","হোটেল/রেস্টুরেন্ট কর্মী","গৃহকর্মী","ছাত্র/ছাত্রী","শিক্ষানবিশ","বেকার","অবসরপ্রাপ্ত/পেনশনভোগী","বয়স্ক/অক্ষম/অসুস্থ","গৃহিণী","প্রযোজ্য নয়(শিশুদের ক্ষেত্রে)","অন্যান্য"],health:["কর্মক্ষম","সম্পূর্ণ অক্ষম","আংশিক কর্মক্ষম","প্রতিবন্ধী"],annualIncome:["0","6000","12000","20000","24000","120000","180000"]};
   const commonMemberKeys=["relation","gender","marital","student","literacy","education","occupation","annualIncome"];
   const memberOptionText=(key,value)=>key==="annualIncome"?({"0":"0","20000":"20k","50000":"50k","75000":"75k","90000":"90k","100000":"100k","105000":"105k","120000":"120k","135000":"135k","150000":"150k","180000":"180k","210000":"210k","240000":"240k","270000":"270k","300000":"300k"}[String(value)]||String(value)):String(value);
   const memberLabels={relation:["সম্পর্ক","সদস্যের সাথে সম্পর্ক"],gender:["লিঙ্গ","লিঙ্গ নির্বাচন"],marital:["বৈবাহিক অবস্থা"],student:["বর্তমানে শিক্ষার্থী","শিক্ষার্থী কি না"],literacy:["পড়তে লিখতে পারেন","পড়তে ও লিখতে পারেন"],education:["শিক্ষাগত যোগ্যতা"],occupation:["জীবিকা","পেশা","জীবিকা / পেশা"],annualIncome:["বাৎসরিক আয়","বার্ষিক আয়"],nid:["জাতীয় পরিচিতি নম্বর","এনআইডি"],birthReg:["জন্মনিবন্ধন নম্বর"]};
@@ -312,15 +313,19 @@
     state.familyMembers=state.familyMembers.slice(0,count);
     if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
-    const active=state.selectedMember;
+    const active=state.selectedMember,m=state.familyMembers[active]||{};
+    const field=(key,label)=>renderMemberField(m,active,key,label);
     host.innerHTML='<div class="step7-rule-list step8-member-nav">'+nav+'</div>'+
-      (active===0?'<div class="muted" style="margin-top:6px">সদস্য ১-এর আগের OCR তথ্য অপরিবর্তিত থাকবে।</div>':
-      '<label style="margin-top:7px">সদস্য '+(active+1)+'-এর OCR তথ্য</label>'+
-      '<textarea data-member-ocr="'+active+'" style="width:100%;height:58px;padding:7px;border:1px solid #b9c5d4;border-radius:7px" placeholder="OCR লেখা এখানে Paste করুন"></textarea>'+
-      '<button type="button" class="primary" data-member-parse="'+active+'" style="width:100%;margin-top:5px">Submit করুন</button>'+
-      '<label style="margin-top:7px">বাৎসরিক আয়</label>'+
-      '<input data-member-index="'+active+'" data-member-field="annualIncome" inputmode="numeric" placeholder="টাকার পরিমাণ" value="'+String(state.familyMembers[active]?.annualIncome||'')+'" style="width:100%">'+
-      '<div class="step8-income-nav">'+[["6K","6000"],["12K","12000"],["20K","20000"],["24K","24000"],["120K","120000"],["180K","180000"]].map(([t,v])=>'<button type="button" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>');
+      (active===0?'<div class="muted" style="margin-top:4px">সদস্য ১-এর আগের OCR তথ্য অপরিবর্তিত থাকবে।</div>':
+      '<label style="margin-top:6px">সদস্য '+(active+1)+'-এর OCR তথ্য</label>'+
+      '<textarea data-member-ocr="'+active+'" style="width:100%;height:52px;padding:7px;border:1px solid #b9c5d4;border-radius:7px" placeholder="OCR লেখা এখানে Paste করুন"></textarea>'+
+      '<button type="button" class="primary" data-member-parse="'+active+'" style="width:100%;margin-top:4px">Submit করুন</button>')+
+      '<div class="step8-member-fields">'+
+      '<div class="step8-three">'+field("relation","খানাপ্রধানের সাথে সম্পর্ক")+field("gender","লিঙ্গ")+field("marital","বৈবাহিক অবস্থা")+'</div>'+
+      '<div class="step8-two">'+field("literacy","পড়তে লিখতে পারেন")+field("education","শিক্ষাগত যোগ্যতা")+'</div>'+
+      '<div class="step8-two">'+field("student","বর্তমানে শিক্ষার্থী? (৩–৩৪ বছর)")+field("occupation","জীবিকা/পেশা")+'</div>'+
+      '<div class="step8-two">'+field("health","স্বাস্থ্য অবস্থা/কর্মক্ষমতা")+field("annualIncome","বাৎসরিক আয়")+'</div>'+
+      '<div class="step8-income-nav">'+[["6K","6000"],["12K","12000"],["20K","20000"],["24K","24000"],["120K","120000"],["180K","180000"]].map(([t,v])=>'<button type="button" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div></div>';
   }
   async function fillFamilyCards() {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
@@ -330,7 +335,9 @@
     let ok=0,miss=[];
     for(let i=0;i<cards.length;i++){
       const card=cards[i];
+      const member=state.familyMembers[i]||{};
       const targets={
+        relation:{labels:["খানাপ্রধানের সাথে সম্পর্ক"],value:member.relation},gender:{labels:["লিঙ্গ"],value:member.gender},marital:{labels:["বৈবাহিক অবস্থা"],value:member.marital},student:{labels:["বর্তমানে শিক্ষার্থী"],value:member.student,yesNo:true},literacy:{labels:["পড়তে লিখতে পারেন"],value:member.literacy},education:{labels:["শিক্ষাগত যোগ্যতা"],value:member.education},occupation:{labels:["জীবিকা/পেশা"],value:member.occupation},healthMember:{labels:["স্বাস্থ্য অবস্থা/কর্মক্ষমতা"],value:member.health},annualIncome:{labels:["বাৎসরিক আয়"],value:member.annualIncome},
         govtJob:{labels:['সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না'],value:state.values.govtJob,yesNo:true,common:true},
         disability:{labels:['সদস্য প্রতিবন্ধী কিনা'],value:state.values.disability,yesNo:true,common:true},
         socialSecurity:{labels:['সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?'],value:state.values.socialSecurity,yesNo:true,common:true},
@@ -1061,6 +1068,12 @@
     } else if(el.matches("[data-member-select]")){
       state.selectedMember=el.value==="all"?-1:Number(el.value);panel.querySelectorAll("[data-member-card]").forEach(card=>card.style.display=state.selectedMember===-1||Number(card.dataset.memberCard)===state.selectedMember?"":"none");save();e.stopImmediatePropagation();
     } else if(el.matches("[data-member-index][data-member-field]")){
+      const idx=Number(el.dataset.memberIndex),key=el.dataset.memberField;
+      if(state.familyMembers[idx]&&key==="relation"){
+        const map={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","অবিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]};
+        const pair=map[el.value];if(pair){state.familyMembers[idx].gender=pair[0];state.familyMembers[idx].marital=pair[1];}
+        renderFamilyMembers();
+      }
       saveFamilyMemberInputs();
       $("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";
       e.stopImmediatePropagation();
