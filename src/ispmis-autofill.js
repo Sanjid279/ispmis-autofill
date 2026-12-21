@@ -256,6 +256,56 @@
   };
   window.__ISPMIS_AF_PANEL__ = panel;
 
+
+  // Step 1 applicant identity fields: only fill values explicitly parsed by the user.
+  function fillApplicantStep1() {
+    const p = state.profile || {};
+    const aliases = {
+      nameBn: ["আবেদনকারীর নাম (বাংলা)", "নাম (বাংলা)", "পূর্ণ নাম বাংলা", "বাংলা নাম", "applicant name bangla", "full name bangla"],
+      nameEn: ["আবেদনকারীর নাম (ইংরেজি)", "নাম (ইংরেজি)", "পূর্ণ নাম ইংরেজি", "ইংরেজি নাম", "applicant name english", "full name english"],
+      nid: ["জাতীয় পরিচিতি নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "জাতীয় পরিচয়পত্র নম্বর", "এনআইডি নম্বর", "nid number", "national id"],
+      dob: ["জন্ম তারিখ", "জন্মতারিখ", "date of birth", "birth date"]
+    };
+    const fields = [...document.querySelectorAll("input:not([type=hidden]),textarea")]
+      .filter(el => visible(el) && !["password","file","checkbox","radio","submit","button"].includes((el.type||"").toLowerCase()));
+    const describe = el => norm([
+      el.labels?.length ? [...el.labels].map(x=>x.innerText).join(" ") : "",
+      el.getAttribute("aria-label"), el.getAttribute("placeholder"),
+      el.getAttribute("name"), el.id,
+      el.parentElement?.innerText?.slice(0,100) || ""
+    ].filter(Boolean).join(" "));
+    let filled=0; const missed=[];
+    for (const [key, names] of Object.entries(aliases)) {
+      const value=p[key];
+      if (!value) continue;
+      const target=names.map(norm);
+      let best=null, bestScore=0;
+      for (const el of fields) {
+        if (el.dataset.ispmisFilled==="1") continue;
+        const desc=describe(el);
+        let score=0;
+        for (const a of target) {
+          if (desc===a) score=Math.max(score,100);
+          else if (desc.includes(a)) score=Math.max(score,80);
+          else if (a.length>5 && a.split(" ").filter(t=>t.length>2 && desc.includes(t)).length>=2) score=Math.max(score,50);
+        }
+        if (key==="dob" && el.type==="date") score=Math.max(score,score+10);
+        if (key==="nid" && (el.name||"").toLowerCase().includes("nid")) score=Math.max(score,90);
+        if (score>bestScore) {best=el;bestScore=score;}
+      }
+      if (best && bestScore>=50) {
+        let v=String(value);
+        if (key==="dob" && best.type==="date") {
+          const m=v.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+          if(m) v=`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+        }
+        if (key==="nid" && !/^\\d{10}$|^\\d{13}$|^\\d{17}$/.test(v)) { missed.push("NID (সংখ্যা যাচাই হয়নি)"); continue; }
+        setNative(best,v); best.dataset.ispmisFilled="1"; filled++;
+      } else missed.push(names[0]);
+    }
+    return {filled,missed};
+  }
+
   const labelMap = {
     marital:["বৈবাহিক অবস্থা","বৈবাহিক অবস্থা"], religion:["ধর্ম","ধর্ম"],
     bankBranch:["ব্যাংক শাখা","ব্যাংক শাখা"], accountOwner:["অ্যাকাউন্টের মালিকানা","অ্যাকাউন্টের মালিকানা"],
@@ -359,7 +409,8 @@
       $("#ispmis-af-ocr").value="";
       status.textContent="লেখা মুছে ফেলা হয়েছে।";
     } else if(id==="ispmis-af-run"){
-      let ok=0,miss=[];
+      const applicant=fillApplicantStep1();
+      let ok=applicant.filled,miss=[...applicant.missed];
       for(const [key,labels] of Object.entries(labelMap)){
         if(!state.rules[key]) continue;
         const value=state.values[key];
@@ -367,7 +418,7 @@
         if(labels.some(label=>fillByLabel(label,value))) ok++;
         else miss.push(labels[0]);
       }
-      status.textContent=`পূরণ হয়েছে: ${ok}টি। মেলেনি: ${miss.length}টি। ফর্মের প্রতিটি তথ্য নিজে যাচাই করুন।`;
+      status.textContent=`আবেদনকারীর তথ্য পূরণ: ${applicant.filled}টি। অন্য রুল: ${ok-applicant.filled}টি। মেলেনি: ${miss.length}টি। CAPTCHA/NID যাচাই নিজে করুন।`;
     } else if(id==="ispmis-af-save-settings"){
       panel.querySelectorAll("[data-default]").forEach(el=>state[el.dataset.default]=el.value);
       save(); status.textContent="সেটিংস সংরক্ষণ হয়েছে।";
