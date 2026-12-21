@@ -40,7 +40,7 @@
       socialSecurity: false, socialTraining: false, educationBudget: false, keepOtherZero: false
     },
     values: {
-      marital: "", religion: "ইসলাম", accountOwner: "", bankBranch: "রূপগঞ্জ",
+      marital: "", religion: "ইসলাম", addressSame: "", accountOwner: "", bankBranch: "রূপগঞ্জ",
       transgenderCount: "", socialAllowance: "", foreignMale: "", foreignFemale: "",
       foreignTransgender: "", trainingBenefit: "", ethnic: "", residenceArea: "",
       houseOwnership: "", separateKitchen: "", separateDining: "", roof: "",
@@ -193,6 +193,7 @@
   };
   const ruleOptions = {
     marital:["বিবাহিত","অবিবাহিত","বিধবা","তালাকপ্রাপ্ত"],
+    addressSame:["হ্যাঁ","না"],
     religion:["ইসলাম","হিন্দু","বৌদ্ধ","খ্রিস্টান","অন্যান্য"],
     accountOwner:["নিজ","স্বামী/স্ত্রী","অন্য"],
     transgenderCount:["0","1","2","3","4","5","6"],
@@ -238,6 +239,7 @@
   ];
   function renderFamilyMembers() {
     const host=$("#ispmis-af-member-forms"); if(!host)return;
+    if(!state.familyMembers.length){state.familyMembers.push({});save();}
     host.innerHTML=state.familyMembers.map((m,i)=>`
       <div class="card" data-member-card="${i}">
         <div class="row" style="align-items:center"><b>সদস্য ${i+1}</b><button type="button" data-remove-member="${i}">বাদ দিন</button></div>
@@ -651,7 +653,7 @@
       const postal=String(state.quick?.postalCode??state.postalCode??"").trim(),village=String(state.quick?.village??state.village??"").trim();
       if(postal){if(await applyLabelList(["পোস্ট কোড"],postal))ok++;else miss.push("পোস্ট কোড");}
       if(village){if(await applyLabelList(["গ্রাম/বাড়ি নং","গ্রাম/বাড়ি নং"],village))ok++;else miss.push("গ্রাম/বাড়ি নং");}
-      const same=state.quick?.addressSame;
+      const same=state.rules.addressSame?state.values.addressSame:state.quick?.addressSame;
       if(same){if(await applyLabelList(["তথ্য সংগ্রহের ঠিকানা একই"],same))ok++;else miss.push("ঠিকানা একই");}
       status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.join(" | ");return;
     }
@@ -823,6 +825,7 @@
       // Explicitly selected quick answers are opt-in values for the relevant rules.
       const quickToRule={transgenderCount:"transgenderCount",socialAllowance:"socialAllowance",foreignMale:"foreignMale",foreignFemale:"foreignFemale",foreignTransgender:"foreignTransgender",trainingBenefit:"trainingBenefit"};
       if(quickToRule[key]){state.values[quickToRule[key]]=value;state.rules[quickToRule[key]]=true;}
+      if(key==="addressSame"){state.values.addressSame=value;state.rules.addressSame=true;}
       if(key==="accountOwner"){state.values.accountOwner=value;state.rules.accountOwner=true;}
       if(key==="rooms"||key==="lpg"||key==="houseOwnership"){state.values[key]=value;state.rules[key]=true;}
       save();updateStepUi(detectStep());
