@@ -47,7 +47,7 @@
       water: "", cookingFuel: "", lpg: "", electricity: "",
       land: "", foreignResident: "", nonAgriWork: "",
       diesel: "", rooms: "", health: "", govtJob: "", disability: "",
-      socialSecurity: "", socialTraining: "", educationBudget: ""
+      socialSecurity: "", socialTraining: "", educationBudget: "", memberReligion: ""
     },
     profile: {}, theme: "official", scale: 1, x: null, y: 18,
     startedAt: Date.now()
@@ -248,16 +248,58 @@
       </div>`).join("") || '<div class="muted">এখনো সদস্য যোগ করা হয়নি। “সদস্য যোগ” চাপুন।</div>';
     $("#ispmis-af-member-count").value=String(Math.max(1,state.familyMembers.length));
   }
-  function fillFamilyCards() {
+  async function fillFamilyCards() {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
     if(!cards.length) return {ok:0,miss:['Step 8-এর সদস্য ফর্ম পাওয়া যায়নি']};
     if(cards.length>state.familyMembers.length){while(state.familyMembers.length<cards.length)state.familyMembers.push({});renderFamilyMembers();save();}
-    if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — Step 7-এর সদস্য সংখ্যা মিলিয়ে নিন']};
+    if(cards.length!==state.familyMembers.length) return {ok:0,miss:['পোর্টালের '+cards.length+'টি সদস্য ফর্ম, সেভ করা আছে '+state.familyMembers.length+'টি — সদস্য সংখ্যা মিলিয়ে নিন']};
     let ok=0,miss=[];
     const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ']};
-    cards.forEach((card,i)=>{const m=state.familyMembers[i]||{};for(const [key,labels] of Object.entries(fields)){const value=String(m[key]||'').trim();if(!value)continue;const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));const col=lab?.closest('[class*=col-]');const input=col?.querySelector('input:not([type=hidden]),textarea');if(!input){miss.push('সদস্য '+(i+1)+': '+labels[0]);continue;}if(input.disabled){if(i===0&&(key==='nameBn'||key==='nameEn'||key==='dob'))continue;miss.push('সদস্য '+(i+1)+': '+labels[0]+' locked');continue;}setNative(input,value);ok++;}
-      for(const key of ['govtJob','disability','socialSecurity','socialTraining']){if(!state.rules[key])continue;const target=key==='govtJob'?'সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না':key==='disability'?'সদস্য প্রতিবন্ধী কিনা':key==='socialSecurity'?'সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?':'সমাজসেবা অধিদপ্তর থেকে কোনো প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন কি?';const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>norm(x.textContent).includes(norm(target)));const col=lab?.closest('[class*=col-]');const radios=[...(col?.querySelectorAll('input[type=radio]')||[])];const wanted=/^(হ্যাঁ|হ্যা|yes|true|1)$/i.test(String(state.values[key]||'না'))?'হ্যাঁ':'না';const radio=radios.find(x=>{const l=x.id?card.querySelector('label[for="'+CSS.escape(x.id)+'"]'):null;return norm(l?.textContent).includes(norm(wanted));});if(radio&&!radio.disabled){radio.click();ok++;}else if(radios.length)miss.push('সদস্য '+(i+1)+': '+target);}
-    });return {ok,miss};
+    for(let i=0;i<cards.length;i++){
+      const card=cards[i],m=state.familyMembers[i]||{};
+      for(const [key,labels] of Object.entries(fields)){
+        const value=String(m[key]||'').trim();if(!value)continue;
+        const lab=[...card.querySelectorAll('.fm-field-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
+        const col=lab?.closest('[class*=col-]'),input=col?.querySelector('input:not([type=hidden]),textarea');
+        if(!input){miss.push('সদস্য '+(i+1)+': '+labels[0]);continue;}
+        if(input.disabled){if(i===0&&(key==='nameBn'||key==='nameEn'||key==='dob'))continue;miss.push('সদস্য '+(i+1)+': '+labels[0]+' locked');continue;}
+        setNative(input,value);ok++;
+      }
+      const targets={
+        govtJob:{label:'সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না',value:state.values.govtJob,yesNo:true},
+        disability:{label:'সদস্য প্রতিবন্ধী কিনা',value:state.values.disability,yesNo:true},
+        socialSecurity:{label:'সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?',value:state.values.socialSecurity,yesNo:true},
+        socialTraining:{label:'সমাজসেবা অধিদপ্তর থেকে কোনো প্রশিক্ষণ বা আর্থিক সুবিধা গ্রহণ করেছেন কি?',value:state.values.socialTraining,yesNo:true},
+        health:{label:'স্বাস্থ্য অবস্থা',value:state.values.health},
+        memberReligion:{label:'ধর্ম',value:state.values.memberReligion}
+      };
+      for(const [key,item] of Object.entries(targets)){
+        if(!state.rules[key]||!String(item.value??'').trim())continue;
+        const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>norm(x.textContent).includes(norm(item.label)));
+        const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
+        if(!lab||!scope){miss.push('সদস্য '+(i+1)+': '+item.label);continue;}
+        const radios=[...scope.querySelectorAll('input[type=radio]')];
+        if(radios.length){
+          const wanted=item.yesNo?(/^(হ্যাঁ|হ্যা|yes|true|1)$/i.test(String(item.value))?'হ্যাঁ':'না'):String(item.value);
+          const radio=radios.find(x=>{const l=x.id?card.querySelector('label[for="'+CSS.escape(x.id)+'"]'):x.closest('label');return norm(l?.textContent||x.value).includes(norm(wanted));});
+          if(radio&&!radio.disabled){if(!radio.checked)radio.click();ok++;}else miss.push('সদস্য '+(i+1)+': '+item.label);
+          continue;
+        }
+        const select=scope.querySelector('select');
+        if(select&&!select.disabled&&chooseControl(select,item.value)){ok++;continue;}
+        const trigger=scope.querySelector('.v-input.v-select [role=button][aria-haspopup=listbox]');
+        if(trigger){
+          trigger.click();await new Promise(resolve=>setTimeout(resolve,180));
+          const menus=[...document.querySelectorAll('.v-menu__content')].filter(visible);
+          const options=menus.flatMap(menu=>[...menu.querySelectorAll('[role=option],.v-list-item,.v-list-item__title')]);
+          const option=options.find(x=>norm(x.innerText||x.textContent)===norm(item.value))||options.find(x=>norm(x.innerText||x.textContent).includes(norm(item.value)));
+          if(option){option.click();ok++;}else{trigger.click();miss.push('সদস্য '+(i+1)+': '+item.label);}
+          continue;
+        }
+        miss.push('সদস্য '+(i+1)+': '+item.label);
+      }
+    }
+    return {ok,miss};
   }
   function saveFamilyMemberInputs() {
     panel.querySelectorAll("[data-member-index][data-member-field]").forEach(el=>{
@@ -594,7 +636,7 @@
       status.textContent=step.title+" — এই ধাপের আপলোড/ঘোষণা ম্যানুয়ালি সম্পন্ন করুন।";return;
     }
     if(step.id===8){
-      saveFamilyMemberInputs();const result=fillFamilyCards();
+      saveFamilyMemberInputs();const result=await fillFamilyCards();
       status.textContent="পারিবারিক তথ্য: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". যাচাই করুন।";return;
     }
     if(step.id===4){
