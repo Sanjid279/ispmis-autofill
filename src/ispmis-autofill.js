@@ -422,6 +422,15 @@
   #ispmis-af .step7-inline-more-row>.ispmis-inline-details[open]{grid-column:1/-1;display:block!important;width:100%;margin-top:4px}
   #ispmis-af .step7-inline-more-row>.ispmis-inline-details[open]>.step7-chips{width:100%;overflow-x:auto}
 
+
+  /* v106: keep Step 7 room, asset and education choices inside each field box */
+  #ispmis-af .step7-field>.step7-round-row.step7-round-assets{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important;padding:1px 0 2px!important}
+  #ispmis-af .step7-field>.step7-round-row.step7-round-rooms{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important;padding:1px 0 2px!important}
+  #ispmis-af .step7-field>.step7-round-row.step7-round-assets>.step7-chip,#ispmis-af .step7-field>.step7-round-row.step7-round-rooms>.step7-chip{width:100%!important;min-width:0!important;max-width:100%!important;height:32px!important;min-height:32px!important;padding:3px 2px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;box-sizing:border-box!important}
+  #ispmis-af .step7-field:has(.step7-education-row){width:100%!important;min-width:0!important;box-sizing:border-box!important}
+  #ispmis-af .step7-field>.step7-education-row{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important;padding:1px 0 2px!important}
+  #ispmis-af .step7-field>.step7-education-row>.step7-chip{width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;min-height:31px!important;height:31px!important;padding:3px 2px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;box-sizing:border-box!important}
+
 `;
   document.documentElement.appendChild(style);
 
@@ -432,7 +441,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v105</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v106</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
       <button id="ispmis-af-close" title="Close">×</button>
