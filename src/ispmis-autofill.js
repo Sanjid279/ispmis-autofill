@@ -349,7 +349,7 @@
     const occupation=active===0?[["গৃহিণী","গৃহিণী"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"]]:[["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],["দিনমজুর","দিনমজুর"],["ব্যবসা","ব্যবসা"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],["গৃহিণী","গৃহিণী"]];
     const income=[["0","0"],["20000","20k"],["50000","50k"],["100000","100k"],["150000","150k"],["200000","200k"],["300000","300k"]];
     host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
-      (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea>')+
+      (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
       choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two")+
@@ -444,6 +444,12 @@
     ];
     for(const line of lines)for(const [re,key] of labelled){const m=line.match(re);if(m){const value=m[1].trim();p[key]=key==="nid"?value.replace(/\D/g,""):value;}}
     if(p.nid&&!([10,13,17].includes(p.nid.length)))delete p.nid;
+    // Recover an NID even when OCR places its label and digits on separate lines.
+    if(!p.nid){
+      const all=normalized.replace(/[^0-9]/g,"");
+      const match=all.match(/(?:\d{17}|\d{13}|\d{10})/);
+      if(match)p.nid=match[0];
+    }
     return p;
   }
   function parseOCR(raw){
@@ -479,7 +485,7 @@
       else miss.push(labels[0]);
     }
     state.familyMembers[index]={...(state.familyMembers[index]||{}),...p};save();
-    $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য আসল পোর্টাল ফর্মে বসেছে।"+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
+    $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য বসেছে।"+(p.nid?" NID "+p.nid.length+" ডিজিট শনাক্ত হয়েছে।":" NID শনাক্ত হয়নি—OCR লেখায় ১০/১৩/১৭ ডিজিটের নম্বর আছে কি না দেখুন।")+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
   }
 
   function norm(s){return (s||"").toLowerCase().normalize("NFC").replace(/[ঃ:：*]/g,"").replace(/য়/g,"য়").replace(/ীয়/g,"ীয়").replace(/\s+/g," ").trim();}
