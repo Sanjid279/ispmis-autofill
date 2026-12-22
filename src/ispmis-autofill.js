@@ -49,7 +49,7 @@
       diesel: "", rooms: "", health: "", govtJob: "", disability: "",
       socialSecurity: "", socialTraining: "", educationBudget: "", memberReligion: ""
     },
-    profile: {}, theme: "official", scale: 1, x: null, y: 18,
+    profile: {}, theme: "official", scale: 1, stepSizes: {}, x: null, y: 18,
     startedAt: Date.now()
   };
 
@@ -59,6 +59,7 @@
   state.rules = { ...defaults.rules, ...(state.rules || {}) };
   state.values = { ...defaults.values, ...(state.values || {}) };
   state.profile = state.profile || {};
+  state.stepSizes = state.stepSizes && typeof state.stepSizes === "object" ? state.stepSizes : {};
   state.familyMembers = Array.isArray(state.familyMembers) ? state.familyMembers : [];
   state.familyCommon = { enabled: true, ...(state.familyCommon || {}) };
   state.selectedMember = Math.max(0, Number(state.selectedMember)||0);
@@ -278,6 +279,21 @@
     font-size:12px!important;white-space:normal;word-break:normal;overflow-wrap:break-word;
   }
   #ispmis-af .ispmis-inline-details>summary{min-width:34px;min-height:34px;}
+  /* v88: independent saved dimensions for each portal step */
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="maleCount"]),
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="femaleCount"]),
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="transgenderCount"]),
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignMale"]),
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignFemale"]),
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignTransgender"]){display:flex!important;flex-wrap:nowrap!important;gap:7px!important;}
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="maleCount"])>button,
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="femaleCount"])>button,
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="transgenderCount"])>button,
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignMale"])>button,
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignFemale"])>button,
+  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignTransgender"])>button{flex:0 0 30px!important;width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;display:inline-grid;place-items:center;}
+  #ispmis-af #ispmis-af-run{position:sticky;bottom:0;z-index:20;flex:0 0 auto;margin-top:5px;box-shadow:0 -4px 12px #f7faffcc,0 4px 12px #0b5ca538;}
+  #ispmis-af[data-theme="carbon"] #ispmis-af-run{box-shadow:0 -4px 12px #111d2bcc,0 4px 12px #0008;}
   @media(max-width:360px){
     #ispmis-af{min-width:calc(100vw - 12px);width:calc(100vw - 12px);}
     #ispmis-af .step7-field>.step7-chips,
@@ -798,8 +814,12 @@
     $("#ispmis-af-step").textContent=step?.title||"ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";
     $("#ispmis-af-step-hint").textContent=info?.hint||"পোর্টালের বর্তমান ধাপ নিশ্চিত করা যায়নি।";
     $("#ispmis-af-step-hint").classList.toggle("hidden",id===8);
-    $("#ispmis-af-step-card").classList.toggle("hidden",[1,5,7].includes(id));
+    $("#ispmis-af-step-card").classList.toggle("hidden",[1,7].includes(id));
+    if(id===5){$("#ispmis-af-step").textContent="বর্তমান ধাপ: প্রোগ্রাম অনুযায়ী তথ্য";$("#ispmis-af-step-hint").classList.add("hidden");}
+    const previousStep=Number(panel.dataset.currentStep||0);
+    if(previousStep && previousStep!==id){const rect=panel.getBoundingClientRect();state.stepSizes[previousStep]={width:Math.round(rect.width),height:Math.round(rect.height)};save();}
     panel.dataset.currentStep=String(id);
+    if(previousStep!==id){const saved=state.stepSizes[id];panel.style.width=(saved?.width|| (id===8?410:390))+"px";panel.style.height=(saved?.height||650)+"px";}
     $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
     const content=$("#ispmis-af-step-content");
     if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
