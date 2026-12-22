@@ -350,7 +350,7 @@
       const card=cards[i];
       const member=state.familyMembers[i]||{};
       const targets={
-        relation:{labels:["খানাপ্রধানের সাথে সম্পর্ক"],value:member.relation},gender:{labels:["লিঙ্গ"],value:member.gender},marital:{labels:["বৈবাহিক অবস্থা"],value:member.marital},student:{labels:["বর্তমানে শিক্ষার্থী"],value:member.student,yesNo:true},literacy:{labels:["পড়তে লিখতে পারেন"],value:member.literacy},education:{labels:["শিক্ষাগত যোগ্যতা"],value:member.education},occupation:{labels:["জীবিকা/পেশা"],value:member.occupation},healthMember:{labels:["স্বাস্থ্য অবস্থা/কর্মক্ষমতা"],value:member.health},annualIncome:{labels:["বাৎসরিক আয়"],value:member.annualIncome},
+        nameBn:{labels:["সম্পূর্ণ নাম (বাংলা)","সম্পুর্ণ নাম বাংলায় লিখুন","সম্পূর্ণ নাম বাংলায় লিখুন"],value:member.nameBn},nameEn:{labels:["সম্পূর্ণ নাম (ইংরেজি)","সম্পূর্ণ নাম ইংরেজিতে লিখুন"],value:member.nameEn},fatherBn:{labels:["পিতার নাম (বাংলা)"],value:member.fatherBn},motherBn:{labels:["মাতার নাম (বাংলা)"],value:member.motherBn},dob:{labels:["জন্ম তারিখ"],value:member.dob},nid:{labels:["জাতীয় পরিচিতি নম্বর (এনআইডি)","জাতীয় পরিচিতি নম্বর","এনআইডি"],value:member.nid},relation:{labels:["খানাপ্রধানের সাথে সম্পর্ক"],value:member.relation},gender:{labels:["লিঙ্গ"],value:member.gender},marital:{labels:["বৈবাহিক অবস্থা"],value:member.marital},student:{labels:["বর্তমানে শিক্ষার্থী"],value:member.student,yesNo:true},literacy:{labels:["পড়তে লিখতে পারেন"],value:member.literacy},education:{labels:["শিক্ষাগত যোগ্যতা"],value:member.education},occupation:{labels:["জীবিকা/পেশা"],value:member.occupation},healthMember:{labels:["স্বাস্থ্য অবস্থা/কর্মক্ষমতা"],value:member.health},annualIncome:{labels:["বাৎসরিক আয়"],value:member.annualIncome},
         govtJob:{labels:['সরকারি চাকুরিজীবী/MPO ভুক্ত শিক্ষক কি-না'],value:state.values.govtJob,yesNo:true,common:true},
         disability:{labels:['সদস্য প্রতিবন্ধী কিনা'],value:state.values.disability,yesNo:true,common:true},
         socialSecurity:{labels:['সামাজিক নিরাপত্তা কর্মসূচির আওতাভুক্ত?'],value:state.values.socialSecurity,yesNo:true,common:true},
@@ -434,14 +434,21 @@
   async function parseMemberOCR(index,raw){
     const p=extractOCR(raw),card=[...document.querySelectorAll('.fm-members-stack .fm-member-card')][index];
     if(!card){$("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর আসল পোর্টাল ফর্ম পাওয়া যায়নি।";return;}
-    const fields={nameBn:['সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],nameEn:['সম্পূর্ণ নাম ইংরেজিতে লিখুন'],fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],dob:['জন্ম তারিখ'],nid:['জাতীয় পরিচিতি নম্বর','জাতীয় পরিচিতি নম্বর (এনআইডি)','এনআইডি']};
+    const fields={
+      nameBn:['সম্পূর্ণ নাম (বাংলা)','সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],
+      nameEn:['সম্পূর্ণ নাম (ইংরেজি)','সম্পূর্ণ নাম ইংরেজিতে লিখুন'],
+      fatherBn:['পিতার নাম (বাংলা)'],motherBn:['মাতার নাম (বাংলা)'],
+      dob:['জন্ম তারিখ'],
+      nid:['জাতীয় পরিচিতি নম্বর (এনআইডি)','জাতীয় পরিচিতি নম্বর','এনআইডি']
+    };
     let ok=0,miss=[];
     for(const [key,labels] of Object.entries(fields)){
       if(!p[key])continue;
       const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
       const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
       const input=scope?.querySelector('input:not([type=hidden]),textarea');
-      if(input&&!input.disabled){setNative(input,p[key]);ok++;}else miss.push(labels[0]);
+      // Portal NID fields may be disabled/read-only. Still set native value and dispatch Vue events.
+      if(input){setNative(input,p[key]);ok++;}else miss.push(labels[0]);
     }
     state.familyMembers[index]={...(state.familyMembers[index]||{}),...p};save();
     $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য আসল পোর্টাল ফর্মে বসেছে।"+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
