@@ -222,6 +222,26 @@
   #ispmis-af .step8-field .ispmis-inline-details[open]{display:flex;flex-wrap:wrap}
   #ispmis-af .step8-field .ispmis-inline-details[open]>.step8-choice{flex:1 1 30%}
 
+  /* v86: restore readable option labels and remove unused button space */
+  #ispmis-af .chips:not(.ispmis-inline-more)>button,
+  #ispmis-af .step7-chips>.step7-chip,
+  #ispmis-af .step8-field .step8-choice-grid>.step8-choice{
+    box-sizing:border-box;width:auto!important;min-width:0;flex:1 1 0;
+    white-space:normal;word-break:keep-all;overflow-wrap:normal;
+  }
+  #ispmis-af .ispmis-inline-options>.chips{display:flex;flex-wrap:nowrap;gap:4px}
+  #ispmis-af .ispmis-inline-options>.chips>button{flex:1 1 0;width:auto!important;min-width:0}
+  #ispmis-af .ispmis-inline-details[open]{
+    grid-column:1/-1;display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:5px;
+  }
+  #ispmis-af .ispmis-inline-details[open]>summary{grid-column:1/-1}
+  #ispmis-af .ispmis-inline-details[open]>.step8-choice:last-child{grid-column:1/-1}
+  #ispmis-af .ispmis-inline-details[open]>.chips{grid-column:1/-1;margin:0}
+  #ispmis-af .ispmis-inline-details[open]>.chips .step7-chips{display:flex;flex-wrap:wrap}
+  #ispmis-af .ispmis-inline-details[open]>.chips .step7-chip{flex:1 1 30%;width:auto!important}
+
+
   /* v81: compact alignment pass — CSS only */
   #ispmis-af .body{padding:7px;gap:0}
   #ispmis-af .tabs{grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin-bottom:6px;border-radius:10px}
