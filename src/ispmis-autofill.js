@@ -104,6 +104,8 @@
   #ispmis-af header button:hover{background:#ffffff30;border-color:#ffffff70}
   #ispmis-af .sanjid-brand-mark{display:grid;place-items:center;flex:0 0 35px;height:35px;border:1px solid #c6e4ff;border-radius:12px;background:linear-gradient(145deg,#f4fbff,#8dcaff);color:#07366a;font-size:21px;font-weight:950;box-shadow:inset 0 1px 2px #fff,0 3px 8px #00142f55}
   #ispmis-af .sanjid-brand-copy{display:flex;flex-direction:column;gap:2px;line-height:1.05;min-width:0;margin-right:auto}
+  #ispmis-af .sanjid-brand-line{display:flex;align-items:center;gap:6px;min-width:0}
+  #ispmis-af .sanjid-version{display:inline-flex;align-items:center;padding:2px 6px;border:1px solid #b9dcff;border-radius:6px;background:#ffffff20;color:#e8f5ff;font-size:9px;font-weight:850;letter-spacing:.3px;line-height:1.2}
   #ispmis-af #ispmis-af-title{font-size:16px;letter-spacing:1.8px;font-weight:950;color:#fff;text-shadow:0 1px 3px #00142f}
   #ispmis-af .sanjid-brand-copy small{font-size:8px;letter-spacing:1.5px;font-weight:800;color:#c3e5ff}
   #ispmis-af #ispmis-af-timer{font-size:10px;font-weight:750;color:#d9efff;background:#ffffff15;border:1px solid #ffffff24;border-radius:8px;padding:4px 6px;font-variant-numeric:tabular-nums}
@@ -408,7 +410,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span id="ispmis-af-title">SANJID</span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v100</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
       <button id="ispmis-af-close" title="Close">×</button>
