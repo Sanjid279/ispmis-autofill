@@ -189,6 +189,60 @@
   #ispmis-af[data-theme="frost"] .card,#ispmis-af[data-theme="frost"] .step7-field{background:#fbfdff;border-color:#d4e1f2}
   #ispmis-af[data-theme="frost"] .step8-relation-card{background:#f8fbff;border-color:#d4e1f2}
   @media(max-width:430px){#ispmis-af[data-current-step="8"]{width:calc(100vw - 16px)}#ispmis-af .body{padding:8px}#ispmis-af .step8-member-chip{font-size:10px}}
+
+  /* v81: compact alignment pass — CSS only */
+  #ispmis-af .body{padding:7px;gap:0}
+  #ispmis-af .tabs{grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin-bottom:6px;border-radius:10px}
+  #ispmis-af .tabs button{min-height:29px;padding:4px 7px;font-size:11px}
+  #ispmis-af #ispmis-af-fill>.card:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;column-gap:8px;padding:7px 9px;margin:5px 0}
+  #ispmis-af #ispmis-af-step{font-size:12px;line-height:1.25}
+  #ispmis-af #ispmis-af-step-hint{font-size:10px;line-height:1.25;margin:0}
+  #ispmis-af #ispmis-af-step-content{padding:8px;margin:5px 0;border-radius:11px}
+  #ispmis-af #ispmis-af-step-content>b{display:block;font-size:12px;line-height:1.25;margin:0 0 3px}
+  #ispmis-af #ispmis-af-step-content>.muted{font-size:10px;line-height:1.3;margin:0 0 5px!important}
+  #ispmis-af .card{padding:8px;margin:5px 0;border-radius:11px}
+  #ispmis-af label{font-size:10px;line-height:1.2;margin:5px 0 3px}
+  #ispmis-af button{padding:5px 7px;min-height:27px;line-height:1.15;font-size:11px;border-radius:8px}
+  #ispmis-af input,#ispmis-af select{padding:6px 8px;min-height:30px;font-size:11px;border-radius:8px}
+  #ispmis-af .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:3px 0 6px}
+  #ispmis-af .chips>.muted{grid-column:1/-1;font-size:10px;line-height:1.2;margin:0 0 1px}
+  #ispmis-af .chips button{width:100%;min-width:0;min-height:26px;padding:4px 3px;font-size:10px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  #ispmis-af .step7-count-grid{gap:4px;margin:1px 0 5px}
+  #ispmis-af .step7-field{padding:5px;margin:3px 0;border-radius:9px}
+  #ispmis-af .step7-field>.muted{font-size:9px;line-height:1.2;margin-bottom:3px}
+  #ispmis-af .step7-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  #ispmis-af .step7-chip{width:100%;min-width:0;min-height:24px;padding:4px 3px;font-size:9px;line-height:1.12;border-radius:7px;overflow-wrap:anywhere}
+  #ispmis-af .step7-count-grid .step7-chip{min-height:25px;padding:4px 2px;font-size:10px}
+  #ispmis-af .step7-rule-details{margin-top:4px;padding-top:4px}
+  #ispmis-af .step7-rule-details>summary{font-size:10px;padding:4px 1px}
+  #ispmis-af #ispmis-af-step1-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:start;padding:7px;margin:5px 0;border:1px solid #dce6f2;border-radius:11px;background:linear-gradient(145deg,#fff,#f8fbff)}
+  #ispmis-af #ispmis-af-step1-tools>label{grid-column:1/-1;margin:0;font-size:10px}
+  #ispmis-af #ispmis-af-ocr{grid-column:1/-1;width:100%;height:48px!important;min-height:48px;padding:6px 8px!important;border:1px solid #cfdaea!important;border-radius:8px!important;font-size:11px;resize:vertical}
+  #ispmis-af #ispmis-af-step1-tools>.row{grid-column:1/-1;gap:5px}
+  #ispmis-af #ispmis-af-step1-tools>.row button{min-height:27px}
+  #ispmis-af #ispmis-af-step1-tools>.card{grid-column:1/-1;margin:0;padding:6px 8px;background:#f4f8fd;box-shadow:none}
+  #ispmis-af #ispmis-af-step1-tools>.card>b{font-size:10px}
+  #ispmis-af #ispmis-af-profile-view{font-size:10px;line-height:1.3}
+  #ispmis-af #ispmis-af-run{min-height:34px;padding:7px 9px;margin:4px 0;font-size:11px;border-radius:9px}
+  #ispmis-af #ispmis-af-fill>p{font-size:9px;line-height:1.3;margin:4px 2px}
+  #ispmis-af #ispmis-af-status{font-size:10px;line-height:1.25;margin-top:3px}
+  #ispmis-af .step8-member-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:4px 0 5px}
+  #ispmis-af .step8-member-chip{min-height:26px;padding:4px 2px;font-size:10px}
+  #ispmis-af .step8-choice{min-height:25px;padding:4px 2px!important;font-size:10px!important}
+  #ispmis-af .step8-relation-card{padding:5px;margin:4px 0}
+  #ispmis-af .step8-member-fields{gap:3px;margin-top:3px}
+  #ispmis-af .step8-member-fields label{margin:2px 0 1px;font-size:10px}
+  #ispmis-af .step8-member-fields select{min-height:27px;padding:4px 6px;font-size:10px}
+  #ispmis-af .step8-income-grid{gap:3px}
+  #ispmis-af .step8-income-grid button{min-height:24px;padding:3px 1px;font-size:9px}
+  #ispmis-af .step8-member-fill-top{min-height:31px;padding:6px;margin:5px 0 2px}
+  #ispmis-af[data-theme="carbon"] #ispmis-af-step1-tools{background:#172638;border-color:#354b63}
+  #ispmis-af[data-theme="carbon"] #ispmis-af-step1-tools>.card{background:#101d2b}
+  @media(max-width:380px){
+    #ispmis-af .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #ispmis-af .step7-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #ispmis-af #ispmis-af-fill>.card:first-child{grid-template-columns:1fr}
+  }
 `;
   document.documentElement.appendChild(style);
 
