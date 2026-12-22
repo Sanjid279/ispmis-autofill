@@ -432,7 +432,9 @@
     $("#ispmis-af-status").textContent="মূল আবেদনকারীর OCR তথ্য সংরক্ষিত।";
   }
   async function parseMemberOCR(index,raw){
-    const p=extractOCR(raw),card=[...document.querySelectorAll('.fm-members-stack .fm-member-card')][index];
+    // Member 1 is already populated by the initial NID/OCR flow. Never touch it here.
+    if(index===0){$("#ispmis-af-status").textContent="সদস্য ১-এর তথ্য অপরিবর্তিত রাখা হয়েছে।";return;}
+    const p=extractOCR(raw),cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')],card=cards[index];
     if(!card){$("#ispmis-af-status").textContent="সদস্য "+(index+1)+"-এর আসল পোর্টাল ফর্ম পাওয়া যায়নি।";return;}
     const fields={
       nameBn:['সম্পূর্ণ নাম (বাংলা)','সম্পুর্ণ নাম বাংলায় লিখুন','সম্পূর্ণ নাম বাংলায় লিখুন'],
@@ -444,11 +446,18 @@
     let ok=0,miss=[];
     for(const [key,labels] of Object.entries(fields)){
       if(!p[key])continue;
-      const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
-      const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
-      const input=scope?.querySelector('input:not([type=hidden]),textarea');
-      // Portal NID fields may be disabled/read-only. Still set native value and dispatch Vue events.
-      if(input){setNative(input,p[key]);ok++;}else miss.push(labels[0]);
+      let input=null;
+      if(key==="nid"){
+        // Use only the editable numeric NID input inside this exact member card.
+        input=[...card.querySelectorAll('input[inputmode="numeric"][maxlength="17"]')]
+          .find(el=>!el.disabled&&!el.readOnly);
+      }else{
+        const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>labels.some(t=>norm(x.textContent).includes(norm(t))));
+        const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
+        input=scope?.querySelector('input:not([type=hidden]),textarea');
+      }
+      if(input&&!input.disabled&&!input.readOnly){setNative(input,p[key]);ok++;}
+      else miss.push(labels[0]);
     }
     state.familyMembers[index]={...(state.familyMembers[index]||{}),...p};save();
     $("#ispmis-af-status").textContent="সদস্য "+(index+1)+": "+ok+"টি OCR তথ্য আসল পোর্টাল ফর্মে বসেছে।"+(miss.length?" পাওয়া যায়নি: "+miss.join(", "):"");
