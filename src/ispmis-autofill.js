@@ -1123,7 +1123,7 @@
       (async()=>{
         if(idx>0&&area?.value.trim())await parseMemberOCR(idx,area.value);
         const result=await fillFamilyCards("member",idx);
-        status.textContent="সদস্য "+(idx+1)+": "+result.ok+"টি ফিল্ড বসেছে। "+result.miss.length+"টি মেলেনি। "+result.miss.slice(0,5).join(" | ");
+        status.innerHTML='<div>সদস্য '+(idx+1)+': '+result.ok+'টি ফিল্ড বসেছে। '+result.miss.length+'টি মেলেনি।</div>'+(result.miss.length?'<details class="step8-status-more" style="margin-top:3px"><summary style="cursor:pointer;font-size:11px">আরও দেখুন</summary><div style="font-size:11px;margin-top:4px;line-height:1.45">'+result.miss.map(x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")).join("<br>")+'</div></details>':'');
       })();
     } else if(b.dataset.incomeValue){
       const index=Number(b.dataset.incomeMember),value=b.dataset.incomeValue;
