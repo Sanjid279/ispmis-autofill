@@ -211,6 +211,17 @@
   #ispmis-af .step8-field .step8-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px}
   #ispmis-af .step8-field .step8-choice{min-width:0;width:100%;white-space:normal}
 
+
+  #ispmis-af .chips:not(.ispmis-inline-more){display:flex;flex-wrap:wrap;gap:5px}
+  #ispmis-af .chips:not(.ispmis-inline-more)>.muted{flex:0 0 100%}
+  #ispmis-af .chips:not(.ispmis-inline-more)>button{flex:1 1 0}
+  #ispmis-af .step7-chips{display:flex;flex-wrap:wrap;gap:5px}
+  #ispmis-af .step7-chips>.step7-chip{flex:1 1 0}
+  #ispmis-af .step8-field .step8-choice-grid{display:flex;flex-wrap:wrap;gap:5px}
+  #ispmis-af .step8-field .step8-choice-grid>.step8-choice{flex:1 1 0}
+  #ispmis-af .step8-field .ispmis-inline-details[open]{display:flex;flex-wrap:wrap}
+  #ispmis-af .step8-field .ispmis-inline-details[open]>.step8-choice{flex:1 1 30%}
+
   /* v81: compact alignment pass — CSS only */
   #ispmis-af .body{padding:7px;gap:0}
   #ispmis-af .tabs{grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin-bottom:6px;border-radius:10px}
