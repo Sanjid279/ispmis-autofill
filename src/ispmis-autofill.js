@@ -222,6 +222,69 @@
   #ispmis-af .step8-field .ispmis-inline-details[open]{display:flex;flex-wrap:wrap}
   #ispmis-af .step8-field .ispmis-inline-details[open]>.step8-choice{flex:1 1 30%}
 
+
+  /* v87: responsive choice buttons + bounded panel resize */
+  #ispmis-af{
+    display:flex;flex-direction:column;
+    width:min(390px,calc(100vw - 20px));
+    height:min(650px,88vh);
+    min-width:min(310px,calc(100vw - 20px));
+    min-height:280px;
+    max-width:calc(100vw - 12px);max-height:88vh;
+    resize:both;overflow:hidden;
+  }
+  #ispmis-af[data-current-step="8"]{width:min(410px,calc(100vw - 16px));}
+  #ispmis-af>.body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;}
+  #ispmis-af .step7-field>.step7-chips{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;width:100%;
+  }
+  #ispmis-af .step7-field>.step7-chips>.step7-chip{
+    width:100%!important;min-width:0;min-height:38px;
+    padding:8px 7px!important;font-size:12px!important;
+    line-height:1.25;white-space:normal;word-break:normal;
+    overflow-wrap:break-word;justify-content:center;text-align:center;
+  }
+  #ispmis-af .step7-field>.step7-chips>.step7-chip:only-child{grid-column:1/-1}
+  #ispmis-af .ispmis-inline-options>.chips{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;width:100%;
+  }
+  #ispmis-af .ispmis-inline-options>.chips>button{
+    min-height:38px;padding:8px 7px;font-size:12px;
+    white-space:normal;word-break:normal;overflow-wrap:break-word;
+  }
+  #ispmis-af .ispmis-inline-details[open]>.step7-chips{
+    grid-column:1/-1;display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  }
+  #ispmis-af .ispmis-inline-details[open] .step7-chip{
+    min-height:38px;padding:8px 7px!important;font-size:12px!important;
+    white-space:normal;word-break:normal;overflow-wrap:break-word;
+  }
+  #ispmis-af .chips:not(.ispmis-inline-more){
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  }
+  #ispmis-af .chips:not(.ispmis-inline-more)>button{
+    min-height:36px;padding:7px;font-size:12px;
+    white-space:normal;word-break:normal;overflow-wrap:break-word;
+  }
+  #ispmis-af .step8-field .step8-choice-grid{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  }
+  #ispmis-af .step8-field .step8-choice-grid>.step8-choice{
+    width:100%;min-height:36px;padding:7px 6px!important;
+    font-size:12px!important;white-space:normal;word-break:normal;overflow-wrap:break-word;
+  }
+  #ispmis-af .ispmis-inline-details>summary{min-width:34px;min-height:34px;}
+  @media(max-width:360px){
+    #ispmis-af{min-width:calc(100vw - 12px);width:calc(100vw - 12px);}
+    #ispmis-af .step7-field>.step7-chips,
+    #ispmis-af .ispmis-inline-options>.chips,
+    #ispmis-af .ispmis-inline-details[open]>.step7-chips{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+
   /* v86: restore readable option labels and remove unused button space */
   #ispmis-af .chips:not(.ispmis-inline-more)>button,
   #ispmis-af .step7-chips>.step7-chip,
