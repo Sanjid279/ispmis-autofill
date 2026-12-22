@@ -1122,11 +1122,18 @@
     } else if(el.matches("[data-member-index][data-member-field]")){
       const idx=Number(el.dataset.memberIndex),key=el.dataset.memberField;
       if(state.familyMembers[idx]&&key==="relation"){
-        const map={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","অবিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]};
-        const pair=map[el.value];if(pair){state.familyMembers[idx].gender=pair[0];state.familyMembers[idx].marital=pair[1];}
+        const map={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","বিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]};
+        state.familyMembers[idx].relation=el.value;
+        const pair=map[el.value];
+        if(pair){
+          state.familyMembers[idx].gender=pair[0];
+          state.familyMembers[idx].marital=pair[1];
+        }
+        saveFamilyMemberInputs();
         renderFamilyMembers();
+      } else {
+        saveFamilyMemberInputs();
       }
-      saveFamilyMemberInputs();
       $("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";
       e.stopImmediatePropagation();
     } else if(el.matches("[data-expense]")){
