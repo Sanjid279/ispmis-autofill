@@ -169,6 +169,8 @@
   #ispmis-af .step7-round-row>.step7-chip{flex:0 0 auto!important;width:auto!important;min-width:34px;height:34px;min-height:34px;padding:0 11px!important;border-radius:999px!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
   #ispmis-af .step7-round-rooms>.step7-chip{width:34px!important;min-width:34px!important;padding:0!important}
   #ispmis-af .step7-round-assets>.step7-chip{height:36px;min-height:36px;padding:0 13px!important}
+  #ispmis-af .step7-field>.step7-round-row.step7-round-assets,#ispmis-af .step7-field>.step7-round-row.step7-round-rooms{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;}
+  #ispmis-af .step7-field>.step7-round-row.step7-round-assets>.step7-chip,#ispmis-af .step7-field>.step7-round-row.step7-round-rooms>.step7-chip{display:inline-flex!important;flex:0 0 auto!important;white-space:nowrap!important;word-break:keep-all!important;}
   #ispmis-af .step7-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:2px 0 7px}
   #ispmis-af .step7-field{min-width:0;margin:4px 0 5px;padding:7px;border:1px solid #dce6f2;border-radius:11px;background:#fff;box-shadow:0 1px 5px #153b6409}
   #ispmis-af .step7-field>.muted{font-size:10px;font-weight:750;line-height:1.25;color:#48617d;margin:0 0 5px;opacity:1}
