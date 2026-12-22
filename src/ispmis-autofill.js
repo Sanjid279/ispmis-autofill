@@ -91,7 +91,7 @@
   document.getElementById("ispmis-af-style")?.remove();
   style.textContent = `
   #ispmis-af{position:fixed;z-index:2147483647;pointer-events:auto;isolation:isolate;top:${state.y}px;right:16px;width:340px;max-width:calc(100vw - 20px);max-height:88vh;overflow:hidden;background:#f8fafc;color:#172033;border:1px solid #cbd5e1;border-radius:15px;box-shadow:0 12px 38px #0004;font:14px/1.4 system-ui,sans-serif;transform:scale(${state.scale});transform-origin:top right}
-  #ispmis-af[data-current-step="8"]{width:390px;max-width:calc(100vw - 16px)}
+  #ispmis-af[data-current-step="8"]{width:410px;max-width:calc(100vw - 16px)}
   #ispmis-af[data-theme="carbon"]{background:#101820;color:#e5edf5;border-color:#334155}
   #ispmis-af[data-theme="sage"]{background:#edf5ef;color:#20392a}
   #ispmis-af[data-theme="frost"]{background:#eef5ff;color:#182b48}
@@ -129,7 +129,7 @@
   #ispmis-af .step8-member-nav{gap:3px;margin:4px 0}
   #ispmis-af .step8-member-chip{padding:5px 3px;font-size:12px}
   #ispmis-af .step8-ocr-tools button{padding:4px 3px;font-size:11px}
-  #ispmis-af .step8-ocr-box{height:44px;padding:5px}
+  #ispmis-af .step8-ocr-box{height:38px;padding:4px} #ispmis-af .step8-ocr-submit{width:100%;margin-top:3px;padding:5px 7px;font-size:12px;font-weight:750}
   #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
   #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
   /* Step 7 compact, touch-friendly layout only */
@@ -349,7 +349,7 @@
     const occupation=active===0?[["গৃহিণী","গৃহিণী"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"]]:[["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],["দিনমজুর","দিনমজুর"],["ব্যবসা","ব্যবসা"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],["গৃহিণী","গৃহিণী"]];
     const income=[["0","0"],["20000","20k"],["50000","50k"],["100000","100k"],["150000","150k"],["200000","200k"],["300000","300k"]];
     host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
-      (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea>')+
+      (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
       choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two")+
