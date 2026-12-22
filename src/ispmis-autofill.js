@@ -576,7 +576,7 @@
     5:{title:"প্রোগ্রাম অনুযায়ী তথ্য",hint:"পরিবারের সদস্যসংখ্যা, প্রশিক্ষণ/আর্থিক সুবিধা ও বিদেশে থাকা সদস্যের তথ্য।",keys:["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender","trainingBenefit"],detail:"ধাপ ৫-এর আটটি প্রশ্নের উত্তর নির্বাচন করুন। মোবাইল ব্যাংকিংয়ের পছন্দও এখানে সংরক্ষিত থাকবে।"},
     6:{title:"ব্যাংক/এমএফএস তথ্য",hint:"ব্যাংকের নাম, শাখা ও অ্যাকাউন্টের মালিকানা।",keys:["bankName","bankBranch","accountOwner"],detail:"ব্যাংকের নাম ও শাখা পোর্টালের ড্রপডাউন থেকে নির্বাচন হবে।"},
     7:{title:"যোগ্যতার অন্যান্য তথ্য",hint:"পরিবার ও বসতবাড়ি-সংক্রান্ত যোগ্যতার তথ্য।",keys:["ethnic","residenceArea","houseOwnership","householdCount","childrenCount","separateKitchen","separateDining","headEducation","spouseEducation","roof","wall","water","cookingFuel","lpg","toilet","electricity","land","foreignResident","nonAgriWork","diesel","rooms"],detail:"প্রতিটি উত্তর যাচাই করে Settings → AutoFill Rules-এ ON করুন।"},
-    8:{title:"পারিবারিক তথ্য",hint:"পরিবারের সদস্যভিত্তিক তথ্য।",keys:["health","govtJob","disability","socialSecurity","socialTraining","memberReligion"],detail:"প্রত্যেক সদস্যের OCR/ব্যক্তিগত তথ্য এই ধাপেই দিন। কমন Rules সদস্য কার্ডে প্রয়োগ হবে।"},
+    8:{title:"ধাপ ৮ - পারিবারিক তথ্য",hint:"",keys:["health","govtJob","disability","socialSecurity","socialTraining","memberReligion"],detail:""},
     9:{title:"অর্থ ব্যবহার",hint:"পরিবারের বাজেট/অর্থ ব্যবহারের তথ্য।",keys:["educationBudget","keepOtherZero"],detail:"খাদ্য, চিকিৎসা, বাসস্থান, পোশাক, আয়বর্ধক ও শিক্ষা বরাদ্দ পোর্টালে প্রয়োগ হবে; মোট ২৫০০৳ যাচাই করুন।"},
     10:{title:"অতিরিক্ত তথ্য",hint:"অতিরিক্ত তথ্যের ধাপ।",keys:[],detail:"এই ধাপের ফিল্ড-ম্যাপিং এখনো যাচাই হয়নি; ম্যানুয়ালি পূরণ করুন।"},
     11:{title:"সম্মতি ও ঘোষণা",hint:"ঘোষণা পড়ে নিজে সম্মতি দিন।",keys:[],detail:"সম্মতি/ঘোষণার checkbox বা Submit স্বয়ংক্রিয়ভাবে করা হবে না।"}
@@ -1024,7 +1024,7 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.dataset.incomeValue && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-fill") && !b.hasAttribute("data-member-switch") && !b.dataset.moreAssets) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.dataset.incomeValue && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-fill") && !b.hasAttribute("data-member-switch") && !b.hasAttribute("data-member-choice") && !b.hasAttribute("data-copy-member-prompt") && !b.hasAttribute("data-paste-member-ocr") && !b.hasAttribute("data-clear-member-ocr") && !b.dataset.moreAssets) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
     if(b.dataset.tab){
