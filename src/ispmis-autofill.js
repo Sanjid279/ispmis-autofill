@@ -646,6 +646,18 @@
   // our own panel text updates and can create a recursive mutation loop.
   tick();
   const timer=setInterval(tick,1000);
+  // Steps 7 and 8: refresh immediately after the portal accordion header is clicked.
+  // This avoids waiting for the one-second timer or needing a second click.
+  document.addEventListener("click",e=>{
+    const header=e.target.closest?.('.v-expansion-panel[data-family-card-tab="5"] .v-expansion-panel-header, .v-expansion-panel[data-family-card-tab="6"] .v-expansion-panel-header');
+    if(!header || panel.contains(header))return;
+    const refresh=()=>{
+      const step=detectStep();
+      if(step && (step.id===7 || step.id===8))updateStepUi(step);
+    };
+    setTimeout(refresh,100);
+    setTimeout(refresh,240);
+  },true);
   const observer=new MutationObserver(records=>{
     if(records.some(record=>!panel.contains(record.target))){const step=detectStep();if((step?.id||0)!==lastUiStep)updateStepUi(step);}
   });
