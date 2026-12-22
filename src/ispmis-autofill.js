@@ -111,7 +111,7 @@
   #ispmis-af .rule{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #94a3b833}
   #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
   #ispmis-af .hidden{display:none!important}\n  #ispmis-af .step8-member-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}\n  #ispmis-af .step8-member-chip{padding:6px 3px;font-size:11px;white-space:normal;min-width:0}
-  #ispmis-af .step8-member-fields{display:grid;gap:5px;margin-top:6px} #ispmis-af .step8-member-fields label{margin:3px 0 2px;font-size:11px} #ispmis-af .step8-member-fields select{padding:6px;font-size:11px;min-width:0} #ispmis-af .step8-three,#ispmis-af .step8-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px} #ispmis-af .step8-three{grid-template-columns:1.2fr .8fr 1fr} #ispmis-af .step8-income-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px} #ispmis-af .step8-income-nav button{padding:5px 1px;font-size:10px}
+  #ispmis-af .step8-member-fields{display:grid;gap:2px;margin-top:3px} #ispmis-af .step8-member-fields label{margin:2px 0 1px;font-size:12px;line-height:1.15} #ispmis-af .step8-member-fields select{padding:4px;font-size:12px;min-width:0} #ispmis-af .step8-three,#ispmis-af .step8-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px} #ispmis-af .step8-three{grid-template-columns:1.2fr .8fr 1fr} #ispmis-af .step8-income-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px} #ispmis-af .step8-income-nav button{padding:5px 1px;font-size:10px}
 
   #ispmis-af .step8-common-fill{width:100%;border-radius:22px;background:linear-gradient(100deg,#123b70,#0879dc);font-weight:800;margin:0 0 7px}
   #ispmis-af .step8-ocr-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
@@ -119,10 +119,17 @@
   #ispmis-af .step8-ocr-submit{width:100%;margin-top:5px;background:#f4df83!important;font-weight:750}
   #ispmis-af .step8-relation-card{border:1px solid #d5deea;border-radius:9px;padding:6px;margin:4px 0}
   #ispmis-af .step8-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-  #ispmis-af .step8-choice{padding:6px 3px!important;font-size:11px!important;min-width:0}
-  #ispmis-af .step8-occupation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-choice{padding:3px 4px!important;font-size:12px!important;line-height:1.15;min-height:27px;min-width:0}
+  #ispmis-af .step8-occupation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
   #ispmis-af .step8-income-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-  #ispmis-af .step8-income-grid button{padding:6px 1px;font-size:10px}
+  #ispmis-af .step8-income-grid button{padding:3px 1px;font-size:11px;min-height:26px}
+  #ispmis-af .step8-member-fill-top{width:100%;margin:5px 0 3px;padding:8px 6px;font-weight:800;background:#0879dc!important;color:#fff!important;border-color:#0879dc!important;position:sticky;bottom:4px;z-index:3;box-shadow:0 2px 8px #0002}
+  #ispmis-af .step8-relation-card{padding:4px;margin:3px 0}
+  #ispmis-af .step8-relation-card .step8-choice-grid{gap:3px}
+  #ispmis-af .step8-member-nav{gap:3px;margin:4px 0}
+  #ispmis-af .step8-member-chip{padding:5px 3px;font-size:12px}
+  #ispmis-af .step8-ocr-tools button{padding:4px 3px;font-size:11px}
+  #ispmis-af .step8-ocr-box{height:44px;padding:5px}
   #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
   #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
   /* Step 7 compact, touch-friendly layout only */
@@ -359,20 +366,19 @@
       ["সরকারি চাকরি","সরকারি চাকরি"],
       ["বয়স্ক/অক্ষম/অসুস্থ","অসুস্থ"],
       ["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],
-      ["গৃহকর্মী","গৃহকর্মী"]
+      ["গৃহিণী","গৃহিণী"]
     ];
     const income=[["0","0"],["20000","20k"],["50000","50k"],["75000","75k"],["90000","90k"],["100000","100k"],["105000","105k"],["120000","120k"],["135000","135k"],["150000","150k"],["180000","180k"],["210000","210k"],["240000","240k"],["270000","270k"],["300000","300k"]];
     host.innerHTML='<button type="button" class="primary step8-common-fill" id="ispmis-af-fill-members">সব সদস্যের সাধারণ Fill ('+count+' জন)</button>'+
       '<label class="muted">সদস্য বাছুন (মোট '+count+' জন)</label><div class="step8-member-nav">'+nav+'</div>'+
-      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="OCR লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">সদস্য '+(active+1)+'-এর তথ্য Fill</button>')+
+      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="OCR লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button><button type="button" class="primary step8-member-fill-top" data-member-fill="'+active+'">সদস্য '+(active+1)+'-এর নির্বাচিত তথ্য পোর্টালে বসাও</button>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
       choices("student","বর্তমানে শিক্ষার্থী (হ্যাঁ / না)",["হ্যাঁ","না"],"step8-two")+
       choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
       choices("education","শিক্ষাগত যোগ্যতা",education)+
       choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
-      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
-      (active===0?'':'<button type="button" class="primary" data-member-fill="'+active+'" style="width:100%;margin-top:7px">এই সদস্যের বাকি তথ্য বসাও</button>')+'</div>';
+      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div></div>';
   }
   async function fillFamilyCards(mode="common", selectedIndex=null) {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
