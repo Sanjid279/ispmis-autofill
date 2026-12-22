@@ -156,6 +156,8 @@
   #ispmis-af .step8-ocr-submit{width:100%;margin-top:4px;padding:7px 8px;font-size:11px;font-weight:800}
   #ispmis-af .step8-relation-card{border:1px solid #dce6f2;border-radius:11px;padding:7px;margin:5px 0;background:#f8fbff}
   #ispmis-af .step8-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-one-row{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;width:100%;padding:1px 0 5px;scrollbar-width:thin}
+  #ispmis-af .step8-one-row>.step8-choice{flex:0 0 auto!important;white-space:nowrap!important;min-width:max-content}
   #ispmis-af .step8-choice{padding:6px 4px!important;font-size:11px!important;line-height:1.2;min-height:30px;min-width:0;border-radius:8px}
   #ispmis-af .step8-choice.primary{background:linear-gradient(135deg,#1554a0,#087fce);color:#fff;border-color:#0879c9;box-shadow:0 2px 6px #0b5ca52b}
   #ispmis-af .step8-occupation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
@@ -412,7 +414,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v100</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v102</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
       <button id="ispmis-af-close" title="Close">×</button>
@@ -600,14 +602,14 @@
     const active=state.selectedMember,m=state.familyMembers[active]||{};
     const choices=(key,label,items,cls='step8-choice-grid',moreItems=[])=>'<div class="step8-field step8-field-'+key+'"><label>'+label+'</label><div class="'+cls+'">'+items.map(item=>{const v=Array.isArray(item)?item[0]:item,t=Array.isArray(item)?item[1]:item;return '<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+t+'</button>';}).join('')+(moreItems.length?'<details class="ispmis-inline-details"><summary aria-label="আরও শিক্ষাগত যোগ্যতা">⌄</summary>'+moreItems.map(item=>{const v=Array.isArray(item)?item[0]:item,t=Array.isArray(item)?item[1]:item;return '<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+t+'</button>';}).join('')+'</details>':'')+'</div></div>';
     const education=[["নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি","নিরক্ষর"],["প্লে / নার্সারি / কেজি / প্রাক-প্রাথমিক","প্রে/নার্সারি"],["১ম শ্রেণির শিক্ষার্থী","১ম"],["১ম–৪র্থ শ্রেণি পাশ","১ম-৪র্থ"],["৫ম/পিইসি/ইবতেদায়ী","৫ম/পিইসি"],["৬ষ্ঠ–৭ম","৬ষ্ঠ-৭ম"],["অষ্টম শ্রেণি / জেএসসি / জেডিসি","৮ম/জেএসসি"],["৯ম","৯ম"],["এসএসসি / দাখিল / ও-লেভেল","এসএসসি"],["এইচএসসি / আলিম / এ-লেভেল","এইচএসসি"]];
-    const occupation=active===0?[["গৃহিণী","গৃহিণী"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"]]:[["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],["দিনমজুর","দিনমজুর"],["ব্যবসা","ব্যবসা"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],["গৃহিণী","গৃহিণী"]];
+    const occupation=active===0?[["গৃহিণী","গৃহিণী"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"]]:[["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],["দিনমজুর","দিনমজুর"],["ব্যবসা","ব্যবসা"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],["ছাত্র/ছাত্রী","ছাত্র/ছাত্রী"],["গৃহিণী","গৃহিণী"]];
     const income=[["0","0"],["12000","12k"],["24000","24k"],["36000","36k"],["48000","48k"],["60000","60k"],["120000","120k"],["180000","180k"]];
     host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
       (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button>')+
       '<div class="step8-member-fields">'+
-      (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
+      (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"],"step8-one-row")+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
       (active>=1?choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two"):"")+
-      (function(){const first=education.filter((_,i)=>[0,3,7,8].includes(i));const rest=education.filter((_,i)=>![0,3,7,8].includes(i));return choices("education","শিক্ষাগত যোগ্যতা",first,"step8-choice-grid",rest);})()+
+      choices("education","শিক্ষাগত যোগ্যতা",education,"step8-one-row")+
       choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
       choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
       '<label>বাৎসরিক আয়</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
