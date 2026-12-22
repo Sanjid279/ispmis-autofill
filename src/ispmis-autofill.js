@@ -360,6 +360,15 @@
       '<button type="button" class="primary step8-member-fill-top" data-member-fill="'+active+'">সদস্য '+(active+1)+'-এর নির্বাচিত তথ্য বসাও</button></div>';
   }
   async function fillFamilyCards(mode="common", selectedIndex=null) {
+    // Open the Family Member accordion before accessing its controls.
+    const familyPanel=document.querySelector('[data-family-card-tab="6"]');
+    const familyHeader=familyPanel?.querySelector('.v-expansion-panel-header');
+    if(familyPanel&&familyHeader?.getAttribute("aria-expanded")==="false"){
+      familyHeader.click();
+      await new Promise(resolve=>setTimeout(resolve,300));
+    }
+    // Let Vue/Vuetify activate the member inputs before filling them.
+    await new Promise(resolve=>setTimeout(resolve,120));
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
     if(!cards.length) return {ok:0,miss:['Step 8-এর সদস্য ফর্ম পাওয়া যায়নি']};
     if(cards.length>state.familyMembers.length){while(state.familyMembers.length<cards.length)state.familyMembers.push({});renderFamilyMembers();save();}
