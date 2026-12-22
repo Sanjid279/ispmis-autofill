@@ -91,6 +91,7 @@
   document.getElementById("ispmis-af-style")?.remove();
   style.textContent = `
   #ispmis-af{position:fixed;z-index:2147483647;pointer-events:auto;isolation:isolate;top:${state.y}px;right:16px;width:340px;max-width:calc(100vw - 20px);max-height:88vh;overflow:hidden;background:#f8fafc;color:#172033;border:1px solid #cbd5e1;border-radius:15px;box-shadow:0 12px 38px #0004;font:14px/1.4 system-ui,sans-serif;transform:scale(${state.scale});transform-origin:top right}
+  #ispmis-af[data-current-step="8"]{width:390px;max-width:calc(100vw - 16px)}
   #ispmis-af[data-theme="carbon"]{background:#101820;color:#e5edf5;border-color:#334155}
   #ispmis-af[data-theme="sage"]{background:#edf5ef;color:#20392a}
   #ispmis-af[data-theme="frost"]{background:#eef5ff;color:#182b48}
@@ -116,12 +117,11 @@
   #ispmis-af .step8-common-fill{width:100%;border-radius:22px;background:linear-gradient(100deg,#123b70,#0879dc);font-weight:800;margin:0 0 7px}
   #ispmis-af .step8-ocr-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
   #ispmis-af .step8-ocr-box{width:100%;height:54px;padding:7px;border:1px solid #b9c5d4;border-radius:8px;margin-top:4px}
-  #ispmis-af .step8-ocr-submit{width:100%;margin-top:5px;background:#f4df83!important;font-weight:750}
   #ispmis-af .step8-relation-card{border:1px solid #d5deea;border-radius:9px;padding:6px;margin:4px 0}
   #ispmis-af .step8-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   #ispmis-af .step8-choice{padding:3px 4px!important;font-size:12px!important;line-height:1.15;min-height:27px;min-width:0}
   #ispmis-af .step8-occupation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
-  #ispmis-af .step8-income-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-income-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
   #ispmis-af .step8-income-grid button{padding:3px 1px;font-size:11px;min-height:26px}
   #ispmis-af .step8-member-fill-top{width:100%;margin:5px 0 3px;padding:8px 6px;font-weight:800;background:#0879dc!important;color:#fff!important;border-color:#0879dc!important;position:sticky;bottom:4px;z-index:3;box-shadow:0 2px 8px #0002}
   #ispmis-af .step8-relation-card{padding:4px;margin:3px 0}
@@ -345,40 +345,19 @@
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
     const active=state.selectedMember,m=state.familyMembers[active]||{};
     const choices=(key,label,items,cls='step8-choice-grid')=>'<label>'+label+'</label><div class="'+cls+'">'+items.map(item=>{const v=Array.isArray(item)?item[0]:item,t=Array.isArray(item)?item[1]:item;return '<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+t+'</button>';}).join('')+'</div>';
-    const education=[
-      ["নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি","নিরক্ষর"],
-      ["প্লে / নার্সারি / কেজি / প্রাক-প্রাথমিক","প্রে/নার্সারি"],
-      ["১ম শ্রেণির শিক্ষার্থী","১ম"],
-      ["১ম–৪র্থ শ্রেণি পাশ","১ম-৪র্থ"],
-      ["৫ম/পিইসি/ইবতেদায়ী","৫ম/পিইসি"],
-      ["৬ষ্ঠ–৭ম","৬ষ্ঠ-৭ম"],
-      ["অষ্টম শ্রেণি / জেএসসি / জেডিসি","৮ম/জেএসসি"],
-      ["৯ম","৯ম"],
-      ["এসএসসি / দাখিল / ও-লেভেল","এসএসসি"],
-      ["এইচএসসি / আলিম / এ-লেভেল","এইচএসসি"]
-    ];
-    const occupation=[
-      ["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],
-      ["ছাত্র/ছাত্রী","ছাত্র/ছাত্রী"],
-      ["কৃষি/অকৃষি দিনমজুর","দিনমজুর"],
-      ["ব্যবসা","ব্যবসা"],
-      ["বেসরকারি চাকরি","বেসরকারি চাকরি"],
-      ["সরকারি চাকরি","সরকারি চাকরি"],
-      ["বয়স্ক/অক্ষম/অসুস্থ","অসুস্থ"],
-      ["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],
-      ["গৃহিণী","গৃহিণী"]
-    ];
-    const income=[["0","0"],["20000","20k"],["50000","50k"],["75000","75k"],["90000","90k"],["100000","100k"],["105000","105k"],["120000","120k"],["135000","135k"],["150000","150k"],["180000","180k"],["210000","210k"],["240000","240k"],["270000","270k"],["300000","300k"]];
-    host.innerHTML='<button type="button" class="primary step8-common-fill" id="ispmis-af-fill-members">সব সদস্যের সাধারণ Fill ('+count+' জন)</button>'+
-      '<label class="muted">সদস্য বাছুন (মোট '+count+' জন)</label><div class="step8-member-nav">'+nav+'</div>'+
-      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="OCR লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button><button type="button" class="primary step8-member-fill-top" data-member-fill="'+active+'">সদস্য '+(active+1)+'-এর নির্বাচিত তথ্য পোর্টালে বসাও</button>')+
+    const education=[["নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি","নিরক্ষর"],["প্লে / নার্সারি / কেজি / প্রাক-প্রাথমিক","প্রে/নার্সারি"],["১ম শ্রেণির শিক্ষার্থী","১ম"],["১ম–৪র্থ শ্রেণি পাশ","১ম-৪র্থ"],["৫ম/পিইসি/ইবতেদায়ী","৫ম/পিইসি"],["৬ষ্ঠ–৭ম","৬ষ্ঠ-৭ম"],["অষ্টম শ্রেণি / জেএসসি / জেডিসি","৮ম/জেএসসি"],["৯ম","৯ম"],["এসএসসি / দাখিল / ও-লেভেল","এসএসসি"],["এইচএসসি / আলিম / এ-লেভেল","এইচএসসি"]];
+    const occupation=active===0?[["গৃহিণী","গৃহিণী"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"]]:[["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],["দিনমজুর","দিনমজুর"],["ব্যবসা","ব্যবসা"],["বেসরকারি চাকরি","বেসরকারি চাকরি"],["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],["গৃহিণী","গৃহিণী"]];
+    const income=[["0","0"],["20000","20k"],["50000","50k"],["100000","100k"],["150000","150k"],["200000","200k"],["300000","300k"]];
+    host.innerHTML='<div class="step8-member-nav">'+nav+'</div>'+
+      (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
-      choices("student","বর্তমানে শিক্ষার্থী (হ্যাঁ / না)",["হ্যাঁ","না"],"step8-two")+
+      choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two")+
       choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
       choices("education","শিক্ষাগত যোগ্যতা",education)+
       choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
-      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div></div>';
+      '<label>বাৎসরিক আয়</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
+      '<button type="button" class="primary step8-member-fill-top" data-member-fill="'+active+'">সদস্য '+(active+1)+'-এর নির্বাচিত তথ্য বসাও</button></div>';
   }
   async function fillFamilyCards(mode="common", selectedIndex=null) {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
@@ -615,6 +594,8 @@
     const id=step?.id||0, info=stepUiInfo[id];
     $("#ispmis-af-step").textContent=step?.title||"ধাপ নিশ্চিত নয় — নিজে মিলিয়ে নিন";
     $("#ispmis-af-step-hint").textContent=info?.hint||"পোর্টালের বর্তমান ধাপ নিশ্চিত করা যায়নি।";
+    $("#ispmis-af-step-hint").classList.toggle("hidden",id===8);
+    panel.dataset.currentStep=String(id);
     $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
     const content=$("#ispmis-af-step-content");
     if(!info){content.textContent="ধাপ শনাক্ত না হওয়া পর্যন্ত AutoFill চালানো হবে না।";lastUiStep=0;return;}
@@ -635,7 +616,7 @@
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
-    content.innerHTML='<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>'+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
+    content.innerHTML=(id===8?'':'<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>')+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
     // content.innerHTML recreates the member host on every UI refresh.
     // Always re-render its controls, not only on the first entry to Step 8.
     if(id===8){const count=getHouseholdMemberCount();while(state.familyMembers.length<count)state.familyMembers.push({});state.familyMembers=state.familyMembers.slice(0,count);if(state.selectedMember>=count)state.selectedMember=0;save();renderFamilyMembers();}
@@ -1069,9 +1050,14 @@
       const index=state.selectedMember,key=b.dataset.memberChoice,value=b.dataset.memberValue;
       state.familyMembers[index]=state.familyMembers[index]||{};state.familyMembers[index][key]=value;
       if(key==="relation"){
-        const pair={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","বিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]}[value];
+        const pair={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","অবিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]}[value];
         if(pair){state.familyMembers[index].gender=pair[0];state.familyMembers[index].marital=pair[1];}
       }
+      save();renderFamilyMembers();
+    } else if(b.hasAttribute("data-income-value")){
+      const index=Number(b.dataset.incomeMember);
+      state.familyMembers[index]=state.familyMembers[index]||{};
+      state.familyMembers[index].annualIncome=b.dataset.incomeValue;
       save();renderFamilyMembers();
     } else if(b.hasAttribute("data-copy-member-prompt")){
       const prompt="Extract exactly from this NID: Bengali full name, English full name, father's name in Bengali, mother's name in Bengali, date of birth DD/MM/YYYY. Do not guess unclear text. Return each item on a separate labelled line.";
@@ -1116,8 +1102,14 @@
         status.textContent="Fill All: "+result.ok+"টি ফিল্ড পূরণ হয়েছে। "+result.miss.length+"টি বাদ/মেলেনি। "+result.miss.slice(0,5).join(" | ")+". সব তথ্য যাচাই করুন।";
       });
     } else if(b.hasAttribute("data-member-fill")){
-      saveFamilyMemberInputs();const idx=Number(b.dataset.memberFill);
-      fillFamilyCards("member",idx).then(result=>{status.textContent="সদস্য "+(idx+1)+": "+result.ok+"টি ফিল্ড বসেছে। "+result.miss.length+"টি মেলেনি। "+result.miss.slice(0,4).join(" | ");});
+      const idx=Number(b.dataset.memberFill),area=panel.querySelector('[data-member-ocr="'+idx+'"]');
+      if(idx===0)state.familyMembers[0]={...(state.familyMembers[0]||{}),...(state.profile||{})};
+      saveFamilyMemberInputs();
+      (async()=>{
+        if(idx>0&&area?.value.trim())await parseMemberOCR(idx,area.value);
+        const result=await fillFamilyCards("member",idx);
+        status.textContent="সদস্য "+(idx+1)+": "+result.ok+"টি ফিল্ড বসেছে। "+result.miss.length+"টি মেলেনি। "+result.miss.slice(0,5).join(" | ");
+      })();
     } else if(b.dataset.incomeValue){
       const index=Number(b.dataset.incomeMember),value=b.dataset.incomeValue;
       state.familyMembers[index]=state.familyMembers[index]||{};state.familyMembers[index].annualIncome=value;
