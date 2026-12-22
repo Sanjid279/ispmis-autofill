@@ -109,6 +109,9 @@
   #ispmis-af #ispmis-af-title{font-size:20px;letter-spacing:1.8px;font-weight:950;color:#fff;text-shadow:0 1px 3px #00142f}
   #ispmis-af .sanjid-brand-copy small{font-size:10px;letter-spacing:1.3px;font-weight:850;color:#c3e5ff}
   #ispmis-af #ispmis-af-timer{font-size:10px;font-weight:750;color:#d9efff;background:#ffffff15;border:1px solid #ffffff24;border-radius:8px;padding:4px 6px;font-variant-numeric:tabular-nums}
+  #ispmis-af #ispmis-af-work-timer{font-size:10px;font-weight:850;color:#dcfce7;background:#15803d;border:1px solid #86efac;border-radius:8px;padding:4px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #ispmis-af #ispmis-af-work-timer.over{color:#fee2e2;background:#b91c1c;border-color:#fca5a5}
+  #ispmis-af #ispmis-af-work-timer.idle{color:#d9efff;background:#ffffff15;border-color:#ffffff24}
   #ispmis-af .body{pointer-events:auto;touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 56px);scrollbar-width:thin;scrollbar-color:#b7cce4 transparent}
   #ispmis-af .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px;padding:4px;background:#eaf1fa;border:1px solid #dce7f4;border-radius:12px}
   #ispmis-af .tabs button{min-height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:#45617f;font-weight:750;padding:6px 9px}
@@ -441,7 +444,8 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v107</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v108</span></span><small>SMART AUTOFILL</small></span>
+      <span id="ispmis-af-work-timer" title="OCR থেকে Submit পর্যন্ত কাজের সময়">--:--</span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
       <button id="ispmis-af-close" title="Close">×</button>
@@ -930,13 +934,19 @@
     }
   }
   let lastTickStep=null;
-  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");const step=detectStep(),id=step?.id||0;if(id!==lastTickStep){lastTickStep=id;updateStepUi(step);}}
+  let workStartedAt=null,workStoppedAt=null;
+  function renderWorkTimer(){const el=$("#ispmis-af-work-timer");if(!el)return;if(workStartedAt===null){el.textContent="--:--";el.classList.add("idle");el.classList.remove("over");return;}const elapsed=Math.max(0,Math.floor(((workStoppedAt??Date.now())-workStartedAt)/1000));el.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");el.classList.remove("idle");el.classList.toggle("over",elapsed>240);}
+  function startWorkTimer(){if(workStartedAt===null){workStartedAt=Date.now();workStoppedAt=null;renderWorkTimer();}}
+  function stopWorkTimer(){if(workStartedAt!==null&&workStoppedAt===null){workStoppedAt=Date.now();renderWorkTimer();}}
+  function tick(){const sec=Math.max(0,Math.floor((Date.now()-state.startedAt)/1000));$("#ispmis-af-timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");renderWorkTimer();const step=detectStep(),id=step?.id||0;if(id!==lastTickStep){lastTickStep=id;updateStepUi(step);}}
   // Timer-only updates: observing document.body here would observe
   // our own panel text updates and can create a recursive mutation loop.
   tick();
   const timer=setInterval(tick,1000);
   // Steps 7 and 8: refresh immediately after the portal accordion header is clicked.
   // This avoids waiting for the one-second timer or needing a second click.
+  document.addEventListener("submit",e=>{if((detectStep()?.id||0)===11)stopWorkTimer();},true);
+  document.addEventListener("click",e=>{const target=e.target.closest?.("button,[role=button]");if(target&&(detectStep()?.id||0)===11&&/(জমা|submit|চূড়ান্ত|চূড়ান্ত|আবেদন সম্পন্ন)/i.test(target.innerText||target.textContent||""))stopWorkTimer();},true);
   document.addEventListener("click",e=>{
     const header=e.target.closest?.('.v-expansion-panel[data-family-card-tab="5"] .v-expansion-panel-header, .v-expansion-panel[data-family-card-tab="6"] .v-expansion-panel-header');
     if(!header || panel.contains(header))return;
@@ -1283,7 +1293,7 @@
     status.textContent=step.title+": "+ok+"টি ফিল্ড পূরণ হয়েছে, "+miss.length+"টি মেলেনি। "+miss.slice(0,6).join(" | ")+"।";
   }
     $("#ispmis-af-run").addEventListener("click", runCurrentStep);
-  $("#ispmis-af-parse").onclick=()=>parseOCR($("#ispmis-af-ocr").value);
+  $("#ispmis-af-parse").onclick=()=>{startWorkTimer();parseOCR($("#ispmis-af-ocr").value);};
   $("#ispmis-af-clear").onclick=()=>{$("#ispmis-af-ocr").value="";};
   panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
     $("#ispmis-af-fill").classList.toggle("hidden",b.dataset.tab!=="fill");
