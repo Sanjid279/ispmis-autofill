@@ -425,6 +425,28 @@
       </div>
     </div>`;
   document.body.appendChild(panel);
+  // Persist the resized dimensions separately for whichever portal step is active.
+  if(typeof ResizeObserver!=="undefined"){
+    let resizeSaveFrame=0;
+    const sizeObserver=new ResizeObserver(()=>{
+      if(resizeSaveFrame)return;
+      resizeSaveFrame=requestAnimationFrame(()=>{
+        resizeSaveFrame=0;
+        const stepId=Number(panel.dataset.currentStep||0);
+        if(!stepId || !panel.isConnected)return;
+        const rect=panel.getBoundingClientRect();
+        const width=Math.round(rect.width),height=Math.round(rect.height);
+        if(width>0&&height>0){
+          const old=state.stepSizes[stepId];
+          if(!old||old.width!==width||old.height!==height){
+            state.stepSizes[stepId]={width,height};
+            save();
+          }
+        }
+      });
+    });
+    sizeObserver.observe(panel);
+  }
   const $ = s => panel.querySelector(s);
   const ruleNames = {
     marital:"বৈবাহিক অবস্থা", religion:"ডিফল্ট ধর্ম", addressSame:"ঠিকানা একই",
