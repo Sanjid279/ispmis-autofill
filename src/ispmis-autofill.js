@@ -1080,6 +1080,9 @@
         const pair={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","অবিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]}[value];
         if(pair){state.familyMembers[index].gender=pair[0];state.familyMembers[index].marital=pair[1];}
       }
+      if(key==="education" && value==="নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি"){
+        state.familyMembers[index].literacy="কোনোটিই পারেন না";
+      }
       save();renderFamilyMembers();
     } else if(b.hasAttribute("data-income-value")){
       const index=Number(b.dataset.incomeMember);
