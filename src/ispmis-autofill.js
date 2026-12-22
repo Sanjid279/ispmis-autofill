@@ -341,6 +341,16 @@
     const count=getHouseholdMemberCount();
     while(state.familyMembers.length<count)state.familyMembers.push({});
     state.familyMembers=state.familyMembers.slice(0,count);
+    // Apply defaults only to unset fields; preserve every user selection.
+    for(let i=1;i<count;i++){
+      const m=state.familyMembers[i]||(state.familyMembers[i]={});
+      const preset=i===1
+        ? {relation:"স্বামী",gender:"পুরুষ",marital:"বিবাহিত",education:"নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি",literacy:"কোনোটিই পারেন না",occupation:"বেসরকারি চাকরি"}
+        : {relation:"পুত্র",gender:"পুরুষ",marital:"অবিবাহিত",literacy:"পড়তে ও লিখতে পারেন",education:"৫ম/পিইসি/ইবতেদায়ী"};
+      for(const [key,value] of Object.entries(preset)){
+        if(m[key]===undefined||m[key]===null||m[key]==="")m[key]=value;
+      }
+    }
     if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
     const active=state.selectedMember,m=state.familyMembers[active]||{};
@@ -352,7 +362,7 @@
       (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
-      choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two")+
+      (active>=2?choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two"):"")+
       choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
       choices("education","শিক্ষাগত যোগ্যতা",education)+
       choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
