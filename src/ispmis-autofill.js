@@ -280,19 +280,10 @@
   }
   #ispmis-af .ispmis-inline-details>summary{min-width:34px;min-height:34px;}
   /* v88: independent saved dimensions for each portal step */
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="maleCount"]),
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="femaleCount"]),
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="transgenderCount"]),
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignMale"]),
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignFemale"]),
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignTransgender"]){display:flex!important;flex-wrap:nowrap!important;gap:7px!important;}
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="maleCount"])>button,
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="femaleCount"])>button,
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="transgenderCount"])>button,
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignMale"])>button,
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignFemale"])>button,
-  #ispmis-af[data-current-step="5"] .chips:has(button[data-pick="foreignTransgender"])>button{flex:0 0 30px!important;width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;display:inline-grid;place-items:center;}
-  #ispmis-af #ispmis-af-run{position:sticky;bottom:0;z-index:20;flex:0 0 auto;margin-top:5px;box-shadow:0 -4px 12px #f7faffcc,0 4px 12px #0b5ca538;}
+  #ispmis-af .count-chips{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;}
+  #ispmis-af .count-chips>button{flex:0 0 30px!important;width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;display:inline-grid;place-items:center;}
+  #ispmis-af #ispmis-af-fill{display:flex;flex-direction:column;min-height:100%;}
+  #ispmis-af #ispmis-af-run{position:sticky;bottom:0;z-index:20;flex:0 0 auto;margin-top:auto;box-shadow:0 -4px 12px #f7faffcc,0 4px 12px #0b5ca538;}
   #ispmis-af[data-theme="carbon"] #ispmis-af-run{box-shadow:0 -4px 12px #111d2bcc,0 4px 12px #0008;}
   @media(max-width:360px){
     #ispmis-af{min-width:calc(100vw - 12px);width:calc(100vw - 12px);}
@@ -435,7 +426,7 @@
         const stepId=Number(panel.dataset.currentStep||0);
         if(!stepId || !panel.isConnected)return;
         const rect=panel.getBoundingClientRect();
-        const width=Math.round(rect.width),height=Math.round(rect.height);
+        const width=panel.offsetWidth,height=panel.offsetHeight;
         if(width>0&&height>0){
           const old=state.stepSizes[stepId];
           if(!old||old.width!==width||old.height!==height){
@@ -839,7 +830,7 @@
     $("#ispmis-af-step-card").classList.toggle("hidden",[1,7].includes(id));
     if(id===5){$("#ispmis-af-step").textContent="বর্তমান ধাপ: প্রোগ্রাম অনুযায়ী তথ্য";$("#ispmis-af-step-hint").classList.add("hidden");}
     const previousStep=Number(panel.dataset.currentStep||0);
-    if(previousStep && previousStep!==id){const rect=panel.getBoundingClientRect();state.stepSizes[previousStep]={width:Math.round(rect.width),height:Math.round(rect.height)};save();}
+    if(previousStep && previousStep!==id){state.stepSizes[previousStep]={width:panel.offsetWidth,height:panel.offsetHeight};save();}
     panel.dataset.currentStep=String(id);
     if(previousStep!==id){const saved=state.stepSizes[id];panel.style.width=(saved?.width|| (id===8?410:390))+"px";panel.style.height=(saved?.height||650)+"px";}
     $("#ispmis-af-step1-tools").classList.toggle("hidden",id!==1);
@@ -848,7 +839,7 @@
     const active=info.keys.filter(k=>state.rules[k]);
     const rows=active.map(k=>'<div class="muted">✓ '+(ruleNames[k]||k)+': '+(String(state.values[k]??"")||"মান সেট করা হয়নি")+'</div>').join("");
     const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-    const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
+    const chips=(key,label,vals)=>'<div class="muted">'+label+'</div><div class="chips '+(["maleCount","femaleCount","transgenderCount","foreignMale","foreignFemale","foreignTransgender"].includes(key)?"count-chips":"")+'">'+vals.map(v=>'<button type="button" class="chip '+((Array.isArray(state.quick[key])?state.quick[key].includes(v):state.quick[key]===v)?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
     const short7={headEducation:["ক্লাস ১-৫","ক্লাস ৬-১২","ক্লাস ১৩+","নিরক্ষর"],spouseEducation:["ক্লাস ১-৫","ক্লাস ৬-১২","ক্লাস ১৩+","নিরক্ষর","প্রযোজ্য নয়"],floor:["ঢালাই","টাইলস","মাটি","কাঠ","বাঁশ/চাটাই"],roof:["টিন","বাঁশ/খড়","সিমেন্ট","ট্যালি"],wall:["টিন","খড়/বাঁশ","মাটি","সিমেন্ট","মিশ্র"],assets:["ফোন","পাখা","খাট","ফ্রিজ","টিভি"]};const chips7=(key,label,vals)=>{const picked=state.quick?.[key]??state.values?.[key]??"";return '<div class="step7-field"><div class="muted">'+label+'</div><div class="step7-chips">'+vals.map((item,i)=>{const v=Array.isArray(item)?item[0]:item,shown=Array.isArray(item)?item[1]:(short7[key]?.[i]??v);return '<button type="button" title="'+esc(v)+'" aria-label="'+esc(shown)+'" class="chip step7-chip '+((Array.isArray(picked)?picked.includes(v):(["householdCount","childrenCount"].includes(key)?String(picked).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d)))===String(v).replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))):String(picked)===String(v)))?'selected':'')+'" data-pick="'+key+'" data-value="'+esc(v)+'">'+esc(shown)+'</button>';}).join("")+'</div></div>';};
     const chips7More=(key,label,mainVals,moreVals,moreLabel)=>{const base=chips7(key,label,mainVals),extra=chips7(key,moreLabel,moreVals);const buttons=x=>x.slice(x.indexOf('<div class="step7-chips">')+25,x.lastIndexOf('</div></div>'));return '<div class="step7-field ispmis-inline-more"><div class="muted">'+label+'</div><div class="ispmis-inline-options"><div class="step7-chips">'+buttons(base)+'</div></div><details class="ispmis-inline-details"><summary aria-label="'+moreLabel+'">⌄</summary><div class="step7-chips">'+buttons(extra)+'</div></details></div>';};
     const select=(key,label,vals)=>{const current=String(state.quick?.[key]??state.values?.[key]??"");return '<label>'+label+'</label><select data-quick="'+key+'"><option value="">নির্বাচন করুন</option>'+vals.map(v=>'<option value="'+esc(v)+'" '+(current===v?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select>';};
