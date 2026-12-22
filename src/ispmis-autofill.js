@@ -65,6 +65,7 @@
   state.selectedMember = Math.max(0, Number(state.selectedMember)||0);
   state.quick = state.quick || {};
   if(!state.quick.assetsInitialized){state.quick.assetsInitialized=true;state.quick.assets=["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"];}
+  if(!Array.isArray(state.quick.floor))state.quick.floor=["ঢালাই"];
   state.expense = state.expense || { food:650, medical:400, housing:550, clothing:400, income:500, education:0, target:2500 };
   const save = () => localStorage.setItem(STORE, JSON.stringify(state));
   // One-time safety migration: older releases shipped assumed household answers as ON defaults.
@@ -113,7 +114,7 @@
   #ispmis-af #ispmis-af-work-timer.over{color:#fee2e2;background:#b91c1c;border-color:#fca5a5}
   #ispmis-af #ispmis-af-work-timer.idle{color:#d9efff;background:#ffffff15;border-color:#ffffff24}
   #ispmis-af .body{pointer-events:auto;touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 56px);scrollbar-width:thin;scrollbar-color:#b7cce4 transparent}
-  #ispmis-af.is-minimized .body{display:none!important}
+  #ispmis-af.is-minimized{height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}#ispmis-af.is-minimized .body{display:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important}
   #ispmis-af .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px;padding:4px;background:#eaf1fa;border:1px solid #dce7f4;border-radius:12px}
   #ispmis-af .tabs button{min-height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:#45617f;font-weight:750;padding:6px 9px}
   #ispmis-af .tabs button.primary{background:linear-gradient(135deg,#1554a0,#087fce);color:#fff;border-color:#0c68b5;box-shadow:0 3px 8px #0c5eaa30}
@@ -153,7 +154,7 @@
   #ispmis-af .step8-three{grid-template-columns:1.2fr .8fr 1fr}
   #ispmis-af .step8-income-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px}
   #ispmis-af .step8-income-nav button{padding:5px 1px;font-size:10px}
-  #ispmis-af .step8-common-fill{width:100%;border-radius:11px;background:linear-gradient(100deg,#123b70,#087fce);color:#fff;border:0;font-weight:800;margin:0 0 7px;box-shadow:0 4px 10px #075ca52b}
+  #ispmis-af .step8-common-fill{width:100%;border-radius:11px;background:linear-gradient(100deg,#123b70,#087fce);color:#fff;border:0;font-weight:800;margin:0 0 7px;box-shadow:0 4px 10px #075ca52b;position:sticky;bottom:4px;z-index:8}
   #ispmis-af .step8-ocr-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
   #ispmis-af .step8-ocr-tools button{padding:6px 4px;font-size:10px}
   #ispmis-af .step8-ocr-box{width:100%;height:42px;padding:7px 8px;border:1px solid #cfdaea;border-radius:10px;margin-top:5px;background:#fff}
@@ -445,7 +446,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v109</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v110</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-work-timer" title="OCR থেকে Submit পর্যন্ত কাজের সময়">--:--</span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
@@ -682,6 +683,8 @@
         const lab=[...card.querySelectorAll('.fm-field-label,label,.v-label')].find(x=>aliases.some(a=>norm(x.textContent).includes(norm(a))));
         const scope=lab?.closest('[class*=col-],.v-input')||lab?.parentElement?.parentElement;
         if(!lab||!scope){miss.push('সদস্য '+(i+1)+': '+aliases[0]);continue;}
+        scope.scrollIntoView?.({block:"center",behavior:"instant"});
+        await new Promise(resolve=>setTimeout(resolve,90));
         const radios=[...scope.querySelectorAll('input[type=radio]')];
         if(radios.length){
           const wanted=item.yesNo?(/^(হ্যাঁ|হ্যা|yes|true|1)$/i.test(String(item.value))?'হ্যাঁ':'না'):String(item.value);
@@ -690,7 +693,7 @@
           continue;
         }
         const select=scope.querySelector('select');
-        if(select&&!select.disabled&&chooseControl(select,item.value)){ok++;continue;}
+        if(select&&!select.disabled&&chooseControl(select,item.value)){ok++;await new Promise(resolve=>setTimeout(resolve,100));continue;}
         const trigger=scope.querySelector('.v-input.v-select [role=button][aria-haspopup=listbox]');
         if(trigger){
           trigger.click();await new Promise(resolve=>setTimeout(resolve,180));
@@ -703,7 +706,7 @@
         // Annual income and other free-entry fields are ordinary inputs in
         // the portal, not selects. Set their native value and fire Vue events.
         const input=scope.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea');
-        if(input&&!input.disabled&&!input.readOnly&&chooseControl(input,item.value)){ok++;continue;}
+        if(input&&!input.disabled&&!input.readOnly&&chooseControl(input,item.value)){ok++;await new Promise(resolve=>setTimeout(resolve,70));continue;}
         miss.push('সদস্য '+(i+1)+': '+aliases[0]);
       }
     }
@@ -946,8 +949,8 @@
   const timer=setInterval(tick,1000);
   // Steps 7 and 8: refresh immediately after the portal accordion header is clicked.
   // This avoids waiting for the one-second timer or needing a second click.
-  document.addEventListener("submit",e=>{if((detectStep()?.id||0)===11)stopWorkTimer();},true);
-  document.addEventListener("click",e=>{const target=e.target.closest?.("button,[role=button]");if(target&&(detectStep()?.id||0)===11&&/(জমা|submit|চূড়ান্ত|চূড়ান্ত|আবেদন সম্পন্ন)/i.test(target.innerText||target.textContent||""))stopWorkTimer();},true);
+  document.addEventListener("submit",()=>stopWorkTimer(),true);
+  document.addEventListener("click",e=>{const target=e.target.closest?.("button,[role=button],input[type=submit]");const label=(target?.innerText||target?.textContent||target?.value||"").trim();if(target&&(target.type==="submit"||/(জমা|submit|চূড়ান্ত|চূড়ান্ত|আবেদন সম্পন্ন|সংরক্ষণ|save)/i.test(label)))stopWorkTimer();},true);
   document.addEventListener("click",e=>{
     const header=e.target.closest?.('.v-expansion-panel[data-family-card-tab="5"] .v-expansion-panel-header, .v-expansion-panel[data-family-card-tab="6"] .v-expansion-panel-header');
     if(!header || panel.contains(header))return;
@@ -1150,7 +1153,7 @@
     let ok=0,miss=0;const labels=[...grid.querySelectorAll("label[for]")];
     for(const label of labels){
       const input=document.getElementById(label.htmlFor);if(!input||input.type!=="checkbox")continue;
-      const wanted=selectedValues.some(v=>norm(v)===norm(label.textContent));
+      const labelText=norm(label.textContent);const wanted=selectedValues.some(v=>{const choice=norm(v);return labelText===choice||labelText.startsWith(choice+" ")||labelText.startsWith(choice+"(")||labelText.startsWith(choice+" (");});
       if(input.checked!==wanted)input.click();
       if(input.checked===wanted){if(wanted)ok++;}else if(wanted)miss++;
     }
