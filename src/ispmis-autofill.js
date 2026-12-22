@@ -113,6 +113,7 @@
   #ispmis-af #ispmis-af-work-timer.over{color:#fee2e2;background:#b91c1c;border-color:#fca5a5}
   #ispmis-af #ispmis-af-work-timer.idle{color:#d9efff;background:#ffffff15;border-color:#ffffff24}
   #ispmis-af .body{pointer-events:auto;touch-action:pan-y;padding:10px;overflow:auto;max-height:calc(88vh - 56px);scrollbar-width:thin;scrollbar-color:#b7cce4 transparent}
+  #ispmis-af.is-minimized .body{display:none!important}
   #ispmis-af .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px;padding:4px;background:#eaf1fa;border:1px solid #dce7f4;border-radius:12px}
   #ispmis-af .tabs button{min-height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:#45617f;font-weight:750;padding:6px 9px}
   #ispmis-af .tabs button.primary{background:linear-gradient(135deg,#1554a0,#087fce);color:#fff;border-color:#0c68b5;box-shadow:0 3px 8px #0c5eaa30}
@@ -444,7 +445,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v108</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v109</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-work-timer" title="OCR থেকে Submit পর্যন্ত কাজের সময়">--:--</span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
@@ -1156,6 +1157,16 @@
     for(const value of selectedValues)if(!labels.some(l=>norm(l.textContent)===norm(value)))miss++;
     return {ok,miss};
   }
+  function fillExpensePortalField(labelText,value){
+    const wanted=norm(labelText);
+    const labels=[...document.querySelectorAll(".text-body-2.font-weight-medium")].filter(el=>visible(el)&&norm(el.textContent)===wanted);
+    for(const label of labels){
+      const row=label.closest(".row.align-center")||label.parentElement?.parentElement?.parentElement;
+      const input=row?.querySelector('input[type="number"]:not([type="hidden"])');
+      if(input&&!panel.contains(input)&&visible(input)){setNative(input,value);return true;}
+    }
+    return false;
+  }
   async function applyLabelList(labels,value){
     for(const label of labels||[]){
       if(await chooseVuetifyByLabel(label,value))return true;
@@ -1249,11 +1260,12 @@
     }
     if(step.id===9){
       let ok=0,miss=[];const e=state.expense||{};
-      const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],savings:["সঞ্চয়","সঞ্চয় খাতে"],education:["সন্তানের শিক্ষা","শিক্ষা","শিক্ষা খাতে"],income:["আয়বর্ধক কর্মসূচি (ক্ষুদ্র ব্যবসা+ হাঁস-মুরগি/গবাদি পশু পালন + সবজি বাগান + কৃষি উপকরণ ক্রয় ইত্যাদি)","আয়বর্ধক কর্মসূচি","আয়বর্ধক","আয়বর্ধক খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"]};
+      const expenseLabels={food:["খাদ্য ও পরিবারের ভরণপোষণ",["খাদ্য","খাদ্য খাতে"]],medical:["চিকিৎসা (নিজের বা পরিবারের সদস্যদের)",["চিকিৎসা","চিকিৎসা খাতে"]],savings:["সঞ্চয়",["সঞ্চয়","সঞ্চয় খাতে"]],education:["সন্তানের শিক্ষা",["সন্তানের শিক্ষা","শিক্ষা","শিক্ষা খাতে"]],income:["আয়বর্ধক কর্মসূচি (ক্ষুদ্র ব্যবসা+ হাঁস-মুরগি/গবাদি পশু পালন + সবজি বাগান + কৃষি উপকরণ ক্রয় ইত্যাদি)",["আয়বর্ধক কর্মসূচি","আয়বর্ধক","আয়বর্ধক খাতে"]],housing:["বাসস্থান নির্মান/মেরামত",["বাসস্থান","বাসস্থান খাতে"]],clothing:["পোশাক/বস্ত্র/কাপড় ক্রয়",["পোশাক","পোশাক খাতে"]]};
       if(!state.expensePreset&&state.rules.educationBudget&&String(state.values.educationBudget??"").trim())e.education=Number(state.values.educationBudget)||0;
-      for(const [key,labels] of Object.entries(expenseLabels)){
+      for(const [key,entry] of Object.entries(expenseLabels)){
+        const [portalLabel,fallbackLabels]=entry;
         const value=String(Number(e[key])||0);
-        if(await applyLabelList(labels,value))ok++;else if(Number(value)>0)miss.push(labels[0]);
+        if(fillExpensePortalField(portalLabel,value)||await applyLabelList(fallbackLabels,value))ok++;else if(Number(value)>0)miss.push(portalLabel);
       }
       if(state.rules.keepOtherZero){
         for(const label of ["ঋণ","অন্যান্য"]){
@@ -1317,7 +1329,7 @@
   $("#ispmis-af-bigger").onclick=()=>{state.scale=Math.min(1.3,state.scale+.05);panel.style.transform=`scale(${state.scale})`;save();};
   $("#ispmis-af-reset-scale").onclick=()=>{state.scale=1;panel.style.transform="scale(1)";save();};
   $("#ispmis-af-reset-rules").onclick=()=>{state.rules={...defaults.rules};state.values={...defaults.values};panel.querySelectorAll("[data-rule]").forEach(el=>{el.checked=!!state.rules[el.dataset.rule];const t=panel.querySelector(`[data-rule-state="${el.dataset.rule}"]`);if(t)t.textContent=el.checked?"ON":"OFF";});panel.querySelectorAll("[data-rule-value]").forEach(el=>el.value=state.values[el.dataset.rule]??"");save();$("#ispmis-af-status").textContent="ডিফল্ট Rule ও মান রিসেট হয়েছে।";};
-  $("#ispmis-af-min").onclick=()=>$("#ispmis-af-body").classList.toggle("hidden");
+  // Minimize is handled once by the delegated capture-phase panel handler below.
   $("#ispmis-af-close").onclick=()=>{clearInterval(timer);observer.disconnect();panel.remove();style.remove();window.__ISPMIS_AF_STARTED__=false;};
   let drag=null;
   const dragBar=$("#ispmis-af-drag");
@@ -1375,6 +1387,7 @@
       $("#ispmis-af-settings").classList.toggle("hidden",fill);
       panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("primary",x===b));
     } else if(id==="ispmis-af-parse"){
+      startWorkTimer();
       parseOCR($("#ispmis-af-ocr").value);
     } else if(b.hasAttribute("data-member-switch")){
       state.selectedMember=Number(b.dataset.memberSwitch)||0;save();renderFamilyMembers();e.stopImmediatePropagation();
@@ -1427,7 +1440,7 @@
       panel.querySelectorAll("[data-rule-value]").forEach(el=>el.value=defaults.values[el.dataset.rule] ?? "");
       state.values={...defaults.values}; save(); status.textContent="ডিফল্ট রুল ও মান পুনরায় সেট হয়েছে।";
     } else if(id==="ispmis-af-min"){
-      $("#ispmis-af-body").classList.toggle("hidden");
+      panel.classList.toggle("is-minimized");
     } else if(id==="ispmis-af-close"){
       window.__ISPMIS_AF_CLEANUP__?.();
     } else if(id==="ispmis-af-add-member"){
