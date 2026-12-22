@@ -337,18 +337,42 @@
     if(state.selectedMember<0||state.selectedMember>=count)state.selectedMember=0;
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
     const active=state.selectedMember,m=state.familyMembers[active]||{};
-    const field=(key,label)=>renderMemberField(m,active,key,label);
-    const choices=(key,label,values)=>'<label>'+label+'</label><div class="step8-choice-grid">'+values.map(v=>'<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+v+'</button>').join('')+'</div>';
-    const income=[["0","0"],["20k","20000"],["50k","50000"],["75k","75000"],["90k","90000"],["100k","100000"],["105k","105000"],["120k","120000"],["135k","135000"],["150k","150000"],["180k","180000"],["210k","210000"],["240k","240000"],["270k","270000"],["300k","300000"]];
-    host.innerHTML='<button type="button" class="primary step8-common-fill" id="ispmis-af-fill-members">সব সদস্যের Common Fill ('+count+' জন)</button>'+
-      '<label class="muted">সদস্য বাছুন (মোট '+count+' জন)</label><div class="step7-rule-list step8-member-nav">'+nav+'</div>'+
-      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="AI আউটপুট অথবা Google Lens লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">সদস্য '+(active+1)+'-এর তথ্য Fill</button>')+
+    const choices=(key,label,items,cls='step8-choice-grid')=>'<label>'+label+'</label><div class="'+cls+'">'+items.map(item=>{const v=Array.isArray(item)?item[0]:item,t=Array.isArray(item)?item[1]:item;return '<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+t+'</button>';}).join('')+'</div>';
+    const education=[
+      ["নিরক্ষর/কোনো শিক্ষা প্রতিষ্ঠানে যায়নি","নিরক্ষর"],
+      ["প্লে / নার্সারি / কেজি / প্রাক-প্রাথমিক","প্রে/নার্সারি"],
+      ["১ম শ্রেণির শিক্ষার্থী","১ম"],
+      ["১ম–৪র্থ শ্রেণি পাশ","১ম-৪র্থ"],
+      ["৫ম/পিইসি/ইবতেদায়ী","৫ম/পিইসি"],
+      ["৬ষ্ঠ–৭ম","৬ষ্ঠ-৭ম"],
+      ["অষ্টম শ্রেণি / জেএসসি / জেডিসি","৮ম/জেএসসি"],
+      ["৯ম","৯ম"],
+      ["এসএসসি / দাখিল / ও-লেভেল","এসএসসি"],
+      ["এইচএসসি / আলিম / এ-লেভেল","এইচএসসি"]
+    ];
+    const occupation=[
+      ["কৃষিকাজ (শস্য/মৎস্য/প্রাণি/বন)","কৃষি"],
+      ["ছাত্র/ছাত্রী","ছাত্র/ছাত্রী"],
+      ["কৃষি/অকৃষি দিনমজুর","কৃষিকাজ"],
+      ["কৃষি/অকৃষি দিনমজুর","দিনমজুর"],
+      ["ব্যবসা","ব্যবসা"],
+      ["বেসরকারি চাকরি","বেসরকারি চাকরি"],
+      ["সরকারি চাকরি","সরকারি চাকরি"],
+      ["বয়স্ক/অক্ষম/অসুস্থ","অসুস্থ"],
+      ["গার্মেন্টস কর্মী","গার্মেন্টস শ্রমিক"],
+      ["গৃহকর্মী","গৃহকর্মী"]
+    ];
+    const income=[["0","0"],["20000","20k"],["50000","50k"],["75000","75k"],["90000","90k"],["100000","100k"],["105000","105k"],["120000","120k"],["135000","135k"],["150000","150k"],["180000","180k"],["210000","210k"],["240000","240k"],["270000","270k"],["300000","300k"]];
+    host.innerHTML='<button type="button" class="primary step8-common-fill" id="ispmis-af-fill-members">সব সদস্যের সাধারণ Fill ('+count+' জন)</button>'+
+      '<label class="muted">সদস্য বাছুন (মোট '+count+' জন)</label><div class="step8-member-nav">'+nav+'</div>'+
+      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="OCR লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">সদস্য '+(active+1)+'-এর তথ্য Fill</button>')+
       '<div class="step8-member-fields">'+
-      (active===0?'': '<div class="step8-relation-card">'+choices("relation","সম্পর্ক (সিলেক্ট করলেই অটো-ফিল: স্বামী / পুত্র / কন্যা)",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত","বিধবা"])+'</div>')+
-      '<div class="step8-two">'+field("student","বর্তমানে শিক্ষার্থী (হ্যাঁ / না)")+field("literacy","পড়তে লিখতে পারেন")+'</div>'+
-      field("education","শিক্ষাগত যোগ্যতা")+
-      '<label>জীবিকা / পেশা</label><div class="step8-occupation-grid">'+(memberOptions.occupation||[]).map(v=>'<button type="button" class="step8-choice '+(String(m.occupation||"")===v?'primary':'')+'" data-member-choice="occupation" data-member-value="'+v+'">'+v+'</button>').join('')+'</div>'+
-      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([t,v])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
+      (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
+      choices("student","বর্তমানে শিক্ষার্থী (হ্যাঁ / না)",["হ্যাঁ","না"],"step8-two")+
+      choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
+      choices("education","শিক্ষাগত যোগ্যতা",education)+
+      choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
+      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
       (active===0?'':'<button type="button" class="primary" data-member-fill="'+active+'" style="width:100%;margin-top:7px">এই সদস্যের বাকি তথ্য বসাও</button>')+'</div>';
   }
   async function fillFamilyCards(mode="common", selectedIndex=null) {
@@ -602,7 +626,7 @@
     if(id===5) controls=chips("maleCount","পরিবারে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("femaleCount","পরিবারে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("transgenderCount","পরিবারে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("trainingBenefit","সমাজসেবা অধিদপ্তরের প্রশিক্ষণ/আর্থিক সুবিধা",["না","হ্যাঁ"])+chips("mfs","মোবাইল ব্যাংকিং হিসাব",["নগদ","বিকাশ","রকেট","উপায়","নেই"])+chips("foreignMale","বিদেশে পুরুষ সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignFemale","বিদেশে নারী সদস্য সংখ্যা",["0","1","2","3","4","5","6"])+chips("foreignTransgender","বিদেশে হিজড়া সদস্য সংখ্যা",["0","1","2","3","4","5","6"]);
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
     if(id===7) controls='<div class="step7-count-grid">'+chips7("householdCount","খানার সদস্য সংখ্যা *",ruleOptions.householdCount.slice(0,6))+chips7("childrenCount","খানার শিশু সংখ্যা *",ruleOptions.childrenCount.slice(0,4))+'</div>'+chips7("headEducation","খানা প্রধানের শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.headEducation)+chips7("spouseEducation","স্বামীর শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.spouseEducation)+chips7("floor","খানার প্রধান বসতঘরের মেঝে/ফ্লোর (একাধিক নির্বাচন)",["ঢালাই (সিমেন্ট/কংক্রিট/ইট /পোড়ামাটি)","টাইলস/মোজাইক","মাটি","কাঠ","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"])+chips7("roof","খানার প্রধান ঘরের ছাদ",ruleOptions.roof)+chips7("wall","খানার প্রধান ঘরের দেয়াল",ruleOptions.wall)+chips7("assets","খানার মালিকানাধীন পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1" style="padding:4px 9px;font-size:11px;margin:0 0 6px">'+(state.quick?.moreAssets?"− কম দেখুন":"＋ আরও সম্পদ")+'</button>'+(state.quick?.moreAssets?chips7("assets","অন্যান্য সম্পদ (একাধিক নির্বাচন)",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips7("rooms","খানায় মোট রুম/কক্ষ সংখ্যা",ruleOptions.rooms.slice(0,3));
-    if(id===8) controls=`<div class="card" id="ispmis-af-family-manager"><div id="ispmis-af-member-forms"></div><button id="ispmis-af-fill-members" type="button" class="primary" style="width:100%;margin-top:7px">সব সদস্যের Common AutoFill</button></div>`;
+    if(id===8) controls=`<div class="card" id="ispmis-af-family-manager"><div id="ispmis-af-member-forms"></div></div>`;
     if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
