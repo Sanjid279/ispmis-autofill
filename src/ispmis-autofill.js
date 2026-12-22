@@ -296,6 +296,19 @@
   #ispmis-af #ispmis-af-fill{display:flex;flex-direction:column;min-height:100%;}
   #ispmis-af #ispmis-af-run{position:sticky;bottom:0;z-index:20;flex:0 0 auto;margin-top:auto;box-shadow:0 -4px 12px #f7faffcc,0 4px 12px #0b5ca538;}
   #ispmis-af[data-theme="carbon"] #ispmis-af-run{box-shadow:0 -4px 12px #111d2bcc,0 4px 12px #0008;}
+  /* v96: restore circular male/female count buttons and separate wall/floor fields cleanly */
+  #ispmis-af .count-chips{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:7px!important;overflow-x:auto}
+  #ispmis-af .count-chips>button{box-sizing:border-box!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:11px!important;white-space:nowrap!important}
+  #ispmis-af .step7-field.ispmis-inline-more{display:block!important;position:relative;min-width:0;clear:both;margin:6px 0 8px;padding:8px!important;overflow:visible}
+  #ispmis-af .step7-field.ispmis-inline-more>.muted{display:block!important;margin:0 0 6px!important}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-options{display:block!important;width:100%;min-width:0}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-options>.step7-chips{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:5px!important;width:100%;min-width:0}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-options>.step7-chips>.step7-chip{flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%;min-height:29px!important;padding:6px 9px!important;white-space:normal!important;overflow-wrap:normal!important}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-details{display:block!important;width:100%;margin:5px 0 0!important}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-details>summary{width:28px;height:26px;min-height:26px;min-width:28px;margin-left:auto}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-details[open]{display:block!important;width:100%;margin-top:6px!important}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-details[open]>.step7-chips{display:flex!important;flex-wrap:wrap!important;gap:5px!important;width:100%}
+  #ispmis-af .step7-field.ispmis-inline-more>.ispmis-inline-details[open]>.step7-chips>.step7-chip{flex:0 1 auto!important;width:auto!important;min-height:29px!important;padding:6px 9px!important}
   @media(max-width:360px){
     #ispmis-af{min-width:calc(100vw - 12px);width:calc(100vw - 12px);}
     #ispmis-af .step7-field>.step7-chips,
