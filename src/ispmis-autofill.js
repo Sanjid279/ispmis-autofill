@@ -362,9 +362,9 @@
       (active===0?'':'<div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="সদস্য '+(active+1)+'-এর OCR লেখা Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">OCR তথ্য বসাও</button>')+
       '<div class="step8-member-fields">'+
       (active===0?'':'<div class="step8-relation-card">'+choices("relation","সম্পর্ক",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত"])+'</div>')+
-      (active>=2?choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two"):"")+
-      choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
+      (active>=1?choices("student","বর্তমানে শিক্ষার্থী",["হ্যাঁ","না"],"step8-two"):"")+
       choices("education","শিক্ষাগত যোগ্যতা",education)+
+      choices("literacy","পড়তে লিখতে পারেন",[["পড়তে ও লিখতে পারেন","পড়া+লেখা"],["শুধু পড়তে পারেন","শুধু পড়া"],["কোনোটিই পারেন না","কোনোটিই না"]])+
       choices("occupation","জীবিকা / পেশা",occupation,"step8-occupation-grid")+
       '<label>বাৎসরিক আয়</label><div class="step8-income-grid">'+income.map(([v,t])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
       '<button type="button" class="primary step8-member-fill-top" data-member-fill="'+active+'">সদস্য '+(active+1)+'-এর নির্বাচিত তথ্য বসাও</button></div>';
