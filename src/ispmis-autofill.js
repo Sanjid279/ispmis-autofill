@@ -112,6 +112,17 @@
   #ispmis-af .rule input{width:auto} #ispmis-af [data-rule-value]{width:100%;margin-top:3px} #ispmis-af .row{display:flex;gap:6px} #ispmis-af .row>*{flex:1}
   #ispmis-af .hidden{display:none!important}\n  #ispmis-af .step8-member-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}\n  #ispmis-af .step8-member-chip{padding:6px 3px;font-size:11px;white-space:normal;min-width:0}
   #ispmis-af .step8-member-fields{display:grid;gap:5px;margin-top:6px} #ispmis-af .step8-member-fields label{margin:3px 0 2px;font-size:11px} #ispmis-af .step8-member-fields select{padding:6px;font-size:11px;min-width:0} #ispmis-af .step8-three,#ispmis-af .step8-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px} #ispmis-af .step8-three{grid-template-columns:1.2fr .8fr 1fr} #ispmis-af .step8-income-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:5px} #ispmis-af .step8-income-nav button{padding:5px 1px;font-size:10px}
+
+  #ispmis-af .step8-common-fill{width:100%;border-radius:22px;background:linear-gradient(100deg,#123b70,#0879dc);font-weight:800;margin:0 0 7px}
+  #ispmis-af .step8-ocr-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+  #ispmis-af .step8-ocr-box{width:100%;height:54px;padding:7px;border:1px solid #b9c5d4;border-radius:8px;margin-top:4px}
+  #ispmis-af .step8-ocr-submit{width:100%;margin-top:5px;background:#f4df83!important;font-weight:750}
+  #ispmis-af .step8-relation-card{border:1px solid #d5deea;border-radius:9px;padding:6px;margin:4px 0}
+  #ispmis-af .step8-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-choice{padding:6px 3px!important;font-size:11px!important;min-width:0}
+  #ispmis-af .step8-occupation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-income-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  #ispmis-af .step8-income-grid button{padding:6px 1px;font-size:10px}
   #ispmis-af .chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
   #ispmis-af .chip{border-radius:999px;padding:6px 10px;font-size:12px}
   /* Step 7 compact, touch-friendly layout only */
@@ -327,18 +338,18 @@
     const nav=Array.from({length:count},(_,i)=>'<button type="button" class="step8-member-chip '+(state.selectedMember===i?'primary':'')+'" data-member-switch="'+i+'">'+(i===0?'সদস্য ১ (নিজ)':'সদস্য '+(i+1))+'</button>').join('');
     const active=state.selectedMember,m=state.familyMembers[active]||{};
     const field=(key,label)=>renderMemberField(m,active,key,label);
-    host.innerHTML='<div class="step7-rule-list step8-member-nav">'+nav+'</div>'+
-      (active===0?'<div class="muted" style="margin-top:4px">সদস্য ১-এর আগের OCR তথ্য অপরিবর্তিত থাকবে।</div>':
-      '<label style="margin-top:6px">সদস্য '+(active+1)+'-এর OCR তথ্য</label>'+
-      '<textarea data-member-ocr="'+active+'" style="width:100%;height:52px;padding:7px;border:1px solid #b9c5d4;border-radius:7px" placeholder="OCR লেখা এখানে Paste করুন"></textarea>'+
-      '<button type="button" class="primary" data-member-parse="'+active+'" style="width:100%;margin-top:4px">Submit করুন</button>')+
+    const choices=(key,label,values)=>'<label>'+label+'</label><div class="step8-choice-grid">'+values.map(v=>'<button type="button" class="step8-choice '+(String(m[key]||"")===v?'primary':'')+'" data-member-choice="'+key+'" data-member-value="'+v+'">'+v+'</button>').join('')+'</div>';
+    const income=[["0","0"],["20k","20000"],["50k","50000"],["75k","75000"],["90k","90000"],["100k","100000"],["105k","105000"],["120k","120000"],["135k","135000"],["150k","150000"],["180k","180000"],["210k","210000"],["240k","240000"],["270k","270000"],["300k","300000"]];
+    host.innerHTML='<button type="button" class="primary step8-common-fill" id="ispmis-af-fill-members">সব সদস্যের Common Fill ('+count+' জন)</button>'+
+      '<label class="muted">সদস্য বাছুন (মোট '+count+' জন)</label><div class="step7-rule-list step8-member-nav">'+nav+'</div>'+
+      (active===0?'':'<label>সদস্য '+(active+1)+' — NID / OCR তথ্য</label><div class="step8-ocr-tools"><button type="button" data-copy-member-prompt="'+active+'">Prompt কপি</button><button type="button" data-paste-member-ocr="'+active+'">Paste</button><button type="button" data-clear-member-ocr="'+active+'">Clear</button></div><textarea data-member-ocr="'+active+'" class="step8-ocr-box" placeholder="AI আউটপুট অথবা Google Lens লেখা এখানে Paste করুন"></textarea><button type="button" class="step8-ocr-submit" data-member-parse="'+active+'">সদস্য '+(active+1)+'-এর তথ্য Fill</button>')+
       '<div class="step8-member-fields">'+
-      '<div class="step8-three">'+field("relation","খানাপ্রধানের সাথে সম্পর্ক")+field("gender","লিঙ্গ")+field("marital","বৈবাহিক অবস্থা")+'</div>'+
-      '<div class="step8-two">'+field("literacy","পড়তে লিখতে পারেন")+field("education","শিক্ষাগত যোগ্যতা")+'</div>'+
-      '<div class="step8-two">'+field("student","বর্তমানে শিক্ষার্থী? (৩–৩৪ বছর)")+field("occupation","জীবিকা/পেশা")+'</div>'+
-      '<div class="step8-two">'+field("health","স্বাস্থ্য অবস্থা/কর্মক্ষমতা")+field("annualIncome","বাৎসরিক আয়")+'</div>'+
-      '<button type="button" class="primary" data-member-fill="'+active+'" style="width:100%;margin-top:6px">এই সদস্যের তথ্য বসাও</button>'+
-      '<div class="step8-income-nav">'+[["6K","6000"],["12K","12000"],["20K","20000"],["24K","24000"],["120K","120000"],["180K","180000"]].map(([t,v])=>'<button type="button" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div></div>';
+      (active===0?'': '<div class="step8-relation-card">'+choices("relation","সম্পর্ক (সিলেক্ট করলেই অটো-ফিল: স্বামী / পুত্র / কন্যা)",["স্বামী","পুত্র","কন্যা","পিতা","মাতা"])+choices("gender","লিঙ্গ",["পুরুষ","নারী"])+choices("marital","বৈবাহিক অবস্থা",["বিবাহিত","অবিবাহিত","বিধবা"])+'</div>')+
+      '<div class="step8-two">'+field("student","বর্তমানে শিক্ষার্থী (হ্যাঁ / না)")+field("literacy","পড়তে লিখতে পারেন")+'</div>'+
+      field("education","শিক্ষাগত যোগ্যতা")+
+      '<label>জীবিকা / পেশা</label><div class="step8-occupation-grid">'+(memberOptions.occupation||[]).map(v=>'<button type="button" class="step8-choice '+(String(m.occupation||"")===v?'primary':'')+'" data-member-choice="occupation" data-member-value="'+v+'">'+v+'</button>').join('')+'</div>'+
+      '<label>বাৎসরিক আয় (0 – 300k)</label><div class="step8-income-grid">'+income.map(([t,v])=>'<button type="button" class="step8-choice '+(String(m.annualIncome||"")===v?'primary':'')+'" data-income-value="'+v+'" data-income-member="'+active+'">'+t+'</button>').join('')+'</div>'+
+      (active===0?'':'<button type="button" class="primary" data-member-fill="'+active+'" style="width:100%;margin-top:7px">এই সদস্যের বাকি তথ্য বসাও</button>')+'</div>';
   }
   async function fillFamilyCards(mode="common", selectedIndex=null) {
     const cards=[...document.querySelectorAll('.fm-members-stack .fm-member-card')];
@@ -1025,6 +1036,22 @@
       parseOCR($("#ispmis-af-ocr").value);
     } else if(b.hasAttribute("data-member-switch")){
       state.selectedMember=Number(b.dataset.memberSwitch)||0;save();renderFamilyMembers();e.stopImmediatePropagation();
+    } else if(b.hasAttribute("data-member-choice")){
+      const index=state.selectedMember,key=b.dataset.memberChoice,value=b.dataset.memberValue;
+      state.familyMembers[index]=state.familyMembers[index]||{};state.familyMembers[index][key]=value;
+      if(key==="relation"){
+        const pair={"স্বামী":["পুরুষ","বিবাহিত"],"পুত্র":["পুরুষ","বিবাহিত"],"কন্যা":["নারী","অবিবাহিত"]}[value];
+        if(pair){state.familyMembers[index].gender=pair[0];state.familyMembers[index].marital=pair[1];}
+      }
+      save();renderFamilyMembers();
+    } else if(b.hasAttribute("data-copy-member-prompt")){
+      const prompt="Extract exactly from this NID: Bengali full name, English full name, father's name in Bengali, mother's name in Bengali, date of birth DD/MM/YYYY. Do not guess unclear text. Return each item on a separate labelled line.";
+      navigator.clipboard?.writeText(prompt).then(()=>status.textContent="OCR Prompt কপি হয়েছে।").catch(()=>status.textContent="কপি করা যায়নি; ম্যানুয়ালি লিখুন।");
+    } else if(b.hasAttribute("data-paste-member-ocr")){
+      const index=Number(b.dataset.pasteMemberOcr),area=panel.querySelector('[data-member-ocr="'+index+'"]');
+      navigator.clipboard?.readText().then(t=>{if(area)area.value=t;}).catch(()=>status.textContent="Clipboard অনুমতি দিন অথবা ম্যানুয়ালি Paste করুন।");
+    } else if(b.hasAttribute("data-clear-member-ocr")){
+      const index=Number(b.dataset.clearMemberOcr),area=panel.querySelector('[data-member-ocr="'+index+'"]');if(area)area.value="";
     } else if(b.hasAttribute("data-member-parse")){
       const index=Number(b.dataset.memberParse),area=panel.querySelector('[data-member-ocr="'+index+'"]');
       parseMemberOCR(index,area?.value||"");
