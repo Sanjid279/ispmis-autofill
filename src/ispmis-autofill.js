@@ -376,12 +376,18 @@
     #ispmis-af .step7-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
     #ispmis-af #ispmis-af-fill>.card:first-child{grid-template-columns:1fr}
   }
-  /* v93: compact single-row rounded controls for wall and floor */
-  #ispmis-af .step7-inline-more-row{display:grid!important;grid-template-columns:minmax(0,1fr) 28px;align-items:center;column-gap:5px}
-  #ispmis-af .step7-inline-more-row>.muted{grid-column:1/-1;margin-bottom:4px}
-  #ispmis-af .step7-inline-more-row>.step7-inline-options-row{min-width:0;overflow:hidden}
+  /* v94: keep original button styling; place wall/floor choices in one horizontal row */
+  #ispmis-af .step7-inline-more-row{display:block!important;min-width:0}
+  #ispmis-af .step7-inline-more-row>.muted{display:block;margin:0 0 5px;white-space:normal}
+  #ispmis-af .step7-inline-more-row>.step7-inline-options-row{display:inline-block;vertical-align:middle;width:calc(100% - 32px);min-width:0;overflow:hidden}
   #ispmis-af .step7-inline-more-row>.step7-inline-options-row>.step7-chips,
-  #ispmis-af .step7-inline-more-row>.ispmis-inline-details[open]>.step7-chips{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:5px;min-width:0;width:100%;overflow-x:auto;overflow-y:hidden;padding:1px 0 3px}
+  #ispmis-af .step7-inline-more-row>.ispmis-inline-details>.step7-chips{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px;min-width:0;width:100%;overflow-x:auto;overflow-y:hidden;padding:1px 0 4px;margin:0}
+  #ispmis-af .step7-inline-more-row .step7-chip{flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;word-break:normal!important}
+  #ispmis-af .step7-inline-more-row>.ispmis-inline-details{display:inline-block;vertical-align:middle;margin:0;padding:0;border:0}
+  #ispmis-af .step7-inline-more-row>.ispmis-inline-details>summary{width:26px;min-width:26px;min-height:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid #cbdced;border-radius:8px;background:#f1f6fc}
+  #ispmis-af .step7-inline-more-row>.ispmis-inline-details[open]{display:block!important;width:100%;margin-top:5px}
+  #ispmis-af .step7-inline-more-row>.ispmis-inline-details[open]>.step7-chips{width:100%;overflow-x:auto}
+  #ispmis-af #ispmis-af-step{white-space:nowrap;display:block;font-size:12px;line-height:1.3}
   #ispmis-af .step7-inline-more-row .step7-chip{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:28px!important;height:28px;padding:4px 11px!important;border-radius:999px!important;font-size:10px!important;line-height:1.1;white-space:nowrap!important;word-break:keep-all!important}
   #ispmis-af .step7-inline-more-row>.ispmis-inline-details{align-self:center;justify-self:end;margin:0;padding:0;border:0}
   #ispmis-af .step7-inline-more-row>.ispmis-inline-details>summary{width:26px;min-width:26px;min-height:26px;height:26px;padding:0;display:grid;place-items:center;border:1px solid #cbdced;border-radius:50%;background:#f1f6fc}
