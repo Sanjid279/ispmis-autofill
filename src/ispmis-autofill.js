@@ -446,7 +446,7 @@
   panel.style.top = `${state.y}px`;
   if (state.x !== null) { panel.style.right = "auto"; panel.style.left = `${state.x}px`; }
   panel.innerHTML = `
-    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v110</span></span><small>SMART AUTOFILL</small></span>
+    <header id="ispmis-af-drag"><span class="sanjid-brand-mark">S</span><span class="sanjid-brand-copy"><span class="sanjid-brand-line"><span id="ispmis-af-title">SANJID</span><span class="sanjid-version">v111</span></span><small>SMART AUTOFILL</small></span>
       <span id="ispmis-af-work-timer" title="OCR থেকে Submit পর্যন্ত কাজের সময়">--:--</span>
       <span id="ispmis-af-timer">00:00</span>
       <button id="ispmis-af-min" title="Minimize">−</button>
@@ -696,11 +696,23 @@
         if(select&&!select.disabled&&chooseControl(select,item.value)){ok++;await new Promise(resolve=>setTimeout(resolve,100));continue;}
         const trigger=scope.querySelector('.v-input.v-select [role=button][aria-haspopup=listbox]');
         if(trigger){
-          trigger.click();await new Promise(resolve=>setTimeout(resolve,180));
-          const menus=[...document.querySelectorAll('.v-menu__content')].filter(visible);
-          const options=menus.flatMap(menu=>[...menu.querySelectorAll('[role=option],.v-list-item,.v-list-item__title')]);
-          const option=options.find(x=>norm(x.innerText||x.textContent)===norm(item.value))||options.find(x=>norm(x.innerText||x.textContent).includes(norm(item.value)));
-          if(option){option.click();ok++;}else{trigger.click();miss.push('সদস্য '+(i+1)+': '+aliases[0]);}
+          let option=null;
+          for(let attempt=0;attempt<3&&!option;attempt++){
+            if(attempt===0||trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+            const readOptions=()=>[...document.querySelectorAll('.v-menu__content')].filter(visible).flatMap(menu=>[...menu.querySelectorAll('[role=option],.v-list-item,.v-list-item__title')]);
+            let options=readOptions();
+            if(!options.length)options=await new Promise(resolve=>{
+              let done=false;
+              const finish=items=>{if(done)return;done=true;observer.disconnect();clearTimeout(timer);resolve(items);};
+              const observer=new MutationObserver(()=>{const found=readOptions();if(found.length)finish(found);});
+              observer.observe(document.body,{childList:true,subtree:true,attributes:true});
+              const timer=setTimeout(()=>finish(readOptions()),850);
+              const immediate=readOptions();if(immediate.length)finish(immediate);
+            });
+            option=options.find(x=>norm(x.innerText||x.textContent)===norm(item.value))||options.find(x=>norm(x.innerText||x.textContent).includes(norm(item.value)));
+            if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();await new Promise(resolve=>setTimeout(resolve,120));}
+          }
+          if(option){option.click();await new Promise(resolve=>setTimeout(resolve,120));ok++;}else{miss.push('সদস্য '+(i+1)+': '+aliases[0]);}
           continue;
         }
         // Annual income and other free-entry fields are ordinary inputs in
@@ -1116,30 +1128,36 @@
       const field=col?.querySelector(".v-input.v-select");
       const trigger=field?.querySelector('[aria-haspopup="listbox"]');
       if(!trigger||field.classList.contains("v-input--is-disabled"))continue;
-      if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
       const readOptions=()=>{
         const menuId=trigger.getAttribute("aria-owns")||trigger.getAttribute("aria-controls");
         const menu=menuId?document.getElementById(menuId):null;
         return menu?[...menu.querySelectorAll('[role="option"]')]:[];
       };
-      let options=readOptions();
-      if(!options.length){
-        options=await new Promise(resolve=>{
-          let done=false;
-          const finish=items=>{if(done)return;done=true;observer.disconnect();clearTimeout(timer);resolve(items);};
-          const observer=new MutationObserver(()=>{const found=readOptions();if(found.length)finish(found);});
-          observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-owns","aria-controls"]});
-          const timer=setTimeout(()=>finish(readOptions()),160);
-          const immediate=readOptions();if(immediate.length)finish(immediate);
-        });
+      for(let attempt=0;attempt<3;attempt++){
+        if(trigger.getAttribute("aria-expanded")!=="true")trigger.click();
+        let options=readOptions();
+        if(!options.length){
+          options=await new Promise(resolve=>{
+            let done=false;
+            const finish=items=>{if(done)return;done=true;observer.disconnect();clearTimeout(timer);resolve(items);};
+            const observer=new MutationObserver(()=>{const found=readOptions();if(found.length)finish(found);});
+            observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-owns","aria-controls"]});
+            const timer=setTimeout(()=>finish(readOptions()),850);
+            const immediate=readOptions();if(immediate.length)finish(immediate);
+          });
+        }
+        const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
+        if(option){
+          const optionText=digitNorm(option.innerText||option.textContent);
+          option.click();
+          await new Promise(resolve=>setTimeout(resolve,100));
+          const displayed=digitNorm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
+          if(displayed===optionText||displayed.includes(optionText))return true;
+        }
+        if(trigger.getAttribute("aria-expanded")==="true")trigger.click();
+        await new Promise(resolve=>setTimeout(resolve,120));
       }
-      const option=options.find(o=>digitNorm(o.innerText||o.textContent)===wanted);
-      if(!option){if(trigger.getAttribute("aria-expanded")==="true")trigger.click();return false;}
-      const optionText=digitNorm(option.innerText||option.textContent);
-      option.click();
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-      const displayed=digitNorm(field.querySelector(".v-select__selections")?.textContent||field.querySelector(".v-select__selections input")?.value||"");
-      return displayed===optionText||displayed.includes(optionText);
+      return false;
     }
     return false;
   }
