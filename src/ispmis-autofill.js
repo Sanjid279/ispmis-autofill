@@ -917,7 +917,7 @@
     if(id===6) controls='<div class="notice">ব্যাংকের নাম অপরিবর্তিত থাকবে। ব্যাংক শাখার নাম পোর্টালের dropdown থেকে একটি উপলব্ধ option নির্বাচন হবে।</div>'+chips("accountOwner","অ্যাকাউন্টের মালিকানা",["নিজ","স্বামী/স্ত্রী","অন্য"]);
     if(id===7) controls='<div class="step7-count-grid">'+chips7("householdCount","খানার সদস্য সংখ্যা *",ruleOptions.householdCount.slice(0,6))+chips7("childrenCount","খানার শিশু সংখ্যা *",ruleOptions.childrenCount.slice(0,4))+'</div>'+chips7("headEducation","খানা প্রধানের শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.headEducation)+chips7("spouseEducation","স্বামীর শিক্ষা (সর্বোচ্চ ডিগ্রি সম্পন্ন)",ruleOptions.spouseEducation)+chips7More("floor","খানার প্রধান বসতঘরের মেঝে/ফ্লোর (একাধিক নির্বাচন)",[["ঢালাই","ঢালাই"],["মাটি","মাটি"]],[["টাইলস","টাইলস/মোজাইক"],["কাঠ","কাঠ"],["বাঁশ/চাটাই","বাঁশ/চাটাই/তালগাছ/সুপারি গাছের গুড়ি"]],"মেঝের অন্যান্য উপকরণ")+chips7More("roof","খানার প্রধান ঘরের ছাদ",[["টিন/কাঠ","টিন/কাঠ"],["ইট/সিমেন্ট","ইট/সিমেন্ট"]],[["বাঁশ/খড়","বাঁশ/খড়"],["ট্যালী","ট্যালী"]],"ছাদের অন্যান্য উপকরণ")+chips7More("wall","খানার প্রধান ঘরের দেয়াল",[["ইট/সিমেন্ট","সিমেন্ট"],["মাটির","মাটি"],["টিন/কাঠের","টিন"]],[["খড়/বাঁশ","খড়/বাঁশ"],["মিশ্র ইট/টিন/বাঁশ/কাঠ/মাটি","মিশ্র"]],"দেয়ালের অন্যান্য উপকরণ")+chips7("assets","খানার মালিকানাধীন পরিসম্পদ (একাধিক নির্বাচন)",["মোবাইল ফোন","বৈদ্যুতিক পাখা","খাট","রেফ্রিজারেটর/ওভেন/ওয়াশিং মেশিন","টেলিভিশন"])+'<button type="button" data-more-assets="1" style="padding:4px 9px;font-size:11px;margin:0 0 6px">'+(state.quick?.moreAssets?"− কম দেখুন":"＋ আরও সম্পদ")+'</button>'+(state.quick?.moreAssets?chips7("assets","অন্যান্য সম্পদ (একাধিক নির্বাচন)",["কম্পিউটার/ল্যাপটপ","গাড়ী","মোটর সাইকেল","ক্যামেরা","কার্পেট","কৃষি সেচের পাওয়ার পাম্প","সোলার প্যানেল","সোফা সেট","ডাইনিং টেবিল","আলমারি/ওয়ারড্রব /শোকেস/ ড্রেসিং টেবিল","পাওয়ার টিলার","টিউবওয়েল","নৌকা","সাইকেল/রিকশা","হিটার/ইনডাকশন চুলা","ভিসিআর/ভিসিপি/ডিশ সংযোগ"]):'')+chips7("rooms","খানায় মোট রুম/কক্ষ সংখ্যা",ruleOptions.rooms.slice(0,3));
     if(id===8) controls=`<div class="card" id="ispmis-af-family-manager"><div id="ispmis-af-member-forms"></div></div>`;
-    if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0}; const sum=["food","medical","housing","clothing","income","education"].reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["housing","বাসস্থান"],["clothing","পোশাক"],["income","আয়বর্ধক"],["education","শিক্ষা"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
+    if(id===9) { const e=state.expense||{food:650,medical:400,housing:550,clothing:400,income:500,education:0,savings:0}; const keys=["food","medical","savings","education","income","housing","clothing"]; const sum=keys.reduce((a,k)=>a+(Number(e[k])||0),0); controls='<div class="row" style="gap:6px;margin:8px 0"><button type="button" data-expense-preset="df">DF</button><button type="button" data-expense-preset="stu">STU</button><button type="button" data-expense-preset="mix">MIX</button></div><div class="notice">মোট লক্ষ্য ২৫০০৳ · বর্তমান যোগফল '+sum+'৳</div>'+[["food","খাদ্য"],["medical","চিকিৎসা"],["savings","সঞ্চয়"],["education","সন্তানের শিক্ষা"],["income","আয়বর্ধক কর্মসূচি"],["housing","বাসস্থান"],["clothing","পোশাক"]].map(x=>'<label>'+x[1]+' (৳)</label><input type="number" min="0" step="50" data-expense="'+x[0]+'" value="'+(Number(e[x[0]])||0)+'">').join("")+'<div class="notice '+(sum===2500?'good':'warn')+'">'+(sum===2500?'হিসাব ঠিক আছে।':'মোট ২৫০০৳ করতে বরাদ্দ সমন্বয় করুন।')+'</div>'; }
     if(id===10) controls='<div class="notice">অতিরিক্ত তথ্য এই সংস্করণে ম্যানুয়ালি পূরণ করুন।</div>';
     if(id===11) controls='<div class="notice">ঘোষণা পড়ে নিজে সম্মতি দিন; AutoFill সম্মতি বা Submit করবে না।</div>';
     content.innerHTML=(id===8?'':'<b>বর্তমান ধাপ: '+info.title+'</b><div class="muted" style="margin-top:5px">'+info.detail+'</div>')+controls+(info.keys.length?'<details class="step7-rule-details"><summary>সংশ্লিষ্ট ON Rules ('+active.length+'/'+info.keys.length+')</summary><div class="step7-rule-list">'+(rows||'<div class="muted">কোনো Rule ON নেই। Settings থেকে প্রয়োজনীয় Rule চালু করুন।</div>')+'</div></details>':"");
@@ -1239,14 +1239,14 @@
     }
     if(step.id===9){
       let ok=0,miss=[];const e=state.expense||{};
-      const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"],income:["আয়বর্ধক","আয়বর্ধক খাতে"],education:["শিক্ষা","শিক্ষা খাতে"]};
-      if(state.rules.educationBudget&&String(state.values.educationBudget??"").trim())e.education=Number(state.values.educationBudget)||0;
+      const expenseLabels={food:["খাদ্য","খাদ্য খাতে"],medical:["চিকিৎসা","চিকিৎসা খাতে"],savings:["সঞ্চয়","সঞ্চয় খাতে"],education:["সন্তানের শিক্ষা","শিক্ষা","শিক্ষা খাতে"],income:["আয়বর্ধক কর্মসূচি (ক্ষুদ্র ব্যবসা+ হাঁস-মুরগি/গবাদি পশু পালন + সবজি বাগান + কৃষি উপকরণ ক্রয় ইত্যাদি)","আয়বর্ধক কর্মসূচি","আয়বর্ধক","আয়বর্ধক খাতে"],housing:["বাসস্থান","বাসস্থান খাতে"],clothing:["পোশাক","পোশাক খাতে"]};
+      if(!state.expensePreset&&state.rules.educationBudget&&String(state.values.educationBudget??"").trim())e.education=Number(state.values.educationBudget)||0;
       for(const [key,labels] of Object.entries(expenseLabels)){
         const value=String(Number(e[key])||0);
         if(await applyLabelList(labels,value))ok++;else if(Number(value)>0)miss.push(labels[0]);
       }
       if(state.rules.keepOtherZero){
-        for(const label of ["সঞ্চয়","ঋণ","অন্যান্য"]){
+        for(const label of ["ঋণ","অন্যান্য"]){
           if(await applyLabelList([label],"0"))ok++;else miss.push(label+" (০)");
         }
       }
@@ -1350,10 +1350,16 @@
     const b=e.target.closest("button");
     if(!b || !panel.contains(b)) return;
     const id=b.id;
-    if (!id && !b.dataset.tab && !b.dataset.pick && !b.dataset.incomeValue && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-fill") && !b.hasAttribute("data-member-switch") && !b.hasAttribute("data-member-choice") && !b.hasAttribute("data-copy-member-prompt") && !b.hasAttribute("data-paste-member-ocr") && !b.hasAttribute("data-clear-member-ocr") && !b.dataset.moreAssets) return;
+    if (!id && !b.dataset.tab && !b.dataset.pick && !b.dataset.expensePreset && !b.dataset.incomeValue && !b.hasAttribute("data-copy-prompt") && !b.hasAttribute("data-paste-ocr") && !b.hasAttribute("data-open-settings") && !b.hasAttribute("data-remove-member") && !b.hasAttribute("data-member-parse") && !b.hasAttribute("data-member-fill") && !b.hasAttribute("data-member-switch") && !b.hasAttribute("data-member-choice") && !b.hasAttribute("data-copy-member-prompt") && !b.hasAttribute("data-paste-member-ocr") && !b.hasAttribute("data-clear-member-ocr") && !b.dataset.moreAssets) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const status=$("#ispmis-af-status");
-    if(b.dataset.tab){
+    if(b.dataset.expensePreset){
+      const preset=b.dataset.expensePreset;const keys=["food","medical","savings","education","income","housing","clothing"];let values={food:0,medical:0,savings:0,education:0,income:0,housing:0,clothing:0};
+      if(preset==="df")values={food:625,medical:625,savings:625,education:0,income:625,housing:0,clothing:0};
+      else if(preset==="stu")values={food:500,medical:500,savings:500,education:500,income:500,housing:0,clothing:0};
+      else {for(let i=0;i<50;i++){const k=keys[Math.floor(Math.random()*keys.length)];values[k]+=50;}}
+      state.expense={...(state.expense||{}),...values};state.expensePreset=preset;save();updateStepUi(detectStep());status.textContent=(preset==="df"?"DF":preset==="stu"?"STU":"MIX")+" বরাদ্দ সেট হয়েছে — মোট ২৫০০৳।";
+    } else if(b.dataset.tab){
       const fill=b.dataset.tab==="fill";
       $("#ispmis-af-fill").classList.toggle("hidden",!fill);
       $("#ispmis-af-settings").classList.toggle("hidden",fill);
@@ -1504,7 +1510,7 @@
       $("#ispmis-af-member-save-status").textContent="পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়েছে।";
       e.stopImmediatePropagation();
     } else if(el.matches("[data-expense]")){
-      state.expense=state.expense||{};state.expense[el.dataset.expense]=Math.max(0,Number(el.value)||0);
+      state.expense=state.expense||{};state.expense[el.dataset.expense]=Math.max(0,Number(el.value)||0);state.expensePreset="";
       save();updateStepUi(detectStep());e.stopImmediatePropagation();
     } else if(el.id==="ispmis-af-theme"){
       state.theme=el.value; panel.dataset.theme=state.theme; save();
